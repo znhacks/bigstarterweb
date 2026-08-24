@@ -106,7 +106,7 @@ export function useOrganizationGeneral() {
 
       const isPaid = !!res.isPaid;
       setIsPaidPlan(isPaid);
-      const slotsCount = isPaid ? 3 : 2;
+      const slotsCount = 1; // Sekarang hanya butuh 1 slot/kolom
       setMaxSchoolSlots(slotsCount);
 
       const tenant = res.tenant;
@@ -132,9 +132,12 @@ export function useOrganizationGeneral() {
       setCurrency(tenant?.currency || tenantConfig.defaults.currency);
 
       const rawCodeStr = tenant?.school_code || "";
-      setSchoolCode(rawCodeStr);
-      const parsedCodes = typeof rawCodeStr === "string" ? rawCodeStr.split(",").map((s: string) => s.trim()) : [];
-      const validSlotsCount = typeof slotsCount === "number" && slotsCount > 0 ? slotsCount : 2;
+      const parsedCodes = typeof rawCodeStr === "string" 
+        ? rawCodeStr.split(",").map((s: string) => s.trim()).filter(Boolean)
+        : [];
+      
+      setSchoolCode(parsedCodes.join(","));
+      const validSlotsCount = 1;
       const filledSlots = Array.from({ length: validSlotsCount }, (_, i) => parsedCodes[i] || "");
       setSchoolCodesList(filledSlots);
     } catch (error: any) {

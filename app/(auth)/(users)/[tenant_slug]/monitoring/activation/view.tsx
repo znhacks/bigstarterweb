@@ -7,12 +7,103 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { generateJurnalActivationCode, deleteJurnalActivationCode } from "./actions";
+import { Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { 
+  generateJurnalActivationCode, 
+  deleteJurnalActivationCode, 
+  getSchoolDataAction, 
+  updateSchoolDataAction 
+} from "./actions";
 
 interface ActivationViewProps {
   tenantSlug: string;
   initialCodes: string[];
   tenantName: string;
+}
+
+function SchoolDataForm({ code, t }: { code: string; t: any }) {
+  const [data, setData] = useState({ name: "", address: "", phone: "", max_teachers: 0 });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  React.useEffect(() => {
+    async function loadData() {
+      setLoading(true);
+      const res = await getSchoolDataAction(code);
+      if (res.success && res.data) {
+        setData({
+          name: res.data.name || "",
+          address: res.data.address || "",
+          phone: res.data.phone || "",
+          max_teachers: res.data.max_teachers || 0
+        });
+      }
+      setLoading(false);
+    }
+    loadData();
+  }, [code]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    const res = await updateSchoolDataAction(code, data);
+    if (res.success) {
+      toast.success(t("successUpdateData"));
+    } else {
+      toast.error(res.error || t("errorUpdateData"));
+    }
+    setSaving(false);
+  };
+
+  if (loading) {
+    return <div className="flex justify-center p-4"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  }
+
+  return (
+    <div className="mt-4 pt-4 border-t space-y-4">
+      <h4 className="text-sm font-semibold">{t("previewTitle")}</h4>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1">
+          <Label className="text-xs">{t("fieldSchoolName")}</Label>
+          <Input 
+            value={data.name} 
+            onChange={e => setData(prev => ({...prev, name: e.target.value}))} 
+            placeholder={t("fieldSchoolName")} 
+          />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs">{t("fieldPhone")}</Label>
+          <Input 
+            value={data.phone} 
+            onChange={e => setData(prev => ({...prev, phone: e.target.value}))} 
+            placeholder={t("fieldPhone")} 
+          />
+        </div>
+        <div className="space-y-1 sm:col-span-2">
+          <Label className="text-xs">{t("fieldAddress")}</Label>
+          <Input 
+            value={data.address} 
+            onChange={e => setData(prev => ({...prev, address: e.target.value}))} 
+            placeholder={t("fieldAddress")} 
+          />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs">{t("fieldMaxTeacher")}</Label>
+          <Input 
+            type="number"
+            value={data.max_teachers} 
+            onChange={e => setData(prev => ({...prev, max_teachers: parseInt(e.target.value) || 0}))} 
+            placeholder={t("fieldMaxTeacher")} 
+          />
+        </div>
+      </div>
+      <Button onClick={handleSave} disabled={saving} size="sm" className="w-full sm:w-auto mt-2">
+        {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+        {t("buttonSaveData")}
+      </Button>
+    </div>
+  );
 }
 
 export function ActivationView({ tenantSlug, initialCodes, tenantName }: ActivationViewProps) {
@@ -89,37 +180,40 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName }: Activat
               <h3 className="text-sm font-medium">{t("yourCode")}</h3>
               <div className="grid gap-3">
                 {codes.map((code) => (
-                  <div key={code} className="flex items-center justify-between p-4 border rounded-lg bg-card">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-primary/10 rounded-full text-primary">
-                        <KeyRound className="h-4 w-4" />
+                  <div key={code} className="flex flex-col p-4 border rounded-lg bg-card space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-primary/10 rounded-full text-primary">
+                          <KeyRound className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-lg font-mono font-bold tracking-widest">{code}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-lg font-mono font-bold tracking-widest">{code}</p>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleCopy(code)}
+                        >
+                          {copiedCode === code ? (
+                            <Check className="h-4 w-4 text-green-500" />
+                          ) : (
+                            <Copy className="h-4 w-4" />
+                          )}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => handleDelete(code)}
+                          disabled={deletingCode === code}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleCopy(code)}
-                      >
-                        {copiedCode === code ? (
-                          <Check className="h-4 w-4 text-green-500" />
-                        ) : (
-                          <Copy className="h-4 w-4" />
-                        )}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => handleDelete(code)}
-                        disabled={deletingCode === code}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    <SchoolDataForm code={code} t={t} />
                   </div>
                 ))}
               </div>

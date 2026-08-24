@@ -121,6 +121,10 @@ export const navItems: NavGroup[] = [
             title: "users.jurnal-activation",
             href: "/monitoring/activation",
             tenantScoped: true
+          },
+          {
+            title: "users.reports",
+            href: `/reports`
           }
         ]
       },
@@ -181,25 +185,6 @@ export const navItems: NavGroup[] = [
         title: "superadmin.coupons",
         href: "/superadmin/coupons",
         icon: TicketPercent
-      },
-      {
-        title: "superadmin.billing",
-        href: "/superadmin/billing",
-        icon: CreditCardIcon,
-        items: [
-          {
-            title: "superadmin.billing-dashboard",
-            href: "/superadmin/billing/dashboard"
-          },
-          {
-            title: "superadmin.subscriptions",
-            href: "/superadmin/billing/subscriptions"
-          },
-          {
-            title: "superadmin.history-transactions",
-            href: "/superadmin/billing/histories"
-          }
-        ]
       },
       {
         title: "superadmin.notifications",

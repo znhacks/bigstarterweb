@@ -110,15 +110,15 @@ export async function updateSchoolCodeAction(tenantId: string, schoolCode: strin
       .maybeSingle();
 
     const isPaid = subData?.status === "active" || subData?.status === "trialing";
-    const maxAllowed = isPaid ? 3 : 2;
+    const maxAllowed = 1; // Sekarang hanya 1 kolom yang disediakan
 
     if (nonEmptyCodes.length > maxAllowed) {
       return {
-        error: `Paket ${isPaid ? "Berlangganan" : "Gratis (Free)"} terbatas maksimal ${maxAllowed} sekolah untuk dipantau.`
+        error: `Maksimal ${maxAllowed} sekolah untuk dipantau secara manual.`
       };
     }
 
-    const formattedCode = nonEmptyCodes.length === 0 ? "" : codes.join(", ");
+    const formattedCode = nonEmptyCodes.length === 0 ? "" : nonEmptyCodes.join(",");
 
     const { error } = await (await tenantRepository(supabaseAdmin))
       .query()

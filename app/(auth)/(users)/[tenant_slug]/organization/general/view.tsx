@@ -277,7 +277,7 @@ export function OrganizationGeneralSettings() {
                   ))}
                 </div>
                 <p className="text-muted-foreground text-[11px] leading-normal pt-1">
-                  💡 {isPaidPlan ? "Paket Berlangganan: Tersedia 3 kolom sekolah yang dapat dipantau sekaligus." : "Paket Gratis (Free): Tersedia 2 kolom sekolah. Upgrade ke paket berbayar untuk membuka kolom ke-3."}
+                  💡 Hanya tersedia 1 kolom sekolah untuk dipantau secara manual.
                 </p>
               </div>
             </div>

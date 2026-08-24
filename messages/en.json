@@ -72,7 +72,15 @@
         "successCopy": "Code successfully copied to clipboard.",
         "successDelete": "Code successfully deleted.",
         "errorDelete": "Failed to delete code.",
-        "errorSystem": "A system error occurred."
+        "errorSystem": "A system error occurred.",
+        "previewTitle": "School Data Preview",
+        "fieldSchoolName": "School Name",
+        "fieldAddress": "School Address",
+        "fieldPhone": "Phone Number",
+        "fieldMaxTeacher": "Max Teachers",
+        "buttonSaveData": "Save Data",
+        "successUpdateData": "School data successfully updated.",
+        "errorUpdateData": "Failed to update school data."
       }
     },
     "superadmin": {

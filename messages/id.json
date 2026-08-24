@@ -72,7 +72,15 @@
         "successCopy": "Kode berhasil disalin ke clipboard.",
         "successDelete": "Kode berhasil dihapus.",
         "errorDelete": "Gagal menghapus kode.",
-        "errorSystem": "Terjadi kesalahan sistem."
+        "errorSystem": "Terjadi kesalahan sistem.",
+        "previewTitle": "Preview Data Sekolah",
+        "fieldSchoolName": "Nama Sekolah",
+        "fieldAddress": "Alamat Sekolah",
+        "fieldPhone": "Nomor Telepon",
+        "fieldMaxTeacher": "Maksimal Guru",
+        "buttonSaveData": "Simpan Data",
+        "successUpdateData": "Data sekolah berhasil diperbarui.",
+        "errorUpdateData": "Gagal memperbarui data sekolah."
       }
     },
     "superadmin": {

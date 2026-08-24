@@ -30,7 +30,8 @@ export async function generateJurnalActivationCode(tenantSlug: string): Promise<
       .from("schools")
       .insert({
         name: tenant.name,
-        code: generatedCode
+        code: generatedCode,
+        max_teachers: 30
       });
 
     if (insertError) {
@@ -38,14 +39,9 @@ export async function generateJurnalActivationCode(tenantSlug: string): Promise<
       return { success: false, error: "Gagal membuat kode di database Jurnal Mengajarku." };
     }
 
-    // 4. Update the tenant in jmpanel to associate this code
-    const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
-    if (!existingCodes.includes(generatedCode)) {
-      existingCodes.push(generatedCode);
-    }
-    
+    // 4. Update the tenant in jmpanel to associate this code (REPLACES existing code)
     await dbClient.from("tenants").update({
-      school_code: existingCodes.join(",")
+      school_code: generatedCode
     }).eq("id", tenant.id);
 
     return { success: true, code: generatedCode };
@@ -120,6 +116,49 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
     return { success: true };
   } catch (error: any) {
     console.error("Error deleting code:", error);
+    return { success: false, error: error.message || "Terjadi kesalahan sistem." };
+  }
+}
+
+export async function getSchoolDataAction(code: string) {
+  try {
+    const { data, error } = await jurnalMengajarSupabase
+      .from("schools")
+      .select("name, address, phone, max_teachers")
+      .eq("code", code)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Error fetching school data:", error);
+      return { success: false, error: "Gagal memuat data sekolah." };
+    }
+
+    return { success: true, data };
+  } catch (error: any) {
+    console.error("Exception fetching school data:", error);
+    return { success: false, error: error.message || "Terjadi kesalahan sistem." };
+  }
+}
+
+export async function updateSchoolDataAction(code: string, payload: { name: string; address: string; phone: string; max_teachers: number }) {
+  try {
+    if (payload.max_teachers > 30) {
+      return { success: false, error: "Maksimal 30 guru untuk paket Gratis. Silakan upgrade ke paket berbayar untuk menambah kuota." };
+    }
+
+    const { error } = await jurnalMengajarSupabase
+      .from("schools")
+      .update(payload)
+      .eq("code", code);
+
+    if (error) {
+      console.error("Error updating school data:", error);
+      return { success: false, error: "Gagal menyimpan data sekolah." };
+    }
+
+    return { success: true };
+  } catch (error: any) {
+    console.error("Exception updating school data:", error);
     return { success: false, error: error.message || "Terjadi kesalahan sistem." };
   }
 }
