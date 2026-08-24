@@ -111,7 +111,7 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
 
     // 3. Update the tenant in jmpanel to remove this code
     const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
-    const newCodes = existingCodes.filter(c => c !== codeToDelete);
+    const newCodes = existingCodes.filter((c: string) => c !== codeToDelete);
     
     await dbClient.from("tenants").update({
       school_code: newCodes.join(",")
