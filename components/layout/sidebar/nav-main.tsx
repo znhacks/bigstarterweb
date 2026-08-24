@@ -121,10 +121,6 @@ export const navItems: NavGroup[] = [
             title: "users.jurnal-activation",
             href: "/monitoring/activation",
             tenantScoped: true
-          },
-          {
-            title: "users.reports",
-            href: `/reports`
           }
         ]
       },
