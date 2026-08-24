@@ -58,6 +58,21 @@
           "title": "Account Security Settings",
           "description": "Manage your account security, passwords, and active sessions."
         }
+      },
+      "activation": {
+        "title": "Jurnal Mengajarku Activation",
+        "description": "Create and manage Jurnal Mengajarku activation codes for {tenantName}.",
+        "cardTitle": "Activation Code",
+        "cardDescription": "Create Jurnal Mengajarku activation code here:",
+        "buttonCreate": "Create Code",
+        "buttonCreating": "Creating...",
+        "yourCode": "Your Code:",
+        "successCreate": "Activation code successfully created.",
+        "errorCreate": "Failed to create activation code.",
+        "successCopy": "Code successfully copied to clipboard.",
+        "successDelete": "Code successfully deleted.",
+        "errorDelete": "Failed to delete code.",
+        "errorSystem": "A system error occurred."
       }
     },
     "superadmin": {
@@ -411,6 +426,7 @@
       "activity-logs": "Authentication Logs",
       "manage-users": "Users Monitoring",
       "journals": "Journals",
+      "jurnal-activation": "Jurnal Mengajarku Activation",
       "i18n-culture": "Internationalization & Culture"
     },
     "superadmin": {

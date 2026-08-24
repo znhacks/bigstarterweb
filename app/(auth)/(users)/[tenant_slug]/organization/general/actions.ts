@@ -28,11 +28,30 @@ export async function deleteOrganizationAction(tenantId: string): Promise<Result
       return { error: "Akses ditolak: butuh permission organization.delete." };
     }
 
-    const { error } = await (await tenantRepository(supabaseAdmin))
+    const tenantRepo = await tenantRepository(supabaseAdmin);
+    
+    // Ambil data tenant untuk mendapatkan school_code
+    const { data: tenant } = await tenantRepo.query().select("school_code").eq("id", tenantId).single();
+
+    const { error } = await tenantRepo
       .query()
       .update({ status: "deleted", deleted_at: new Date().toISOString() })
       .eq("id", tenantId);
     if (error) return { error: error.message };
+
+    // Hapus dari tabel schools di database Jurnal Mengajarku jika ada school_code
+    if (tenant?.school_code) {
+      const codes = tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean);
+      if (codes.length > 0) {
+        try {
+          const { jurnalMengajarSupabase } = await import("@/lib/jurnalmengajar-supabase");
+          await jurnalMengajarSupabase.from("schools").delete().in("code", codes);
+        } catch (jErr) {
+          console.warn("Gagal menghapus data dari jurnalMengajarSupabase:", jErr);
+        }
+      }
+    }
+
     return {};
   } catch (e: any) {
     return { error: e?.message || "Gagal menghapus organisasi." };

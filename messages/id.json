@@ -58,6 +58,21 @@
           "title": "Pengaturan Keamanan Akun",
           "description": "Kelola keamanan akun, kata sandi, dan sesi aktif Anda."
         }
+      },
+      "activation": {
+        "title": "Aktivasi Jurnal Mengajarku",
+        "description": "Buat dan kelola kode pengaktifan aplikasi Jurnal Mengajarku untuk {tenantName}.",
+        "cardTitle": "Kode Pengaktifan",
+        "cardDescription": "Buat kode pengaktifan aplikasi Jurnal Mengajarku disini:",
+        "buttonCreate": "Buat Kode",
+        "buttonCreating": "Membuat...",
+        "yourCode": "Kode Anda:",
+        "successCreate": "Kode pengaktifan berhasil dibuat.",
+        "errorCreate": "Gagal membuat kode pengaktifan.",
+        "successCopy": "Kode berhasil disalin ke clipboard.",
+        "successDelete": "Kode berhasil dihapus.",
+        "errorDelete": "Gagal menghapus kode.",
+        "errorSystem": "Terjadi kesalahan sistem."
       }
     },
     "superadmin": {
@@ -415,6 +430,7 @@
       "activity-logs": "Log Autentikasi",
       "manage-users": "Kelola User",
       "journals": "Jurnal",
+      "jurnal-activation": "Aktivasi Jurnal Mengajarku",
       "i18n-culture": "Internasionalisasi & Budaya"
     },
     "superadmin": {

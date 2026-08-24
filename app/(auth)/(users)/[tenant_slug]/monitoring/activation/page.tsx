@@ -1,0 +1,21 @@
+import { getJurnalActivationCodeData } from "./actions";
+import { ActivationView } from "./view";
+
+interface PageProps {
+  params: Promise<{
+    tenant_slug: string;
+  }>;
+}
+
+export default async function ActivationPage({ params }: PageProps) {
+  const { tenant_slug } = await params;
+  const data = await getJurnalActivationCodeData(tenant_slug);
+
+  return (
+    <ActivationView
+      tenantSlug={tenant_slug}
+      initialCodes={data.codes}
+      tenantName={data.tenantName}
+    />
+  );
+}
