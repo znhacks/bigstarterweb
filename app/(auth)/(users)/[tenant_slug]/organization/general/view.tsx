@@ -76,14 +76,7 @@ export function OrganizationGeneralSettings() {
     setTimezone,
     currency,
     setCurrency,
-    schoolCode,
-    setSchoolCode,
-    schoolCodesList,
-    handleSchoolCodeChange,
     isPaidPlan,
-    maxSchoolSlots,
-    isSavingSchoolCode,
-    handleSaveSchoolCode,
     handleSaveAdditionalDetails
   } = useOrganizationGeneral();
 

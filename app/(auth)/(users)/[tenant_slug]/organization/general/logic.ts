@@ -366,14 +366,7 @@ export function useOrganizationGeneral() {
     website,
     setWebsite,
 
-    schoolCode,
-    setSchoolCode,
-    schoolCodesList,
-    handleSchoolCodeChange,
     isPaidPlan,
-    maxSchoolSlots,
-    isSavingSchoolCode,
-    handleSaveSchoolCode,
 
     businessEmail,
     setBusinessEmail,
