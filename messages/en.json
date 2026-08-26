@@ -1477,5 +1477,35 @@
       "colCategory": "Category",
       "toastSaved": "Preferences saved."
     }
+  },
+  "landing": {
+    "hero": {
+      "title": "Empower Your Team Collaboration",
+      "subtitle": "The all-in-one platform to streamline your workflow and boost productivity.",
+      "ctaPrimary": "Get Started",
+      "ctaSecondary": "Learn More"
+    },
+    "features": {
+      "title": "Everything You Need",
+      "subtitle": "Powerful features designed to help your business grow.",
+      "items": {
+        "fast": { "title": "Lightning Fast", "description": "Experience blazing fast performance with our optimized infrastructure." },
+        "secure": { "title": "Enterprise Security", "description": "Your data is protected with industry-leading security standards." },
+        "reliable": { "title": "Highly Reliable", "description": "Count on us with our 99.9% uptime guarantee." }
+      }
+    },
+    "pricing": {
+      "title": "Simple, Transparent Pricing",
+      "subtitle": "Choose the plan that fits your needs. No hidden fees.",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "nav": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "about": "About",
+      "login": "Sign In",
+      "dashboard": "Go to Dashboard"
+    }
   }
 }

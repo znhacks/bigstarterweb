@@ -12,8 +12,6 @@ import { AlertCircle, CheckCircle2, Loader2, Building2, UserPlus } from "lucide-
 import { supabase } from "@/lib/supabase";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { SearchableSelect } from "@/components/ui/searchable-select";
-import { getCountryDefaults } from "@/lib/i18n/country-defaults";
 import { LOCALE_COOKIE } from "@/i18n/routing";
 
 import { countryRepository } from "@/supabase/repositories/countries";
@@ -39,7 +37,6 @@ export function RegisterForm() {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [country, setCountry] = useState<string>("");
 
   // Options: "create" (Buat Tenant) vs "join" (Join dengan Kode)
   const [regType, setRegType] = useState<"create" | "join">(initialCode ? "join" : "create");
@@ -47,25 +44,10 @@ export function RegisterForm() {
   const [schoolCode, setSchoolCode] = useState("");
   const [inviteCode, setInviteCode] = useState(initialCode);
 
-  const [countries, setCountries] = useState<
-    { id: number; name: string; iso2: string; currency: string | null; timezones: string | null }[]
-  >([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [alreadyExists, setAlreadyExists] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      const countriesRepo = await countryRepository(supabase);
-      const { data } = await countriesRepo
-        .query()
-        .select("id, name, iso2, currency, timezones")
-        .order("name", { ascending: true });
-
-      if (data) setCountries(data as any);
-    })();
-  }, []);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,37 +101,25 @@ export function RegisterForm() {
       if (authError) throw authError;
 
       if (data.user) {
-        const row = countries.find((c) => c.iso2 === country);
-        const defaults = getCountryDefaults(country);
-        const currency = row?.currency || defaults.currency || "USD";
-        let timezone = defaults.timezone || "UTC";
-        try {
-          const tzRaw = row?.timezones ? JSON.parse(row.timezones) : null;
-          const first = Array.isArray(tzRaw) ? tzRaw[0] : null;
-          timezone =
-            (first?.zoneName as string) ||
-            (typeof first === "string" ? first : timezone) ||
-            timezone;
-        } catch {}
-        const locale = defaults.locale || "en";
+        const currency = "IDR";
+        const timezone = "Asia/Jakarta";
+        const locale = "id";
 
         const profilesRepo = await profileRepository(supabase);
         await profilesRepo.insert({
           id: data.user.id,
           full_name: fullName,
-          address_country: country || null,
+          address_country: "ID",
           preferred_language: locale,
           timezone,
           currency
         });
 
-        // Proses pembuatan/penyambungan tenant
         const tenantSetup = await setupRegistrationTenant({
           userId: data.user.id,
           regType,
           orgName,
-          inviteCode,
-          schoolCode
+          inviteCode
         });
 
         if (tenantSetup.error) {
@@ -173,11 +143,9 @@ export function RegisterForm() {
           console.warn("Welcome email failed:", welcomeError);
         }
 
-        if (country) {
-          setCookie(LOCALE_COOKIE, locale);
-          setCookie("USER_CURRENCY", currency);
-          setCookie("USER_TIMEZONE", timezone);
-        }
+        setCookie(LOCALE_COOKIE, locale);
+        setCookie("USER_CURRENCY", currency);
+        setCookie("USER_TIMEZONE", timezone);
 
         setSuccessMsg(t("successText"));
       }
@@ -297,22 +265,8 @@ export function RegisterForm() {
                 required
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
-                placeholder={t("orgNamePlaceholder")}
+                placeholder="misal: SMKN 100 Malang"
                 disabled={isLoading}
-              />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="school_code" className="text-xs text-muted-foreground font-medium">
-                Kode Sekolah Jurnal Mengajar (Opsional)
-              </Label>
-              <Input
-                id="school_code"
-                type="text"
-                value={schoolCode}
-                onChange={(e) => setSchoolCode(e.target.value)}
-                placeholder="Contoh: SMKN11, SMKN4"
-                disabled={isLoading}
-                className="h-9 text-xs"
               />
             </div>
           </div>
@@ -351,7 +305,7 @@ export function RegisterForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={t("emailPlaceholder")}
+            placeholder="email@jurnal.com"
             disabled={isLoading}
           />
         </div>
@@ -367,18 +321,7 @@ export function RegisterForm() {
           />
         </div>
 
-        <div className="grid gap-2">
-          <Label>{t("country")}</Label>
-          <SearchableSelect
-            options={countries.map((c) => ({ value: c.iso2, label: c.name }))}
-            value={country}
-            onChange={setCountry}
-            placeholder={t("selectCountry")}
-            searchPlaceholder={t("selectCountry")}
-            emptyText={t("countryNotFound")}
-            disabled={isLoading || countries.length === 0}
-          />
-        </div>
+
 
         <Button type="submit" className="mt-2 h-10 w-full" disabled={isLoading}>
           {isLoading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}

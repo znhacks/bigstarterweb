@@ -170,7 +170,7 @@
     "noorgfound": "Organisasi tidak ditemukan",
     "notenant": "Tidak ada organisasi",
     "neworg": "Organisasi baru",
-    "addneworg": "Buat Organisasi baru",
+    "addneworg": "Buat Organisasi",
     "more": "Lebih Banyak",
     "searchdialog": {
       "title": "Cari Perintah",
@@ -262,12 +262,12 @@
       "selectCountry": "Pilih negara Anda",
       "countryNotFound": "Negara tidak ditemukan.",
       "registrationType": "Tipe Pendaftaran",
-      "optionCreateOrg": "Buat Organisasi Baru",
-      "optionJoinOrg": "Gabung dengan Kode Organisasi",
+      "optionCreateOrg": "Buat Organisasi",
+      "optionJoinOrg": "Gabung Organisasi",
       "orgName": "Nama Organisasi",
       "orgNamePlaceholder": "misal: PT Maju Bersama",
-      "inviteCode": "Kode / Token Organisasi",
-      "inviteCodePlaceholder": "Masukkan kode atau token dari pemilik tenant",
+      "inviteCode": "Kode Organisasi",
+      "inviteCodePlaceholder": "Masukkan kode organisasi",
       "invalidInviteCode": "Kode atau token organisasi tidak valid atau tidak ditemukan.",
       "orgNameRequired": "Nama organisasi minimal harus 2 karakter.",
       "inviteCodeRequired": "Silakan masukkan kode atau token organisasi."
@@ -1480,6 +1480,45 @@
       "matrixDescription": "Aktifkan channel untuk tiap kategori.",
       "colCategory": "Kategori",
       "toastSaved": "Preferensi disimpan."
+    }
+  },
+  "landing": {
+    "hero": {
+      "title": "Kelola sekolah dengan mudah",
+      "subtitle": "Platform digital untuk mengelola administrasi sekolah, jurnal, dan kebutuhan sekolah lainnya.",
+      "ctaPrimary": "Mulai Sekarang",
+      "ctaSecondary": "Pelajari Lebih Lanjut"
+    },
+    "features": {
+      "title": "Semua yang Anda Butuhkan",
+      "subtitle": "Fitur canggih yang dirancang untuk membantu sekolah anda lebih praktis.",
+      "items": {
+        "fast": {
+          "title": "Fleksibel & Cepat",
+          "description": "Rasakan performa kilat dengan infrastruktur kami yang optimal."
+        },
+        "secure": {
+          "title": "Keamanan Enterprise",
+          "description": "Data Anda dilindungi dengan standar keamanan terkemuka."
+        },
+        "reliable": {
+          "title": "Kontrol penuh",
+          "description": "Sekolah sepenuhnya berada di bawah kendali Anda."
+        }
+      }
+    },
+    "pricing": {
+      "title": "Harga Terjangkau",
+      "subtitle": "Semua fitur yang Anda butuhkan dengan harga terbaik.",
+      "monthly": "Bulanan",
+      "yearly": "Tahunan"
+    },
+    "nav": {
+      "features": "Fitur",
+      "pricing": "Harga",
+      "about": "Tentang",
+      "login": "Masuk",
+      "dashboard": "Ke Dashboard"
     }
   }
 }

@@ -1,51 +1,35 @@
-// app/page.tsx
-//
-// Router pasca-login OTORITATIF (server-side). Ini satu-satunya tempat yang
-// memutuskan tujuan user setelah login — bukan tebakan di sisi client.
-//
-// Sumber kebenaran superadmin: kolom `profiles.is_superadmin` (sama persis
-// dgn gate `requireSuperadmin()` & fungsi RLS `is_superadmin()`). Bukan dari
-// auth metadata, agar set flag is_superadmin di DB selalu cukup.
 import { getServerSession } from "@/lib/session";
 import { getUserTenants } from "@/services/tenant";
-import { redirect } from "next/navigation";
+import { LandingHeader } from "@/components/landing/header";
+import { HeroSection } from "@/components/landing/hero-section";
+import { FeaturesSection } from "@/components/landing/features-section";
+import { PricingSection } from "@/components/landing/pricing-section";
+import { LandingFooter } from "@/components/landing/footer";
 
-function Landing() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-24">
-      <h1 className="mb-4 text-4xl font-bold">Selamat Datang di SaaS Kami</h1>
-      <p className="mb-8 text-gray-500">
-        Kolaborasi tim menjadi lebih mudah dan terorganisir.
-      </p>
-    </div>
-  );
-}
-
-export default async function LandingOrRedirectPage() {
-  try {
-    const session = await getServerSession();
-
-    // Belum login → redirect ke /login
-    if (!session) redirect("/login");
-
-    // Superadmin → area admin, terlepas dari membership organisasi.
+export default async function LandingPage() {
+  const session = await getServerSession();
+  let dashboardUrl = "/create-tenant";
+  
+  if (session) {
     if (session.user.isSuperadmin) {
-      redirect("/superadmin/dashboard");
+      dashboardUrl = "/superadmin/dashboard";
+    } else {
+      const tenants = await getUserTenants();
+      if (tenants && tenants.length > 0) {
+        dashboardUrl = `/${tenants[0].tenant.slug}/dashboard`;
+      }
     }
-
-    // User biasa → organisasi pertama. Tanpa org, alihkan ke /create-tenant
-    const tenants = await getUserTenants();
-    if (tenants && tenants.length > 0) {
-      redirect(`/${tenants[0].tenant.slug}/dashboard`);
-    }
-
-    // Login tapi belum punya org → alihkan ke /create-tenant
-    redirect("/create-tenant");
-  } catch (err: any) {
-    if (err?.digest?.startsWith("NEXT_REDIRECT")) {
-      throw err;
-    }
-    console.error("Error pada LandingOrRedirectPage:", err);
-    redirect("/login");
   }
+
+  return (
+    <main className="min-h-screen bg-background text-foreground flex flex-col">
+      <LandingHeader isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
+      <div className="flex-1">
+        <HeroSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
+        <FeaturesSection />
+        <PricingSection />
+      </div>
+      <LandingFooter />
+    </main>
+  );
 }

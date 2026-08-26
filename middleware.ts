@@ -75,7 +75,8 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(url);
       }
 
-      if (!isAuthPage && !isAuthCallback) {
+      const isPublicPage = path === "/";
+      if (!isAuthPage && !isAuthCallback && !isPublicPage) {
         const nextTarget = encodeURIComponent(`${url.pathname}${url.search}`);
         url.pathname = "/login";
         url.search = `?next=${nextTarget}`;

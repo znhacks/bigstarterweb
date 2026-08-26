@@ -391,9 +391,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           )}
         </SidebarHeader>
         <SidebarContent>
-          <ScrollArea className="h-full">
-            <NavMain />
-          </ScrollArea>
+          <NavMain />
         </SidebarContent>
         <SidebarFooter>
           {/* Memanggil komponen TrialCard yang baru dibuat */}

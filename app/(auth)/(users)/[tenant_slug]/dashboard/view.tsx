@@ -85,11 +85,7 @@ function UserWorkspaceDashboardView({
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           {tenantSlug && (
             <>
-              <Button asChild size="sm" variant="default" className="gap-1.5 text-xs font-semibold">
-                <Link href={`/${tenantSlug}/pricing`}>
-                  <Zap className="h-3.5 w-3.5" /> {isId ? "Tingkatkan Paket" : "Upgrade Plan"}
-                </Link>
-              </Button>
+
               <Button asChild size="sm" variant="outline" className="gap-1.5 text-xs font-medium">
                 <Link href={`/${tenantSlug}/organization/member`}>
                   <UserPlus className="h-3.5 w-3.5" /> {isId ? "Anggota Tim" : "Team Members"}

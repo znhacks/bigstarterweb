@@ -88,7 +88,7 @@ export function OtpLoginForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder={t("email")}
+          placeholder="nama@jurnal.com"
           disabled={busy || sent}
         />
       </div>

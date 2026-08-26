@@ -186,7 +186,7 @@ export function OrganizationMembers() {
                       id="email"
                       type="email"
                       required
-                      placeholder="name@example.com"
+                      placeholder="nama@jurnal.com"
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
                       disabled={isInviting || isLimitReached}

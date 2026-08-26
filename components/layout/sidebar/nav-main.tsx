@@ -440,7 +440,6 @@ export function NavMain() {
                             <DropdownMenuLabel>{t(item.title)}</DropdownMenuLabel>
                             {item.items?.map((subItem) => (
                               <DropdownMenuItem
-                                className="hover:text-foreground active:text-foreground hover:bg-(--primary)/10! active:bg-(--primary)/10!"
                                 asChild
                                 key={subItem.title}>
                                 <a href={getLocalizedHref(subItem.href, subItem.tenantScoped)}>
@@ -460,20 +459,17 @@ export function NavMain() {
                           )
                         }>
                         <CollapsibleTrigger asChild>
-                          <SidebarMenuButton
-                            className="hover:text-foreground active:text-foreground text-start hover:bg-(--primary)/10 active:bg-(--primary)/10"
-                            tooltip={t(item.title)}>
+                          <SidebarMenuButton tooltip={t(item.title)}>
                             {item.icon && <item.icon />}
                             <span>{t(item.title)}</span>
                             <ChevronRight className="ms-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 rtl:-scale-x-100" />
                           </SidebarMenuButton>
                         </CollapsibleTrigger>
                         <CollapsibleContent>
-                          <SidebarMenuSub className="border-s ps-2">
+                          <SidebarMenuSub>
                             {item?.items?.map((subItem, key) => (
                               <SidebarMenuSubItem key={key}>
                                 <SidebarMenuSubButton
-                                  className="hover:text-foreground active:text-foreground text-start hover:bg-(--primary)/10 active:bg-(--primary)/10"
                                   isActive={
                                     pathname ===
                                     getLocalizedHref(subItem.href, subItem.tenantScoped)
@@ -494,7 +490,6 @@ export function NavMain() {
                     </>
                   ) : (
                     <SidebarMenuButton
-                      className="hover:text-foreground active:text-foreground text-start hover:bg-(--primary)/10 active:bg-(--primary)/10"
                       isActive={pathname === getLocalizedHref(item.href, item.tenantScoped)}
                       tooltip={t(item.title)}
                       asChild>

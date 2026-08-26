@@ -246,7 +246,7 @@ export function LoginForm() {
 
   return (
     <div className="grid gap-5">
-      {}
+      { }
       {errorMsg && (
         <Alert variant="destructive" className="rounded-xl">
           <AlertCircle className="h-4 w-4" />
@@ -297,7 +297,7 @@ export function LoginForm() {
         </Alert>
       )}
 
-      {}
+      { }
       <Tabs defaultValue={defaultTab} className="w-full">
         <TabsList className="mb-4 h-auto w-full justify-start rounded-none border-b bg-transparent p-0">
           {AUTH_FEATURES.enablePassword && (
@@ -323,14 +323,14 @@ export function LoginForm() {
           )}
         </TabsList>
 
-        {}
+        { }
         {AUTH_FEATURES.enablePasswordlessOtp && (
           <TabsContent value="otp" className="mt-0 focus-visible:outline-none">
             <OtpLoginForm />
           </TabsContent>
         )}
 
-        {}
+        { }
         <TabsContent value="password" className="mt-0 focus-visible:outline-none">
           <form onSubmit={handlePasswordLogin} className="grid gap-4">
             <div className="grid gap-2">
@@ -338,7 +338,7 @@ export function LoginForm() {
               <Input
                 id="email-password"
                 type="email"
-                placeholder="name@example.com"
+                placeholder="nama@jurnal.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -383,7 +383,7 @@ export function LoginForm() {
           </form>
         </TabsContent>
 
-        {}
+        { }
         <TabsContent value="magic" className="mt-0 focus-visible:outline-none">
           <form onSubmit={handleMagicLinkLogin} className="grid gap-4">
             <div className="grid gap-2">
@@ -391,7 +391,7 @@ export function LoginForm() {
               <Input
                 id="email-magic"
                 type="email"
-                placeholder="name@example.com"
+                placeholder="nama@jurnal.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -410,7 +410,7 @@ export function LoginForm() {
         </TabsContent>
       </Tabs>
 
-      {}
+      { }
       {hasSocialAuth && (
         <div className="my-1">
           <div className="flex items-center gap-3">
@@ -421,7 +421,7 @@ export function LoginForm() {
         </div>
       )}
 
-      {}
+      { }
       <div className="grid grid-cols-1 gap-3">
         {AUTH_FEATURES.enableGoogle && (
           <Button
@@ -464,7 +464,7 @@ export function LoginForm() {
         )}
       </div>
 
-      {}
+      { }
       {AUTH_FEATURES.enablePasskey && (
         <Button
           variant="secondary"
