@@ -80,7 +80,15 @@
         "fieldMaxTeacher": "Max Teachers",
         "buttonSaveData": "Save Data",
         "successUpdateData": "School data successfully updated.",
-        "errorUpdateData": "Failed to update school data."
+        "errorUpdateData": "Failed to update school data.",
+        "manualTitle": "Jurnal Mengajar Connection",
+        "manualDescription": "Enter the School Code registered in the Jurnal Mengajar system to connect and monitor the school manually.",
+        "manualInputLabel": "School Code 1",
+        "manualInputPrimary": "Main",
+        "manualInputPlaceholder": "Example: SMKN11",
+        "manualInputHint": "💡 Only 1 school column is available for manual monitoring.",
+        "manualSuccessSave": "School Code updated successfully.",
+        "manualErrorSave": "Failed to update School Code."
       }
     },
     "superadmin": {

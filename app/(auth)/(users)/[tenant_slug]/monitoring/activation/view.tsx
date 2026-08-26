@@ -16,11 +16,14 @@ import {
   getSchoolDataAction, 
   updateSchoolDataAction 
 } from "./actions";
+import { updateSchoolCodeAction } from "../../organization/general/actions";
 
 interface ActivationViewProps {
   tenantSlug: string;
   initialCodes: string[];
   tenantName: string;
+  tenantId: string;
+  rawSchoolCode: string;
 }
 
 function SchoolDataForm({ code, t }: { code: string; t: any }) {
@@ -106,12 +109,29 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
   );
 }
 
-export function ActivationView({ tenantSlug, initialCodes, tenantName }: ActivationViewProps) {
+export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId, rawSchoolCode }: ActivationViewProps) {
   const t = useTranslations("metadata.users.activation");
+  const tCommon = useTranslations("common");
   const [codes, setCodes] = useState<string[]>(initialCodes);
   const [loading, setLoading] = useState(false);
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  
+  const [manualCode, setManualCode] = useState(rawSchoolCode.split(",")[0]?.trim() || "");
+  const [isSavingManualCode, setIsSavingManualCode] = useState(false);
+
+  const handleSaveManualCode = async () => {
+    setIsSavingManualCode(true);
+    try {
+      const res = await updateSchoolCodeAction(tenantId, manualCode.trim());
+      if (res.error) throw new Error(res.error);
+      toast.success(t("manualSuccessSave"));
+    } catch (error: any) {
+      toast.error(error.message || t("manualErrorSave"));
+    } finally {
+      setIsSavingManualCode(false);
+    }
+  };
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -162,6 +182,50 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName }: Activat
           {t("description", { tenantName: tenantName || "organisasi ini" })}
         </p>
       </div>
+
+      {/* Section: Koneksi Jurnal Mengajar (Kode Sekolah Manual) */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("manualTitle")}</CardTitle>
+          <CardDescription>
+            {t("manualDescription")}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col space-y-1.5 md:max-w-xl">
+            <div className="flex items-center gap-2">
+              <Label htmlFor={`school-code-input-manual`} className="text-xs font-semibold text-foreground">
+                {t("manualInputLabel")}
+              </Label>
+              <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary uppercase tracking-wide">
+                {t("manualInputPrimary")}
+              </span>
+            </div>
+            <div className="flex gap-3">
+              <Input
+                id={`school-code-input-manual`}
+                type="text"
+                disabled={isSavingManualCode}
+                value={manualCode}
+                onChange={(e) => setManualCode(e.target.value)}
+                placeholder={t("manualInputPlaceholder")}
+                className="border-border/80 h-10 w-full focus-visible:ring-1"
+              />
+              <Button
+                onClick={handleSaveManualCode}
+                disabled={isSavingManualCode}
+                className="h-10"
+              >
+                {isSavingManualCode && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                {tCommon("save")}
+              </Button>
+            </div>
+            <p className="text-muted-foreground text-[11px] leading-normal pt-1">
+              {t("manualInputHint")}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

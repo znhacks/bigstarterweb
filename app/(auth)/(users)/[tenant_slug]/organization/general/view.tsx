@@ -241,61 +241,7 @@ export function OrganizationGeneralSettings() {
             )}
           </div>
 
-          {/* Section: Koneksi Jurnal Mengajar (Kode Sekolah) */}
-          <div className="border-border/60 space-y-4 border-t p-8">
-            <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
-              <div className="md:max-w-md">
-                <h2 className="text-foreground text-base font-semibold">Koneksi Jurnal Mengajar</h2>
-                <p className="text-muted-foreground mt-1 text-xs">
-                  Masukkan Kode Sekolah yang terdaftar pada sistem Jurnal Mengajar pada masing-masing kolom untuk menghubungkan dan memantau sekolah.
-                </p>
-              </div>
-              <div className="w-full md:max-w-xl space-y-3">
-                <div className="flex flex-col space-y-4">
-                  {schoolCodesList.map((code, idx) => (
-                    <div key={idx} className="flex flex-col space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <Label htmlFor={`school-code-input-${idx}`} className="text-xs font-semibold text-foreground">
-                          Kode Sekolah {idx + 1}
-                        </Label>
-                        {idx === 0 && (
-                          <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary uppercase tracking-wide">
-                            Utama
-                          </span>
-                        )}
-                      </div>
-                      <Input
-                        id={`school-code-input-${idx}`}
-                        type="text"
-                        disabled={isSavingSchoolCode || isReadOnly}
-                        value={code}
-                        onChange={(e) => handleSchoolCodeChange(idx, e.target.value)}
-                        placeholder={`Contoh: ${idx === 0 ? "SMKN11" : idx === 1 ? "SMKN4" : "SMKN1"}`}
-                        className="border-border/80 h-10 w-full focus-visible:ring-1"
-                      />
-                    </div>
-                  ))}
-                </div>
-                <p className="text-muted-foreground text-[11px] leading-normal pt-1">
-                  💡 Hanya tersedia 1 kolom sekolah untuk dipantau secara manual.
-                </p>
-              </div>
-            </div>
 
-            {!isReadOnly && (
-              <div className="flex justify-end">
-                <Button
-                  onClick={handleSaveSchoolCode}
-                  disabled={isSavingSchoolCode}
-                  variant="secondary"
-                  size="sm"
-                  className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center gap-2 rounded-lg px-5 text-xs">
-                  {isSavingSchoolCode && <Loader2 className="h-3 w-3 animate-spin" />}
-                  {tCommon("save")}
-                </Button>
-              </div>
-            )}
-          </div>
 
           {/* Section 3: Regional & Localization (Pemasangan Komponen Baru 1 - Kondisional) */}
           {tenantConfig.features.enableRegionalSettings && (

@@ -9,7 +9,7 @@ import { tenantConfig } from "@/config/tenant"; // Pastikan path import ini sesu
 import { normalizeTenantUpdatePayload, updateTenantSchema } from "@/lib/validation/tenants";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { membershipRepository } from "@/supabase/repositories/memberships";
-import { deleteOrganizationAction, updateSchoolCodeAction } from "./actions";
+import { deleteOrganizationAction } from "./actions";
 
 import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 import { uploadOrganizationLogoAction } from "@/app/actions/upload";
@@ -299,43 +299,6 @@ export function useOrganizationGeneral() {
       });
     } finally {
       setIsSaving(false);
-    }
-  };
-
-  const handleSaveSchoolCode = async () => {
-    if (!activeOrgId) return;
-    setIsSavingSchoolCode(true);
-    setAlertMessage(null);
-
-    try {
-      const trimmedCodes = schoolCodesList.map((c) => c.trim());
-      const hasAnyCode = trimmedCodes.some(Boolean);
-      const combinedCode = hasAnyCode ? trimmedCodes.join(", ") : "";
-
-      const res = await updateSchoolCodeAction(activeOrgId, combinedCode);
-      if (res.error) throw new Error(res.error);
-
-      setSchoolCode(combinedCode);
-      const parsedCodes = combinedCode.split(",").map((s) => s.trim());
-      const filledSlots = Array.from({ length: maxSchoolSlots }, (_, i) => parsedCodes[i] || "");
-      setSchoolCodesList(filledSlots);
-
-      setAlertMessage({
-        title: locale === "en" ? "Success" : "Sukses",
-        description:
-          locale === "en"
-            ? "School code saved successfully."
-            : "Kode Sekolah berhasil disimpan.",
-        variant: "default"
-      });
-    } catch (error: any) {
-      setAlertMessage({
-        title: "Error",
-        description: error.message || "Gagal memperbarui Kode Sekolah.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsSavingSchoolCode(false);
     }
   };
 

@@ -51,7 +51,7 @@ export async function generateJurnalActivationCode(tenantSlug: string): Promise<
   }
 }
 
-export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{ codes: string[]; tenantName: string }> {
+export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{ codes: string[]; tenantName: string; tenantId: string; rawSchoolCode: string }> {
   try {
     const supabase = await createClient();
     const dbClient = supabaseAdmin || supabase;
@@ -63,7 +63,7 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
       .single();
 
     if (!tenant) {
-      return { codes: [], tenantName: "" };
+      return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "" };
     }
 
     const allCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
@@ -72,9 +72,14 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
     // agar kode manual (seperti NPSN) tidak ikut tampil di layar pengaktifan.
     const codes = allCodes.filter((c: string) => /^[0-9A-F]{8}$/.test(c));
 
-    return { codes, tenantName: tenant.name || "" };
+    return { 
+      codes, 
+      tenantName: tenant.name || "", 
+      tenantId: tenant.id, 
+      rawSchoolCode: tenant.school_code || "" 
+    };
   } catch (error) {
-    return { codes: [], tenantName: "" };
+    return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "" };
   }
 }
 

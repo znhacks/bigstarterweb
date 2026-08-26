@@ -80,7 +80,15 @@
         "fieldMaxTeacher": "Maksimal Guru",
         "buttonSaveData": "Simpan Data",
         "successUpdateData": "Data sekolah berhasil diperbarui.",
-        "errorUpdateData": "Gagal memperbarui data sekolah."
+        "errorUpdateData": "Gagal memperbarui data sekolah.",
+        "manualTitle": "Koneksi Jurnal Mengajar",
+        "manualDescription": "Masukkan Kode Sekolah yang terdaftar pada sistem Jurnal Mengajar untuk menghubungkan dan memantau sekolah secara manual.",
+        "manualInputLabel": "Kode Sekolah 1",
+        "manualInputPrimary": "Utama",
+        "manualInputPlaceholder": "Contoh: SMKN11",
+        "manualInputHint": "💡 Hanya tersedia 1 kolom sekolah untuk dipantau secara manual.",
+        "manualSuccessSave": "Berhasil memperbarui Kode Sekolah.",
+        "manualErrorSave": "Gagal memperbarui Kode Sekolah."
       }
     },
     "superadmin": {
