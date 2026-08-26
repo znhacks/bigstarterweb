@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { KeyRound, Check, Copy, Trash2 } from "lucide-react";
+import { KeyRound, Check, Copy, Trash2, Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -116,6 +116,11 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
   const [loading, setLoading] = useState(false);
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [holdingCode, setHoldingCode] = useState<string | null>(null);
+  const [isManualCodeVisible, setIsManualCodeVisible] = useState(false);
+
+  const startHold = (code: string) => setHoldingCode(code);
+  const endHold = () => setHoldingCode(null);
   
   const [manualCode, setManualCode] = useState(rawSchoolCode.split(",")[0]?.trim() || "");
   const [isSavingManualCode, setIsSavingManualCode] = useState(false);
@@ -202,15 +207,33 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
               </span>
             </div>
             <div className="flex gap-3">
-              <Input
-                id={`school-code-input-manual`}
-                type="text"
-                disabled={isSavingManualCode}
-                value={manualCode}
-                onChange={(e) => setManualCode(e.target.value)}
-                placeholder={t("manualInputPlaceholder")}
-                className="border-border/80 h-10 w-full focus-visible:ring-1"
-              />
+              <div className="relative flex-1">
+                <Input
+                  id={`school-code-input-manual`}
+                  type={isManualCodeVisible ? "text" : "password"}
+                  disabled={isSavingManualCode}
+                  value={manualCode}
+                  onChange={(e) => setManualCode(e.target.value)}
+                  placeholder={t("manualInputPlaceholder")}
+                  className="border-border/80 h-10 w-full focus-visible:ring-1 pr-10"
+                />
+                <button
+                  type="button"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors select-none"
+                  onMouseDown={() => setIsManualCodeVisible(true)}
+                  onMouseUp={() => setIsManualCodeVisible(false)}
+                  onMouseLeave={() => setIsManualCodeVisible(false)}
+                  onTouchStart={() => setIsManualCodeVisible(true)}
+                  onTouchEnd={() => setIsManualCodeVisible(false)}
+                  title="Tahan untuk melihat kode"
+                >
+                  {isManualCodeVisible ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
               <Button
                 onClick={handleSaveManualCode}
                 disabled={isSavingManualCode}
@@ -220,9 +243,6 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                 {tCommon("save")}
               </Button>
             </div>
-            <p className="text-muted-foreground text-[11px] leading-normal pt-1">
-              {t("manualInputHint")}
-            </p>
           </div>
         </CardContent>
       </Card>
@@ -251,10 +271,30 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                           <KeyRound className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-lg font-mono font-bold tracking-widest">{code}</p>
+                          <p className="text-lg font-mono font-bold tracking-widest select-none">
+                            {holdingCode === code
+                              ? code
+                              : "•".repeat(code.length)}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onMouseDown={() => startHold(code)}
+                          onMouseUp={endHold}
+                          onMouseLeave={endHold}
+                          onTouchStart={() => startHold(code)}
+                          onTouchEnd={endHold}
+                          title="Tahan untuk melihat kode"
+                        >
+                          {holdingCode === code ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </Button>
                         <Button
                           variant="ghost"
                           size="icon"

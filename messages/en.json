@@ -86,7 +86,6 @@
         "manualInputLabel": "School Code 1",
         "manualInputPrimary": "Main",
         "manualInputPlaceholder": "Example: SMKN11",
-        "manualInputHint": "💡 Only 1 school column is available for manual monitoring.",
         "manualSuccessSave": "School Code updated successfully.",
         "manualErrorSave": "Failed to update School Code."
       }

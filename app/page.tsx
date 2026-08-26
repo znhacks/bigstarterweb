@@ -1,5 +1,6 @@
 import { getServerSession } from "@/lib/session";
 import { getUserTenants } from "@/services/tenant";
+import { createClient } from "@/lib/supabase/server";
 import { LandingHeader } from "@/components/landing/header";
 import { HeroSection } from "@/components/landing/hero-section";
 import { FeaturesSection } from "@/components/landing/features-section";
@@ -22,6 +23,17 @@ export default async function LandingPage() {
     }
   }
 
+  // Fetch pricing data from Supabase
+  const supabase = await createClient();
+  const { data: plans } = await supabase
+    .from("plans")
+    .select("id, name, description, display_features, is_enterprise, is_recommended, sort_order")
+    .eq("is_active", true)
+    .order("sort_order");
+  const { data: planPrices } = await supabase
+    .from("plan_prices")
+    .select("plan_id, interval, amount, currency");
+
   return (
     <main className="min-h-screen bg-background text-foreground flex flex-col">
       <LandingHeader isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
@@ -29,7 +41,7 @@ export default async function LandingPage() {
         <HeroSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
         <FeaturesSection />
         <IntegrationSection />
-        <PricingSection />
+        <PricingSection plans={plans ?? []} planPrices={planPrices ?? []} />
       </div>
       <LandingFooter />
     </main>
