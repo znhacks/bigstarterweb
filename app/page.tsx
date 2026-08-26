@@ -3,6 +3,7 @@ import { getUserTenants } from "@/services/tenant";
 import { LandingHeader } from "@/components/landing/header";
 import { HeroSection } from "@/components/landing/hero-section";
 import { FeaturesSection } from "@/components/landing/features-section";
+import { IntegrationSection } from "@/components/landing/integration-section";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { LandingFooter } from "@/components/landing/footer";
 
@@ -27,6 +28,7 @@ export default async function LandingPage() {
       <div className="flex-1">
         <HeroSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
         <FeaturesSection />
+        <IntegrationSection />
         <PricingSection />
       </div>
       <LandingFooter />
