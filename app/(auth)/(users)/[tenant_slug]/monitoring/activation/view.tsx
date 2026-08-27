@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { KeyRound, Check, Copy, Trash2, Eye, EyeOff } from "lucide-react";
+import { KeyRound, Check, Copy, Trash2, Eye, EyeOff, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,11 +10,11 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { 
-  generateJurnalActivationCode, 
-  deleteJurnalActivationCode, 
-  getSchoolDataAction, 
-  updateSchoolDataAction 
+import {
+  generateJurnalActivationCode,
+  deleteJurnalActivationCode,
+  getSchoolDataAction,
+  updateSchoolDataAction
 } from "./actions";
 import { updateSchoolCodeAction } from "../../organization/general/actions";
 
@@ -69,35 +69,35 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <Label className="text-xs">{t("fieldSchoolName")}</Label>
-          <Input 
-            value={data.name} 
-            onChange={e => setData(prev => ({...prev, name: e.target.value}))} 
-            placeholder={t("fieldSchoolName")} 
+          <Input
+            value={data.name}
+            onChange={e => setData(prev => ({ ...prev, name: e.target.value }))}
+            placeholder={t("fieldSchoolName")}
           />
         </div>
         <div className="space-y-1">
           <Label className="text-xs">{t("fieldPhone")}</Label>
-          <Input 
-            value={data.phone} 
-            onChange={e => setData(prev => ({...prev, phone: e.target.value}))} 
-            placeholder={t("fieldPhone")} 
+          <Input
+            value={data.phone}
+            onChange={e => setData(prev => ({ ...prev, phone: e.target.value }))}
+            placeholder={t("fieldPhone")}
           />
         </div>
         <div className="space-y-1 sm:col-span-2">
           <Label className="text-xs">{t("fieldAddress")}</Label>
-          <Input 
-            value={data.address} 
-            onChange={e => setData(prev => ({...prev, address: e.target.value}))} 
-            placeholder={t("fieldAddress")} 
+          <Input
+            value={data.address}
+            onChange={e => setData(prev => ({ ...prev, address: e.target.value }))}
+            placeholder={t("fieldAddress")}
           />
         </div>
         <div className="space-y-1">
           <Label className="text-xs">{t("fieldMaxTeacher")}</Label>
-          <Input 
+          <Input
             type="number"
-            value={data.max_teachers} 
-            onChange={e => setData(prev => ({...prev, max_teachers: parseInt(e.target.value) || 0}))} 
-            placeholder={t("fieldMaxTeacher")} 
+            value={data.max_teachers}
+            onChange={e => setData(prev => ({ ...prev, max_teachers: parseInt(e.target.value) || 0 }))}
+            placeholder={t("fieldMaxTeacher")}
           />
         </div>
       </div>
@@ -121,7 +121,7 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
 
   const startHold = (code: string) => setHoldingCode(code);
   const endHold = () => setHoldingCode(null);
-  
+
   const [manualCode, setManualCode] = useState(rawSchoolCode.split(",")[0]?.trim() || "");
   const [isSavingManualCode, setIsSavingManualCode] = useState(false);
 
@@ -197,6 +197,14 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="mb-6 pb-4 border-b">
+            <Button asChild>
+              <a href="https://jurnalmengajarku.web.app" target="_blank" rel="noopener noreferrer">
+                Jurnal Mengajarku <ExternalLink className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
+
+          </div>
           <div className="flex flex-col space-y-1.5 md:max-w-xl">
             <div className="flex items-center gap-2">
               <Label htmlFor={`school-code-input-manual`} className="text-xs font-semibold text-foreground">
