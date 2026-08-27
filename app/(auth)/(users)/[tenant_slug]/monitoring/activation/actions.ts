@@ -51,7 +51,7 @@ export async function generateJurnalActivationCode(tenantSlug: string): Promise<
   }
 }
 
-export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{ codes: string[]; tenantName: string; tenantId: string; rawSchoolCode: string }> {
+export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{ codes: string[]; tenantName: string; tenantId: string; rawSchoolCode: string; hasPro: boolean }> {
   try {
     const supabase = await createClient();
     const dbClient = supabaseAdmin || supabase;
@@ -63,8 +63,23 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
       .single();
 
     if (!tenant) {
-      return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "" };
+      return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "", hasPro: false };
     }
+
+    const { data: subscription } = await dbClient
+      .from("subscriptions")
+      .select("status, ends_at")
+      .eq("tenant_id", tenant.id)
+      .maybeSingle();
+
+    let hasPro = false;
+    if (subscription) {
+      const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
+      const isExpired = endsAt ? new Date() > endsAt : false;
+      hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+    }
+
+
 
     const allCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
     
@@ -76,10 +91,11 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
       codes, 
       tenantName: tenant.name || "", 
       tenantId: tenant.id, 
-      rawSchoolCode: tenant.school_code || "" 
+      rawSchoolCode: tenant.school_code || "",
+      hasPro
     };
   } catch (error) {
-    return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "" };
+    return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "", hasPro: false };
   }
 }
 

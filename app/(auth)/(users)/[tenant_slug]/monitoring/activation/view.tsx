@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { KeyRound, Check, Copy, Trash2, Eye, EyeOff, ExternalLink } from "lucide-react";
+import { KeyRound, Check, Copy, Trash2, Eye, EyeOff, ExternalLink, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -24,6 +26,7 @@ interface ActivationViewProps {
   tenantName: string;
   tenantId: string;
   rawSchoolCode: string;
+  hasPro: boolean;
 }
 
 function SchoolDataForm({ code, t }: { code: string; t: any }) {
@@ -109,7 +112,8 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
   );
 }
 
-export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId, rawSchoolCode }: ActivationViewProps) {
+export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId, rawSchoolCode, hasPro }: ActivationViewProps) {
+  const router = useRouter();
   const t = useTranslations("metadata.users.activation");
   const tCommon = useTranslations("common");
   const [codes, setCodes] = useState<string[]>(initialCodes);
@@ -263,9 +267,29 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <Button onClick={handleGenerate} disabled={loading}>
-            {loading ? t("buttonCreating") : t("buttonCreate")}
-          </Button>
+          <div className="flex justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button disabled={loading}>
+                  {loading ? t("buttonCreating") : t("buttonCreate")} <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => handleGenerate()}>
+                  Free
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  if (hasPro) {
+                    handleGenerate();
+                  } else {
+                    router.push(`/${tenantSlug}/pricing`);
+                  }
+                }}>
+                  Pro
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
 
           {codes.length > 0 && (
             <div className="space-y-3 mt-6">
