@@ -5,14 +5,29 @@ export const VIRTUAL_PLANS_CONFIG = {
       id: "free",
       name: { en: "Free", id: "Gratis", ar: "مجاني" },
       description: {
-        en: "Get started for free",
-        id: "Mulai secara gratis",
-        ar: "ابدأ مجانًا"
+        en: "Basic plan for small schools",
+        id: "Paket dasar untuk sekolah kecil",
+        ar: "خطة أساسية للمدارس الصغيرة"
       },
       displayFeatures: {
-        en: ["Up to 3 members", "Basic support"],
-        id: ["Hingga 3 anggota", "Dukungan dasar"],
-        ar: ["حتى 3 أعضاء", "دعم أساسي"]
+        en: [
+          "Control 1 school",
+          "30 Teachers in Jurnal Mengajarku",
+          "1 User per organization",
+          "1 Organization"
+        ],
+        id: [
+          "Kontrol 1 sekolah",
+          "30 Guru di Jurnal Mengajarku",
+          "1 Pengguna di organisasi",
+          "1 Organisasi"
+        ],
+        ar: [
+          "تحكم في مدرسة واحدة",
+          "30 معلمًا في Jurnal Mengajarku",
+          "مستخدم واحد لكل منظمة",
+          "منظمة واحدة"
+        ]
       }
     }
   },

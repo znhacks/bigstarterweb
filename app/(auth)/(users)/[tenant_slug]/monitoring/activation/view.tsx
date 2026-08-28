@@ -33,6 +33,7 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
   const [data, setData] = useState({ name: "", address: "", phone: "", max_teachers: 0 });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   React.useEffect(() => {
     async function loadData() {
@@ -68,12 +69,23 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
 
   return (
     <div className="mt-4 pt-4 border-t space-y-4">
-      <h4 className="text-sm font-semibold">{t("previewTitle")}</h4>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <Label className="text-xs">{t("fieldSchoolName")}</Label>
-          <Input
-            value={data.name}
+      <div 
+        className="flex items-center justify-between cursor-pointer select-none" 
+        onClick={() => setIsExpanded(!isExpanded)}
+      >
+        <h4 className="text-sm font-semibold hover:text-primary transition-colors">{t("previewTitle")}</h4>
+        <Button variant="ghost" size="icon" className="h-8 w-8">
+          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+        </Button>
+      </div>
+      
+      {isExpanded && (
+        <div className="space-y-4 animate-in fade-in duration-200">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label className="text-xs">{t("fieldSchoolName")}</Label>
+              <Input
+                value={data.name}
             onChange={e => setData(prev => ({ ...prev, name: e.target.value }))}
             placeholder={t("fieldSchoolName")}
           />
@@ -103,11 +115,13 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
             placeholder={t("fieldMaxTeacher")}
           />
         </div>
-      </div>
-      <Button onClick={handleSave} disabled={saving} size="sm" className="w-full sm:w-auto mt-2">
-        {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-        {t("buttonSaveData")}
-      </Button>
+          </div>
+          <Button onClick={handleSave} disabled={saving} size="sm" className="w-full sm:w-auto mt-2">
+            {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            {t("buttonSaveData")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
@@ -214,9 +228,6 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
               <Label htmlFor={`school-code-input-manual`} className="text-xs font-semibold text-foreground">
                 {t("manualInputLabel")}
               </Label>
-              <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary uppercase tracking-wide">
-                {t("manualInputPrimary")}
-              </span>
             </div>
             <div className="flex gap-3">
               <div className="relative flex-1">
@@ -262,12 +273,9 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
       <Card>
         <CardHeader>
           <CardTitle>{t("cardTitle")}</CardTitle>
-          <CardDescription>
-            {t("cardDescription")}
-          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex justify-center">
+          <div className="flex justify-start">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button disabled={loading}>

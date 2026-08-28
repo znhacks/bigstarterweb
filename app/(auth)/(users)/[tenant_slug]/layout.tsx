@@ -46,32 +46,49 @@ export default async function TenantLayout({
             .eq("user_id", user.id)
             .maybeSingle();
 
-          // Jika user bukan anggota DAN tenant sudah penuh → tolak
-          if (!myMembership && (memberCount ?? 0) >= limit) {
-            return (
-              <div className="mx-auto w-full max-w-md px-4 py-16">
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-8 text-center space-y-3">
-                  <div className="flex justify-center">
-                    <ShieldAlert className="h-10 w-10 text-amber-500 animate-pulse" />
+          // Jika user bukan anggota → tolak aksesnya
+          if (!myMembership) {
+            // Cek apakah dia superadmin
+            const { data: profile } = await supabaseAdmin
+              .from("profiles")
+              .select("is_superadmin")
+              .eq("id", user.id)
+              .maybeSingle();
+
+            if (!profile?.is_superadmin && user.app_metadata?.role !== "superadmin") {
+              return (
+                <div className="mx-auto w-full max-w-md px-4 py-16">
+                  <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-8 text-center space-y-3">
+                    <div className="flex justify-center">
+                      <ShieldAlert className="h-10 w-10 text-destructive animate-pulse" />
+                    </div>
+                    <h2 className="text-lg font-bold">Akses Ditolak</h2>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      Anda tidak memiliki akses ke organisasi ini. Jika Anda merasa ini adalah kesalahan, 
+                      silakan minta pemilik organisasi untuk mengundang Anda.
+                    </p>
                   </div>
-                  <h2 className="text-lg font-bold">Batas Anggota Tercapai</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Organisasi ini sudah mencapai batas maksimal{" "}
-                    <span className="font-semibold text-amber-600">{limit} anggota</span> untuk
-                    paket <span className="font-semibold">Free</span>. Hubungi pemilik organisasi
-                    untuk meningkatkan paket ke Enterprise agar dapat menambah lebih banyak anggota.
-                  </p>
-                  <p className="text-xs text-muted-foreground/70 pt-1">
-                    Anggota saat ini: {memberCount ?? 0} / {limit}
-                  </p>
                 </div>
-              </div>
-            );
+              );
+            }
           }
+
+        } else {
+          // Tenant tidak ditemukan -> arahkan ke dashboard utama
+          return redirect("/");
         }
+      } else {
+        // User tidak login
+        return redirect("/login");
       }
     } catch {
-      // Jika terjadi error, lanjutkan saja (jangan block akses karena error sistem)
+      // Jika terjadi error sistem, lebih aman memblokir akses (fail-close) 
+      return (
+        <div className="mx-auto w-full max-w-md px-4 py-16 text-center">
+          <h2 className="text-lg font-bold text-destructive">Terjadi Kesalahan</h2>
+          <p className="text-sm text-muted-foreground">Tidak dapat memverifikasi akses Anda saat ini.</p>
+        </div>
+      );
     }
   }
   // ─────────────────────────────────────────────────────────────

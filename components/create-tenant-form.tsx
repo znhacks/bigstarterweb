@@ -12,9 +12,9 @@ import { supabase } from "@/lib/supabase";
 import { useSession } from "@/hooks/use-session";
 import { MultiSelectSchools } from "@/components/ui/multi-select-schools";
 
-export function CreateTenantForm() {
+export function CreateTenantForm({ hasExistingTenant = false }: { hasExistingTenant?: boolean }) {
   const { user } = useSession();
-  const [regType, setRegType] = useState<"create" | "join">("create");
+  const [regType, setRegType] = useState<"create" | "join">(hasExistingTenant ? "join" : "create");
   const [orgName, setOrgName] = useState("");
   const [selectedSchools, setSelectedSchools] = useState<string[]>([]);
   const [inviteCode, setInviteCode] = useState("");
@@ -148,12 +148,13 @@ export function CreateTenantForm() {
         <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl border border-border/60">
           <button
             type="button"
+            disabled={hasExistingTenant}
             onClick={() => setRegType("create")}
             className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium rounded-lg transition-all ${
               regType === "create"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
-            }`}>
+            } ${hasExistingTenant ? "opacity-50 cursor-not-allowed" : ""}`}>
             <Building2 className="h-3.5 w-3.5" />
             <span>{tReg("optionCreateOrg")}</span>
           </button>
@@ -170,6 +171,15 @@ export function CreateTenantForm() {
           </button>
         </div>
       </div>
+
+      {hasExistingTenant && regType === "join" && (
+        <Alert className="rounded-xl border-amber-500/20 bg-amber-500/10 text-amber-600 mb-4 py-2">
+          <AlertCircle className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-xs font-medium">
+            Anda telah mencapai batas 1 organisasi untuk paket Gratis. Silakan bergabung dengan undangan.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {regType === "create" ? (
         <div className="space-y-3">

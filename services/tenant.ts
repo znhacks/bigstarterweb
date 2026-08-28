@@ -112,41 +112,7 @@ export const getUserTenants = cache(async () => {
     }
   }
 
-  // 4. Auto-repair: Sambungkan user secara otomatis ke tenant utama jika belum terdaftar
-  if ((!data || data.length === 0) && supabaseAdmin) {
-    try {
-      const { data: mainTenant } = await supabaseAdmin
-        .from("tenants")
-        .select("id, name, slug, logo")
-        .limit(1)
-        .maybeSingle();
-
-      if (mainTenant) {
-        const { data: memberRole } = await supabaseAdmin
-          .from("roles")
-          .select("id")
-          .eq("name", "Member")
-          .maybeSingle();
-
-        await supabaseAdmin.from("memberships").insert({
-          user_id: user.id,
-          tenant_id: mainTenant.id,
-          role_id: memberRole?.id || null
-        });
-
-        return [
-          {
-            roleId: memberRole?.id || "member",
-            roleName: "Member",
-            permissions: [] as PermissionName[],
-            tenant: mainTenant as ActiveTenant
-          }
-        ];
-      }
-    } catch (autoRepairErr) {
-      console.warn("Auto-repair membership error:", autoRepairErr);
-    }
-  }
+  // Removed auto-repair that connects users automatically. Users must be explicitly invited or create their own tenant.
 
   return (data ?? [])
     .map((item: any) => {
@@ -187,43 +153,6 @@ export const getActiveTenant = cache(
           .maybeSingle();
 
         if (adminData) data = adminData;
-      }
-
-      if (!data && supabaseAdmin) {
-        // Direct query to tenants table as last resort
-        const { data: directTenant } = await supabaseAdmin
-          .from("tenants")
-          .select("id, name, slug, logo")
-          .eq("slug", tenantSlug)
-          .maybeSingle();
-
-        if (directTenant) {
-          try {
-            const { data: memberRole } = await supabaseAdmin
-              .from("roles")
-              .select("id")
-              .eq("name", "Member")
-              .maybeSingle();
-
-            await supabaseAdmin.from("memberships").upsert(
-              {
-                user_id: user.id,
-                tenant_id: directTenant.id,
-                role_id: memberRole?.id || null
-              },
-              { onConflict: "user_id,tenant_id" }
-            );
-          } catch (upsertErr) {
-            console.warn("Notice auto-creating membership in getActiveTenant:", upsertErr);
-          }
-
-          return {
-            roleId: "member",
-            roleName: "Member",
-            permissions: [],
-            tenant: directTenant
-          };
-        }
       }
 
       if (!data) return null;

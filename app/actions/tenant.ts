@@ -64,6 +64,17 @@ export async function createTenant(formData: FormData) {
       .replace(/(^-|-$)+/g, "");
 
     const tenantsRepo = await tenantRepository(supabaseAdmin);
+    const membershipsRepo = await membershipRepository(supabaseAdmin);
+
+    // [SECURITY] Block creation if user already has a tenant (Free tier limit = 1)
+    const { count: existingCount } = await membershipsRepo
+      .query()
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
+
+    if ((existingCount ?? 0) >= 1) {
+      return { error: "Anda telah mencapai batas maksimum (1 organisasi) untuk paket Gratis." };
+    }
 
     const { data: existingTenant } = await tenantsRepo
       .query()
@@ -109,7 +120,6 @@ export async function createTenant(formData: FormData) {
     }
 
     const { data: ownerRole } = await getRoleByName("Owner", "id", supabaseAdmin);
-    const membershipsRepo = await membershipRepository(supabaseAdmin);
 
     const { error: membershipError } = await membershipsRepo.insert({
       user_id: user.id,
@@ -194,6 +204,17 @@ export async function setupRegistrationTenant(params: {
         .replace(/(^-|-$)+/g, "");
 
       const tenantsRepo = await tenantRepository(systemSupabase);
+      const membershipsRepo = await membershipRepository(systemSupabase);
+
+      // [SECURITY] Block creation if user already has a tenant (Free tier limit = 1)
+      const { count: existingCount } = await membershipsRepo
+        .query()
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId);
+
+      if ((existingCount ?? 0) >= 1) {
+        return { error: "Anda telah mencapai batas maksimum (1 organisasi) untuk paket Gratis." };
+      }
       const { data: existingTenant } = await tenantsRepo
         .query()
         .select("slug")
@@ -220,7 +241,6 @@ export async function setupRegistrationTenant(params: {
       }
 
       const { data: ownerRole } = await getRoleByName("Owner", "id", systemSupabase);
-      const membershipsRepo = await membershipRepository(systemSupabase);
 
       const { error: membershipError } = await membershipsRepo.insert({
         user_id: userId,
@@ -652,36 +672,7 @@ export async function getTenantDashboardDataAction(
 
     resolvedTenantId = targetTenant.id;
 
-    // Auto-repair: Ensure currently logged in user has a membership row in this tenant
-    try {
-      const defaultSupabase = await createServerClient();
-      const { data: { user: currentUser } } = await defaultSupabase.auth.getUser();
-
-      if (currentUser) {
-        const { data: existingMem } = await systemSupabase
-          .from("memberships")
-          .select("id")
-          .eq("tenant_id", resolvedTenantId)
-          .eq("user_id", currentUser.id)
-          .maybeSingle();
-
-        if (!existingMem) {
-          const { data: memberRole } = await systemSupabase
-            .from("roles")
-            .select("id")
-            .eq("name", "Member")
-            .maybeSingle();
-
-          await systemSupabase.from("memberships").insert({
-            user_id: currentUser.id,
-            tenant_id: resolvedTenantId,
-            role_id: memberRole?.id || null
-          });
-        }
-      }
-    } catch (memRepairErr) {
-      console.warn("Notice auto-repairing membership:", memRepairErr);
-    }
+    // Removed Auto-repair logic that automatically inserted users into tenants they visit.
 
     const membersMap = new Map<string, any>();
 

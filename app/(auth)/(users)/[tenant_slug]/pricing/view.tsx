@@ -273,7 +273,7 @@ export function OrganizationBilling() {
                               {formatPrice(planPrice)}
                             </span>
                             <span className="shrink-0 text-sm font-medium text-muted-foreground">
-                              /{billingCycle === "yearly" ? "year" : "month"}
+                              /{billingCycle === "yearly" ? "thn" : "bln"}
                             </span>
                           </>
                         )}

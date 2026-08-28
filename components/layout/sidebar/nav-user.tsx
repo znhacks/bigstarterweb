@@ -96,7 +96,6 @@ export function NavUser() {
               </Avatar>
               <div className="grid flex-1 text-start text-sm leading-tight">
                 <span className="truncate font-medium">{fullName}</span>
-                <span className="text-muted-foreground truncate text-xs">{email}</span>
               </div>
               <DotsVerticalIcon className="ms-auto size-4" />
             </SidebarMenuButton>
@@ -120,7 +119,6 @@ export function NavUser() {
                 </Avatar>
                 <div className="grid flex-1 text-start text-sm leading-tight">
                   <span className="truncate font-medium">{fullName}</span>
-                  <span className="text-muted-foreground truncate text-xs">{email}</span>
                 </div>
               </div>
             </DropdownMenuLabel>

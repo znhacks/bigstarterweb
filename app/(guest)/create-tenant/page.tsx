@@ -69,7 +69,7 @@ export default async function CreateTenantPage() {
           <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">{t("desc")}</p>
         </div>
-        <CreateTenantForm />
+        <CreateTenantForm hasExistingTenant={existingTenants.length > 0} />
       </div>
     </div>
   );

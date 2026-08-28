@@ -176,7 +176,7 @@ export function OrganizationMembers() {
                 </Alert>
               )}
 
-              <form onSubmit={handleInviteSubmit} className="space-y-4">
+              <form onSubmit={handleInviteSubmit} className={`space-y-4 ${isLimitReached ? "opacity-60 grayscale-[50%]" : ""}`}>
                 <div className="flex w-full flex-col items-start gap-4 md:flex-row md:items-end">
                   <div className="w-full space-y-2 md:flex-1">
                     <label htmlFor="email" className="text-foreground text-sm font-semibold">
@@ -222,7 +222,7 @@ export function OrganizationMembers() {
                   <Button
                     type="submit"
                     disabled={isInviting || isLimitReached || !inviteEmail.trim() || !inviteRoleId}
-                    className="bg-foreground text-background hover:bg-foreground/90 inline-flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-medium">
+                    className="bg-foreground text-background hover:bg-foreground/90 inline-flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
                     {isInviting && <Loader2 className="h-4 w-4 animate-spin" />}
                     {isInviting ? t("inviteCard.btnSending") : t("inviteCard.btnInvite")}
                   </Button>

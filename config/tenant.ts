@@ -5,7 +5,7 @@ export const tenantConfig = {
     hideOrganization: false,
     enableUsersToCreateOrganizations: true,
     /** Batas maksimum anggota untuk paket Free (0 = tidak ada batas) */
-    freeMemberLimit: 3
+    freeMemberLimit: 1
   },
 
   features: {

@@ -100,14 +100,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       const { getUserOrganizationsAction } = await import("@/app/actions/tenant");
       let orgs: Organization[] = await getUserOrganizationsAction();
 
-      // Fallback: Jika tenantSlug aktif di URL tapi belum ada di orgs, panggil Server Action detail
+      // Fallback: Jika tenantSlug aktif di URL tapi belum ada di orgs,
+      // HANYA unshift jika user adalah superadmin (hindari bocor ke user biasa)
       if (tenantSlug && !orgs.some((o) => o.slug === tenantSlug)) {
         try {
           const { getOrganizationDetailsAction } = await import(
             "@/app/(auth)/(users)/[tenant_slug]/organization/general/actions"
           );
           const res = await getOrganizationDetailsAction(tenantSlug);
-          if (res.tenant) {
+          
+          if (res.tenant && (isSuperadmin || res.permissions.length > 0)) {
             orgs.unshift({
               id: res.tenant.id,
               name: res.tenant.name,
@@ -381,7 +383,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           setDropdownOpen(false);
                         }}>
                         <Plus className="size-4" />
-                        <span>{t("common.neworg")}</span>
+                        <span>{organizations.length > 0 ? "Gabung Organisasi" : t("common.neworg")}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -415,7 +417,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <DialogTitle>{t("common.addneworg")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <CreateTenantForm />
+            <CreateTenantForm hasExistingTenant={organizations.length > 0} />
           </div>
         </DialogContent>
       </Dialog>
