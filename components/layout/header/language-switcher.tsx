@@ -15,7 +15,6 @@ import { useRouter } from "next/navigation";
 import { LOCALE_COOKIE } from "@/i18n/routing";
 
 const supportedLocales = [
-  { code: "en", label: "English" },
   { code: "id", label: "Bahasa Indonesia" }
 ] as const;
 

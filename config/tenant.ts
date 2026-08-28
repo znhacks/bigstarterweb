@@ -16,13 +16,12 @@ export const tenantConfig = {
   },
 
   defaults: {
-    locale: "en",
+    locale: "id",
     timezone: "UTC",
     currency: "IDR"
   },
   supported: {
     locales: [
-      { code: "en", label: "English" },
       { code: "id", label: "Bahasa Indonesia" }
     ],
 
