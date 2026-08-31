@@ -574,7 +574,7 @@
         "title": "Undang anggota",
         "desc": "Tambahkan seseorang ke organisasi Anda dengan mengirimkan email undangan dan menetapkan peran mereka.",
         "limitAlertTitle": "Batas Kuota Anggota Tercapai",
-        "limitAlertDesc": "Organisasi Anda telah mencapai batas kuota maksimal untuk paket saat ini yaitu **{max} anggota**. Silakan lakukan upgrade paket Anda di menu **Billing** untuk menambah lebih banyak anggota.",
+        "limitAlertDesc": "Batas maksimal {max} anggota telah tercapai. Silakan upgrade paket Anda di menu Billing untuk menambah kuota.",
         "email": "Email",
         "role": "Peran",
         "selectRole": "Pilih Peran",

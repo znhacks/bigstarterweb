@@ -22,6 +22,30 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
       return { success: false, error: "Tenant not found." };
     }
 
+    // 1.5 Cek langganan & batas kuota kode
+    const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
+    const currentCodeCount = existingCodes.filter((c: string) => /^(PRO-)?[0-9A-F]{8}$/.test(c)).length;
+
+    const { data: subscription } = await dbClient
+      .from("subscriptions")
+      .select("status, ends_at")
+      .eq("tenant_id", tenant.id)
+      .maybeSingle();
+
+    let hasPro = false;
+    if (subscription) {
+      const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
+      const isExpired = endsAt ? new Date() > endsAt : false;
+      hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+    }
+
+    if (!hasPro && currentCodeCount >= 1) {
+      return { success: false, error: "Paket Gratis hanya dapat membuat maksimal 1 kode. Upgrade ke Pro untuk menambah batas." };
+    }
+    if (hasPro && currentCodeCount >= 2) {
+      return { success: false, error: "Anda telah mencapai batas maksimal 2 kode untuk akun Pro." };
+    }
+
     // 2. Generate a unique code
     const randomHex = crypto.randomBytes(4).toString("hex").toUpperCase();
     const generatedCode = planType === "pro" ? `PRO-${randomHex}` : randomHex;
@@ -43,7 +67,6 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
     }
 
     // 4. Update the tenant in jmpanel to associate this code (APPENDS existing code)
-    const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
     const newCodes = [...existingCodes, generatedCode];
     
     await dbClient.from("tenants").update({
@@ -169,8 +192,14 @@ export async function getSchoolDataAction(code: string) {
 
 export async function updateSchoolDataAction(code: string, payload: { name: string; address: string; phone: string; max_teachers: number }) {
   try {
-    if (payload.max_teachers > 30) {
-      return { success: false, error: "Maksimal 30 guru untuk paket Gratis. Silakan upgrade ke paket berbayar untuk menambah kuota." };
+    const isPro = code.startsWith("PRO-");
+    const maxLimit = isPro ? 50 : 30;
+
+    if (payload.max_teachers > maxLimit) {
+      return { 
+        success: false, 
+        error: `Maksimal ${maxLimit} guru untuk paket ${isPro ? 'Pro' : 'Gratis'}. Silakan upgrade ke paket berbayar untuk menambah kuota.` 
+      };
     }
 
     const { error } = await supabaseAdmin
