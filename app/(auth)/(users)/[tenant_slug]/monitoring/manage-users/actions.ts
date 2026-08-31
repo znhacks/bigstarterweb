@@ -200,7 +200,7 @@ export async function createJurnalUserAction(
       return { error: "Akses ditolak: Anda tidak memiliki izin untuk mengelola pengguna." };
     }
 
-    const { error: dbErr } = await jurnalMengajarSupabase.from("users").insert({
+    const { error: dbErr } = await supabaseAdmin.from("users").insert({
       full_name: data.fullName.trim(),
       email: data.email?.trim() || null,
       phone: data.phone?.trim() || null,
@@ -260,7 +260,7 @@ export async function updateJurnalUserAction(
       updatePayload.school_id = data.schoolId;
     }
 
-    const { error: dbErr } = await jurnalMengajarSupabase
+    const { error: dbErr } = await supabaseAdmin
       .from("users")
       .update(updatePayload)
       .eq("id", userId);
@@ -296,7 +296,7 @@ export async function deleteJurnalUserAction(
       return { error: "Akses ditolak: Anda tidak memiliki izin untuk menghapus pengguna." };
     }
 
-    const { error: dbErr } = await jurnalMengajarSupabase
+    const { error: dbErr } = await supabaseAdmin
       .from("users")
       .delete()
       .eq("id", userId);

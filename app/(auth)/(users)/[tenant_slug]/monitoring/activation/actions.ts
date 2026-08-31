@@ -28,12 +28,13 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
     const maxTeachers = planType === "pro" ? 50 : 30;
 
     // 3. Insert into Jurnal Mengajarku supabase
-    const { error: insertError } = await jurnalMengajarSupabase
+    const { error: insertError } = await dbClient
       .from("schools")
       .insert({
         name: tenant.name,
         code: generatedCode,
-        max_teachers: maxTeachers
+        max_teachers: maxTeachers,
+        subscription_plan: planType
       });
 
     if (insertError) {
@@ -121,7 +122,7 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
     }
 
     // 2. Hapus dari database Jurnal Mengajarku
-    const { error: deleteError } = await jurnalMengajarSupabase
+    const { error: deleteError } = await dbClient
       .from("schools")
       .delete()
       .eq("code", codeToDelete);
@@ -148,7 +149,7 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
 
 export async function getSchoolDataAction(code: string) {
   try {
-    const { data, error } = await jurnalMengajarSupabase
+    const { data, error } = await supabaseAdmin
       .from("schools")
       .select("name, address, phone, max_teachers")
       .eq("code", code)
@@ -172,7 +173,7 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
       return { success: false, error: "Maksimal 30 guru untuk paket Gratis. Silakan upgrade ke paket berbayar untuk menambah kuota." };
     }
 
-    const { error } = await jurnalMengajarSupabase
+    const { error } = await supabaseAdmin
       .from("schools")
       .update(payload)
       .eq("code", code);
