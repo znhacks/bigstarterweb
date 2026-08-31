@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/client";
 
 /**
  * Global fetcher untuk SWR yang menggunakan fetch bawaan Next.js/Browser
