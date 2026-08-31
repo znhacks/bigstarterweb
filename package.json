@@ -140,6 +140,7 @@
     "sonner": "^2.0.7",
     "stripe": "^22.3.1",
     "swiper": "^11.2.10",
+    "swr": "^2.5.1",
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
     "uuid": "^11.1.0",
