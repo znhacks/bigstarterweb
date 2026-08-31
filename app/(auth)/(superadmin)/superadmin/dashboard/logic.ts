@@ -59,7 +59,7 @@ export function useSuperadminMainDashboard() {
             .query()
             .select("*, tenants(name)")
             .order("updated_at", { ascending: false }),
-          (await planRepository(supabase)).query().select("*, plan_prices(*)"),
+          (await planRepository(supabase)).query().select("*"),
           (await transactionRepository(supabase))
             .query()
             .select("*, tenants(name)")

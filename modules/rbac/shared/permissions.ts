@@ -2,7 +2,6 @@ export const PERMISSIONS = {
   organizationRead: "organization.read",
   organizationUpdate: "organization.update",
   organizationDelete: "organization.delete",
-  organizationView: "organization.view",
 
   membersRead: "members.read",
   membersInvite: "members.invite",
@@ -12,33 +11,19 @@ export const PERMISSIONS = {
   billingRead: "billing.read",
   billingManage: "billing.manage",
 
-  apiKeysManage: "api_keys.manage",
-
   dashboardView: "dashboard.view",
-  settingsView: "settings.view",
 
-  // Monitoring Domain
-  monitoringView: "monitoring.view",
+  // Monitoring Domain (Jurnal Mengajarku)
   monitoringJournals: "monitoring.journals",
   monitoringActivityLogs: "monitoring.activity_logs",
-  monitoringUsers: "monitoring.users",
   monitoringManageUsers: "monitoring.manage_users",
-  monitoringReports: "monitoring.reports",
-
-  // Notifications Domain
-  notificationsRead: "notifications.read",
-  notificationsManage: "notifications.manage",
-
-  // Reports & Analytics Domain
-  reportsView: "reports.view",
-  reportsExport: "reports.export"
+  monitoringActivation: "monitoring.activation",
 } as const;
 
 export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
 export const ALL_PERMISSIONS: PermissionName[] = Object.values(PERMISSIONS);
 
-/** Deskripsi tiap permission (di-sync ke DB oleh syncRbacToDb). */
 export const PERMISSION_DESCRIPTIONS: Record<PermissionName, string> = {
   "organization.read": "View organization details",
   "organization.update": "Update organization settings",
@@ -49,26 +34,13 @@ export const PERMISSION_DESCRIPTIONS: Record<PermissionName, string> = {
   "members.remove": "Remove members from the organization",
   "billing.read": "View billing and transaction history",
   "billing.manage": "Manage subscription, cancel, resume, downgrade",
-  "api_keys.manage": "Create, rotate, and revoke API keys",
   "dashboard.view": "Access the organization dashboard",
-  "settings.view": "Access organization and account settings",
-  "organization.view": "Can View Organization",
 
   // Monitoring
-  "monitoring.view": "Access monitoring portal & overview",
   "monitoring.journals": "Access and monitor teacher learning journals",
   "monitoring.activity_logs": "View system and user activity audit logs",
-  "monitoring.users": "View school teachers & user status",
   "monitoring.manage_users": "Manage & assign school users in monitoring",
-  "monitoring.reports": "Access monitoring analytics & summary reports",
-
-  // Notifications
-  "notifications.read": "View system & channel notifications",
-  "notifications.manage": "Configure & send broadcast notifications",
-
-  // Reports
-  "reports.view": "View analytics and system reports",
-  "reports.export": "Export report data to CSV/PDF"
+  "monitoring.activation": "Manage journal integration and activation codes",
 };
 
 export const PERMISSION_GROUPS: {
@@ -99,12 +71,10 @@ export const PERMISSION_GROUPS: {
     domain: "monitoring",
     label: "Monitoring",
     names: [
-      PERMISSIONS.monitoringView,
       PERMISSIONS.monitoringJournals,
       PERMISSIONS.monitoringActivityLogs,
-      PERMISSIONS.monitoringUsers,
       PERMISSIONS.monitoringManageUsers,
-      PERMISSIONS.monitoringReports
+      PERMISSIONS.monitoringActivation
     ]
   },
   {
@@ -113,48 +83,27 @@ export const PERMISSION_GROUPS: {
     names: [PERMISSIONS.billingRead, PERMISSIONS.billingManage]
   },
   {
-    domain: "notifications",
-    label: "Notifications",
-    names: [PERMISSIONS.notificationsRead, PERMISSIONS.notificationsManage]
-  },
-  {
-    domain: "reports",
-    label: "Reports & Analytics",
-    names: [PERMISSIONS.reportsView, PERMISSIONS.reportsExport]
-  },
-  {
-    domain: "api",
-    label: "API Keys",
-    names: [PERMISSIONS.apiKeysManage]
-  },
-  {
     domain: "general",
     label: "General",
-    names: [PERMISSIONS.dashboardView, PERMISSIONS.settingsView]
+    names: [PERMISSIONS.dashboardView]
   }
 ];
 
-/** Nama manusiawi untuk tiap permission (Bahasa Indonesia, Inggris, & Arab). */
 export const PERMISSION_LABELS: Record<string, { id: string; en: string; ar: string }> = {
   "organization.read": {
-    id: "Lihat Detail Organisasi",
-    en: "View Organization Details",
-    ar: "عرض تفاصيل المؤسسة"
+    id: "Lihat Profil Sekolah",
+    en: "View School Profile",
+    ar: "عرض ملف المدرسة"
   },
   "organization.update": {
-    id: "Ubah Pengaturan Organisasi",
-    en: "Update Organization Settings",
-    ar: "تعديل إعدادات المؤسسة"
+    id: "Ubah Pengaturan Sekolah",
+    en: "Update School Settings",
+    ar: "تحديث إعدادات المدرسة"
   },
   "organization.delete": {
-    id: "Hapus Organisasi",
-    en: "Delete Organization",
-    ar: "حذف المؤسسة"
-  },
-  "organization.view": {
-    id: "Lihat Organisasi",
-    en: "View Organization",
-    ar: "عرض المؤسسة"
+    id: "Hapus Sekolah",
+    en: "Delete School",
+    ar: "حذف المدرسة"
   },
 
   "members.read": {
@@ -189,29 +138,13 @@ export const PERMISSION_LABELS: Record<string, { id: string; en: string; ar: str
     ar: "إدارة الاشتراكات والخطط"
   },
 
-  "api_keys.manage": {
-    id: "Kelola & Buat API Key",
-    en: "Manage & Create API Keys",
-    ar: "إدارة وإنشاء مفاتيح API"
-  },
-
   "dashboard.view": {
-    id: "Akses Dasbor Organisasi",
-    en: "Access Organization Dashboard",
+    id: "Akses Dasbor Sekolah",
+    en: "Access School Dashboard",
     ar: "الوصول إلى لوحة التحكم"
-  },
-  "settings.view": {
-    id: "Akses Pengaturan Akun & Organisasi",
-    en: "Access Settings",
-    ar: "الوصول إلى الإعدادات"
   },
 
   // Monitoring Labels
-  "monitoring.view": {
-    id: "Akses Portal Monitoring",
-    en: "Access Monitoring Portal",
-    ar: "الوصول إلى بوابة المراقبة"
-  },
   "monitoring.journals": {
     id: "Monitoring Jurnal Mengajar",
     en: "Monitor Learning Journals",
@@ -222,55 +155,23 @@ export const PERMISSION_LABELS: Record<string, { id: string; en: string; ar: str
     en: "Monitor Activity Logs",
     ar: "مراقبة سجلات النشاط"
   },
-  "monitoring.users": {
-    id: "Monitoring User & Status Guru",
-    en: "Monitor Teachers & Users",
-    ar: "مراقبة المعلمين والمستخدمين"
-  },
   "monitoring.manage_users": {
-    id: "Kelola User Sekolah di Monitoring",
-    en: "Manage School Users in Monitoring",
-    ar: "إدارة مستخدمي المدرسة في المراقبة"
+    id: "Kelola Guru & Pengguna",
+    en: "Manage Teachers & Users",
+    ar: "إدارة المعلمين والمستخدمين"
   },
-  "monitoring.reports": {
-    id: "Akses Laporan & Analitik Monitoring",
-    en: "Access Monitoring Reports",
-    ar: "الوصول إلى تقارير المراقبة"
-  },
-
-  // Notifications Labels
-  "notifications.read": {
-    id: "Lihat Notifikasi Sistem",
-    en: "View System Notifications",
-    ar: "عرض إشعارات النظام"
-  },
-  "notifications.manage": {
-    id: "Kelola & Kirim Broadcast Notifikasi",
-    en: "Manage Broadcast Notifications",
-    ar: "إدارة وإرسال الإشعارات"
-  },
-
-  // Reports Labels
-  "reports.view": {
-    id: "Lihat Laporan & Analitik",
-    en: "View System Reports",
-    ar: "عرض تقارير النظام"
-  },
-  "reports.export": {
-    id: "Ekspor Laporan Data (CSV/PDF)",
-    en: "Export Report Data",
-    ar: "تصدير بيانات التقارير"
+  "monitoring.activation": {
+    id: "Kelola Aktivasi & Integrasi",
+    en: "Manage Activation & Integration",
+    ar: "إدارة التفعيل والتكامل"
   }
 };
 
 export const GROUP_LABELS: Record<string, { id: string; en: string; ar: string }> = {
-  organization: { id: "Organisasi", en: "Organization", ar: "المؤسسة" },
-  members: { id: "Anggota", en: "Members", ar: "الأعضاء" },
-  monitoring: { id: "Monitoring & Layanan", en: "Monitoring & Services", ar: "المراقبة والخدمات" },
+  organization: { id: "Sekolah & Profil", en: "School & Profile", ar: "المدرسة والملف" },
+  members: { id: "Admin & Anggota", en: "Admins & Members", ar: "الأعضاء" },
+  monitoring: { id: "Jurnal Mengajarku", en: "Jurnal Mengajarku", ar: "المراقبة والخدمات" },
   billing: { id: "Penagihan & Langganan", en: "Billing & Subscriptions", ar: "الاشتراكات والفلترة" },
-  notifications: { id: "Notifikasi", en: "Notifications", ar: "الإشعارات" },
-  reports: { id: "Laporan & Analitik", en: "Reports & Analytics", ar: "التقارير والتحليلات" },
-  api: { id: "Kunci API", en: "API Keys", ar: "مفاتيح API" },
   general: { id: "Umum", en: "General", ar: "عام" }
 };
 

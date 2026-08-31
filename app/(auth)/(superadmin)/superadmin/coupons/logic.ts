@@ -153,6 +153,20 @@ export function useAdminCoupons() {
     setDialogOpen(true);
   };
 
+  const handleOpenEdit = (coupon: DBCoupon) => {
+    setSelectedCoupon(coupon);
+    setForm({
+      code: coupon.code,
+      discountType: coupon.discount_type,
+      discountValue: coupon.discount_value,
+      validUntil: coupon.valid_until
+        ? new Date(coupon.valid_until).toISOString().slice(0, 16) // format for datetime-local (yyyy-MM-ddThh:mm)
+        : "",
+      maxRedemptions: coupon.max_redemptions !== null ? String(coupon.max_redemptions) : ""
+    });
+    setDialogOpen(true);
+  };
+
   const handleOpenView = async (coupon: DBCoupon) => {
     setSelectedCoupon(coupon);
     setRedemptions([]);
@@ -186,13 +200,15 @@ export function useAdminCoupons() {
       } = await supabase.auth.getSession();
       if (!session) throw new Error("Unauthorized");
 
+      const isUpdate = !!selectedCoupon;
       const response = await fetch("/api/admin/coupons", {
-        method: "POST",
+        method: isUpdate ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session.access_token}`
         },
         body: JSON.stringify({
+          id: selectedCoupon?.id,
           code: form.code,
           discountType: form.discountType,
           discountValue: form.discountValue,
@@ -203,7 +219,7 @@ export function useAdminCoupons() {
       const data = await response.json();
       if (!response.ok || data.error) throw new Error(data.error || t("alerts.error"));
 
-      showAlert("success", t("alerts.createSuccess"));
+      showAlert("success", isUpdate ? t("alerts.updateSuccess") : t("alerts.createSuccess"));
       setDialogOpen(false);
       fetchAdminCoupons();
     } catch (err: any) {
@@ -262,6 +278,7 @@ export function useAdminCoupons() {
     handleBulkDelete,
     handleOpenCreate,
     handleOpenView,
+    handleOpenEdit,
     handleSaveCoupon,
     confirmDelete
   };

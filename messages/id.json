@@ -440,6 +440,8 @@
       "account": "Akun",
       "organization": "Organisasi",
       "billing": "Berlangganan",
+      "pricing": "Paket Langganan",
+      "manageBilling": "Kelola Langganan",
       "monitoring": "Monitoring Sekolah",
       "activity-logs": "Log Autentikasi",
       "manage-users": "Kelola User",
@@ -1114,6 +1116,7 @@
       },
       "alerts": {
         "createSuccess": "Kupon promosi baru berhasil dibuat.",
+        "updateSuccess": "Kupon berhasil diperbarui.",
         "deleteSuccess": "Kupon \"{code}\" berhasil dihapus.",
         "deleteTitle": "Hapus Kupon",
         "deleteDesc": "Tindakan ini akan menghapus permanen kupon \"{code}\". Tidak dapat dibatalkan.",

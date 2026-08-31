@@ -20,7 +20,7 @@ export const ORG_ROUTE_REQUIRED_PERMISSIONS: Record<OrgRouteSegment, PermissionN
   general: [PERMISSIONS.organizationRead],
   member: [PERMISSIONS.membersManage, PERMISSIONS.membersInvite, PERMISSIONS.membersRemove],
   "history-billing": [PERMISSIONS.billingRead, PERMISSIONS.billingManage],
-  appearance: [PERMISSIONS.organizationUpdate, PERMISSIONS.settingsView]
+  appearance: [PERMISSIONS.organizationUpdate]
 };
 
 /**

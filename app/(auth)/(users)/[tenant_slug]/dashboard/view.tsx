@@ -284,14 +284,18 @@ function UserWorkspaceDashboardView({
                   </div>
 
                   <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">{isId ? "Penyedia" : "Provider"}</span>
-                    <span className="font-mono font-bold text-foreground uppercase">
-                      {tenantSubscription.provider || "Manual"}
+                    <span className="text-muted-foreground">{isId ? "Tanggal Berlangganan" : "Subscription Date"}</span>
+                    <span className="text-foreground font-medium">
+                      {tenantSubscription.created_at
+                        ? new Date(tenantSubscription.created_at).toLocaleDateString(
+                          locale === "id" ? "id-ID" : "en-US"
+                        )
+                        : "-"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">{isId ? "Tanggal Perpanjangan" : "Renewal Date"}</span>
+                    <span className="text-muted-foreground">{isId ? "Tanggal Berakhir" : "End Date"}</span>
                     <span className="text-foreground font-medium">
                       {tenantSubscription.ends_at
                         ? new Date(tenantSubscription.ends_at).toLocaleDateString(

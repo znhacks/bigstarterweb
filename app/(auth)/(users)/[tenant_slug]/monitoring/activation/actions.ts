@@ -6,7 +6,7 @@ import { tenantRepository } from "@/supabase/repositories/tenants";
 import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
 import crypto from "crypto";
 
-export async function generateJurnalActivationCode(tenantSlug: string): Promise<{ success: boolean; code?: string; error?: string }> {
+export async function generateJurnalActivationCode(tenantSlug: string, planType: "free" | "pro" = "free"): Promise<{ success: boolean; code?: string; error?: string }> {
   try {
     const supabase = await createClient();
     const dbClient = supabaseAdmin || supabase;
@@ -23,7 +23,9 @@ export async function generateJurnalActivationCode(tenantSlug: string): Promise<
     }
 
     // 2. Generate a unique code
-    const generatedCode = crypto.randomBytes(4).toString("hex").toUpperCase(); // Example: A1B2C3D4
+    const randomHex = crypto.randomBytes(4).toString("hex").toUpperCase();
+    const generatedCode = planType === "pro" ? `PRO-${randomHex}` : randomHex;
+    const maxTeachers = planType === "pro" ? 50 : 30;
 
     // 3. Insert into Jurnal Mengajarku supabase
     const { error: insertError } = await jurnalMengajarSupabase
@@ -31,7 +33,7 @@ export async function generateJurnalActivationCode(tenantSlug: string): Promise<
       .insert({
         name: tenant.name,
         code: generatedCode,
-        max_teachers: 30
+        max_teachers: maxTeachers
       });
 
     if (insertError) {
@@ -39,9 +41,12 @@ export async function generateJurnalActivationCode(tenantSlug: string): Promise<
       return { success: false, error: "Gagal membuat kode di database Jurnal Mengajarku." };
     }
 
-    // 4. Update the tenant in jmpanel to associate this code (REPLACES existing code)
+    // 4. Update the tenant in jmpanel to associate this code (APPENDS existing code)
+    const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
+    const newCodes = [...existingCodes, generatedCode];
+    
     await dbClient.from("tenants").update({
-      school_code: generatedCode
+      school_code: newCodes.join(",")
     }).eq("id", tenant.id);
 
     return { success: true, code: generatedCode };
@@ -83,9 +88,9 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
 
     const allCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
     
-    // Hanya tampilkan kode yang sesuai dengan format generatedCode (8 karakter HEX kapital)
+    // Hanya tampilkan kode yang sesuai dengan format generatedCode (8 karakter HEX kapital, opsi prefix PRO-)
     // agar kode manual (seperti NPSN) tidak ikut tampil di layar pengaktifan.
-    const codes = allCodes.filter((c: string) => /^[0-9A-F]{8}$/.test(c));
+    const codes = allCodes.filter((c: string) => /^(PRO-)?[0-9A-F]{8}$/.test(c));
 
     return { 
       codes, 

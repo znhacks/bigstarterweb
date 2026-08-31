@@ -56,7 +56,7 @@ export const createApiKey = sessionProcedure
   .output(createdApiKeyOutput)
   .handler(async ({ input, context }) => {
     const session = getSession(context); // session-only — prevents key-minting escalation
-    await requirePermission(context, PERMISSIONS.apiKeysManage);
+    await requirePermission(context, PERMISSIONS.organizationUpdate);
     const fullKey = generateApiKey();
 
     const apiKeyRepo = await apiKeyRepository(supabaseAdmin);
@@ -85,7 +85,7 @@ export const revokeApiKey = sessionProcedure
   .input(z.object({ id: uuid }))
   .output(z.object({ id: uuid, revoked: z.literal(true) }))
   .handler(async ({ input, context }) => {
-    await requirePermission(context, PERMISSIONS.apiKeysManage);
+    await requirePermission(context, PERMISSIONS.organizationUpdate);
     const tenantId = getTenantId(context);
     const apiKeyRepo = await apiKeyRepository(supabaseAdmin);
     const { data, error } = await apiKeyRepo

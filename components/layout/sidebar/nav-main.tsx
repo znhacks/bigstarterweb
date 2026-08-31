@@ -93,9 +93,20 @@ export const navItems: NavGroup[] = [
       {
         title: "users.billing",
         href: "/pricing",
-        tenantScoped: true,
         icon: CreditCardIcon,
-        permissions: [PERMISSIONS.billingRead]
+        permissions: [PERMISSIONS.billingRead],
+        items: [
+          {
+            title: "users.pricing", // Will fallback or need translation
+            href: "/pricing",
+            tenantScoped: true
+          },
+          {
+            title: "users.manageBilling", // Will fallback or need translation
+            href: "/billing",
+            tenantScoped: true
+          }
+        ]
       },
       {
         title: "users.monitoring",
@@ -105,22 +116,26 @@ export const navItems: NavGroup[] = [
           {
             title: "users.activity-logs",
             href: "/monitoring/activity-logs",
-            tenantScoped: true
+            tenantScoped: true,
+            permissions: [PERMISSIONS.monitoringActivityLogs]
           },
           {
             title: "users.manage-users",
             href: "/monitoring/manage-users",
-            tenantScoped: true
+            tenantScoped: true,
+            permissions: [PERMISSIONS.monitoringManageUsers]
           },
           {
             title: "users.journals",
             href: "/monitoring/journals",
-            tenantScoped: true
+            tenantScoped: true,
+            permissions: [PERMISSIONS.monitoringJournals]
           },
           {
             title: "users.jurnal-activation",
             href: "/monitoring/activation",
-            tenantScoped: true
+            tenantScoped: true,
+            permissions: [PERMISSIONS.monitoringActivation]
           }
         ]
       },

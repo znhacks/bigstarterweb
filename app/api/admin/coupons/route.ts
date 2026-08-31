@@ -99,6 +99,47 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PUT(req: Request) {
+  try {
+    await validateSuperadmin(req);
+    const body = await req.json();
+
+    const { id, code, discountType, discountValue, validUntil, maxRedemptions } = body;
+
+    if (!id || !code || !discountType || discountValue === undefined) {
+      return NextResponse.json(
+        { error: "ID, Kode, tipe diskon, dan nilai kupon wajib diisi" },
+        { status: 400 }
+      );
+    }
+
+    const formattedCode = code.trim();
+
+    const { error: updateErr } = await (await couponRepository(supabaseAdmin))
+      .query()
+      .update({
+        code: formattedCode,
+        discount_type: discountType,
+        discount_value: parseFloat(discountValue),
+        valid_until: validUntil ? new Date(validUntil).toISOString() : null,
+        max_redemptions: maxRedemptions ? parseInt(maxRedemptions) : null
+      })
+      .eq("id", id);
+
+    if (updateErr) {
+      if (updateErr.code === "23505") {
+        return NextResponse.json({ error: "Kode kupon tersebut sudah digunakan" }, { status: 400 });
+      }
+      throw updateErr;
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error("Admin Coupon Update Error:", error);
+    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+  }
+}
+
 export async function DELETE(req: Request) {
   try {
     await validateSuperadmin(req);

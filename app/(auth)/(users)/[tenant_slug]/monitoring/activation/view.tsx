@@ -156,10 +156,10 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
     }
   };
 
-  const handleGenerate = async () => {
+  const handleGenerate = async (planType: "free" | "pro") => {
     setLoading(true);
     try {
-      const res = await generateJurnalActivationCode(tenantSlug);
+      const res = await generateJurnalActivationCode(tenantSlug, planType);
       if (res.success && res.code) {
         setCodes((prev) => [...prev, res.code!]);
         toast.success(t("successCreate"));
@@ -283,12 +283,12 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => handleGenerate()}>
+                <DropdownMenuItem onClick={() => handleGenerate("free")}>
                   Free
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => {
                   if (hasPro) {
-                    handleGenerate();
+                    handleGenerate("pro");
                   } else {
                     router.push(`/${tenantSlug}/pricing`);
                   }
@@ -311,11 +311,18 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                           <KeyRound className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-lg font-mono font-bold tracking-widest select-none">
-                            {holdingCode === code
-                              ? code
-                              : "•".repeat(code.length)}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-lg font-mono font-bold tracking-widest select-none">
+                              {holdingCode === code
+                                ? code
+                                : "•".repeat(code.length)}
+                            </p>
+                            {code.startsWith("PRO-") && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-[10px] font-bold uppercase tracking-wider border border-amber-500/20">
+                                Pro Plan
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">

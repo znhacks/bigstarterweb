@@ -47,10 +47,8 @@ export const DEFAULT_GRANTS: Record<string, PermissionName[]> = {
     PERMISSIONS.membersRead,
     PERMISSIONS.billingRead,
     PERMISSIONS.dashboardView,
-    PERMISSIONS.settingsView,
-    PERMISSIONS.monitoringView,
     PERMISSIONS.monitoringJournals,
-    PERMISSIONS.notificationsRead
+    PERMISSIONS.monitoringActivityLogs
   ],
   Admin: [
     PERMISSIONS.organizationRead,
@@ -61,19 +59,11 @@ export const DEFAULT_GRANTS: Record<string, PermissionName[]> = {
     PERMISSIONS.membersRemove,
     PERMISSIONS.billingRead,
     PERMISSIONS.billingManage,
-    PERMISSIONS.apiKeysManage,
     PERMISSIONS.dashboardView,
-    PERMISSIONS.settingsView,
-    PERMISSIONS.monitoringView,
     PERMISSIONS.monitoringJournals,
     PERMISSIONS.monitoringActivityLogs,
-    PERMISSIONS.monitoringUsers,
     PERMISSIONS.monitoringManageUsers,
-    PERMISSIONS.monitoringReports,
-    PERMISSIONS.notificationsRead,
-    PERMISSIONS.notificationsManage,
-    PERMISSIONS.reportsView,
-    PERMISSIONS.reportsExport
+    PERMISSIONS.monitoringActivation
   ],
   Owner: ALL_PERMISSIONS
 };

@@ -13,7 +13,8 @@ import {
   Users,
   ChevronDown,
   ChevronUp,
-  Trash
+  Trash,
+  Pencil
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -109,7 +110,8 @@ export function AdminCouponsPage() {
     handleOpenCreate,
     handleOpenView,
     handleSaveCoupon,
-    confirmDelete
+    confirmDelete,
+    handleOpenEdit
   } = useAdminCoupons();
 
   const isRtl = locale === "ar";
@@ -210,9 +212,16 @@ export function AdminCouponsPage() {
           <Button
             variant="ghost"
             size="sm"
+            onClick={() => handleOpenEdit(row)}
+            className="text-muted-foreground hover:bg-muted hover:text-foreground">
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => setDeleteTarget(row)}
             className="text-destructive hover:bg-destructive/10 hover:text-destructive">
-            <Trash2 className="me-1 h-4 w-4" />
+            <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       )

@@ -154,11 +154,10 @@ function SuperadminMainDashboardView({
           );
           return (
             <Badge
-              className={`rounded-full text-[9px] font-bold uppercase ${
-                isSuccess
-                  ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
-                  : "bg-red-500/15 text-red-600 hover:bg-red-500/15"
-              }`}>
+              className={`rounded-full text-[9px] font-bold uppercase ${isSuccess
+                ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
+                : "bg-red-500/15 text-red-600 hover:bg-red-500/15"
+                }`}>
               {status}
             </Badge>
           );
@@ -198,7 +197,7 @@ function SuperadminMainDashboardView({
     <div className="mx-auto w-full space-y-3">
       {/* HEADER SECTION */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-foreground text-2xl font-semibold tracking-tight">Main Dashboard</h1>
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dasbor Utama</h1>
 
         <div className="flex items-center gap-2">
           <Button
@@ -211,27 +210,13 @@ function SuperadminMainDashboardView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="flex items-center justify-between py-4">
-            <div className="space-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Tenants
-              </span>
-              <h4 className="text-foreground text-2xl font-extrabold">{metrics.totalTenants}</h4>
-            </div>
-            <div className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-xl">
-              <Building2 className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
         {/* Active Subs */}
-        <Card>
+        <Card className="sm:col-span-1 lg:col-span-2">
           <CardContent className="flex items-center justify-between py-4">
             <div className="space-y-0.5">
               <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Active Subs
+                Langganan Aktif
               </span>
               <h4 className="text-foreground text-2xl font-extrabold">{metrics.activeSubs}</h4>
               <p className="text-muted-foreground text-[9px]">Berlangganan aktif</p>
@@ -243,11 +228,11 @@ function SuperadminMainDashboardView({
         </Card>
 
         {/* Total Revenue */}
-        <Card>
+        <Card className="sm:col-span-1 lg:col-span-2">
           <CardContent className="flex items-center justify-between py-4">
             <div className="space-y-0.5">
               <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Total Revenue
+                Total Pendapatan
               </span>
               <h4 className="text-2xl font-extrabold text-emerald-600">
                 {formatPrice(metrics.totalRevenue)}
@@ -260,30 +245,14 @@ function SuperadminMainDashboardView({
           </CardContent>
         </Card>
 
-        {/* Users */}
-        <Card>
-          <CardContent className="flex items-center justify-between py-4">
-            <div className="space-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Total Users
-              </span>
-              <h4 className="text-foreground text-2xl font-extrabold">{metrics.totalUsers}</h4>
-              <p className="text-muted-foreground text-[9px]">Profil terdaftar</p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600">
-              <Users className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Plans */}
-        <Card>
+        <Card className="sm:col-span-1 lg:col-span-2">
           <CardContent className="flex items-center justify-between py-4">
             <div className="space-y-0.5">
               <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Active Plans
+                Paket Aktif
               </span>
-              <h4 className="text-foreground text-xl font-bold">{metrics.activePlans} Plans</h4>
+              <h4 className="text-foreground text-xl font-bold">{metrics.activePlans} Paket</h4>
               <p className="text-muted-foreground text-[9px]">Layanan aktif sistem</p>
             </div>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
@@ -293,11 +262,11 @@ function SuperadminMainDashboardView({
         </Card>
 
         {/* Transactions */}
-        <Card>
+        <Card className="sm:col-span-1 lg:col-span-3">
           <CardContent className="flex items-center justify-between py-4">
             <div className="space-y-0.5">
               <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Transactions
+                Total Transaksi
               </span>
               <h4 className="text-foreground text-xl font-bold">{metrics.totalTransactions} Tx</h4>
               <p className="text-muted-foreground text-[9px]">Transaksi keseluruhan</p>
@@ -309,11 +278,11 @@ function SuperadminMainDashboardView({
         </Card>
 
         {/* Coupons */}
-        <Card>
+        <Card className="sm:col-span-2 lg:col-span-3">
           <CardContent className="flex items-center justify-between py-4">
             <div className="space-y-0.5">
               <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Active Coupons
+                Kupon Aktif
               </span>
               <h4 className="text-foreground text-xl font-bold">{metrics.activeCoupons} Promo</h4>
               <p className="text-muted-foreground text-[9px]">Kupon berlaku</p>
@@ -324,21 +293,6 @@ function SuperadminMainDashboardView({
           </CardContent>
         </Card>
 
-        {/* Growth */}
-        <Card>
-          <CardContent className="flex items-center justify-between py-4">
-            <div className="space-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                User Growth
-              </span>
-              <h4 className="text-2xl font-extrabold text-blue-600">{metrics.growth}</h4>
-              <p className="text-muted-foreground text-[9px]">Metrik pendaftaran 30 hari</p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* REVENUE CHART & SUBSCRIPTION STATUS ROW */}
@@ -349,7 +303,7 @@ function SuperadminMainDashboardView({
             <div>
               <CardTitle className="text-base font-bold">Revenue Analytics</CardTitle>
               <CardDescription>
-                Grafik pergerakan pendapatan kotor penagihan subscription.
+                Grafik pendapatan dari subscription.
               </CardDescription>
             </div>
             <div className="bg-muted/30 flex rounded-lg border p-0.5">
@@ -357,11 +311,10 @@ function SuperadminMainDashboardView({
                 <button
                   key={filter}
                   onClick={() => setRevenueFilter(filter)}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold uppercase transition-all ${
-                    revenueFilter === filter
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}>
+                  className={`rounded-md px-3 py-1 text-xs font-semibold uppercase transition-all ${revenueFilter === filter
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                    }`}>
                   {filter}
                 </button>
               ))}
@@ -456,9 +409,9 @@ function SuperadminMainDashboardView({
         </Card>
       </div>
 
-      {/* NEW TENANT GROWTH & REVENUE BY PROVIDER */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {/* 4. New Tenant Growth */}
+      {/* REVENUE BY PROVIDER */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-1">
+        {/* 4. Revenue by Provider */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
             <CardTitle className="text-base font-bold">Revenue by Provider</CardTitle>
@@ -501,48 +454,6 @@ function SuperadminMainDashboardView({
                   <span className="text-muted-foreground">({formatPrice(entry.value)})</span>
                 </div>
               ))}
-            </div>
-          </CardContent>
-        </Card>
-        {/* 5. Revenue by Provider */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base font-bold">New Tenant Growth</CardTitle>
-            <CardDescription>Statistik pendaftaran instansi organisasi per bulan.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64 w-full">
-              {tenantGrowthData.length === 0 ? (
-                <div className="text-muted-foreground flex h-full items-center justify-center text-xs">
-                  Tidak ada data pendaftaran
-                </div>
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={tenantGrowthData}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-border/40" />
-                    <XAxis
-                      dataKey="name"
-                      stroke="#888888"
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis stroke="#888888" fontSize={11} tickLine={false} axisLine={false} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--background)",
-                        borderColor: "var(--border)"
-                      }}
-                    />
-                    <Bar
-                      dataKey="Tenants"
-                      name="Tenants Baru"
-                      fill="#0ea5e9"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
             </div>
           </CardContent>
         </Card>
@@ -826,8 +737,7 @@ function SuperadminMainDashboardView({
         </Card>
       </div>
 
-      {/* ADDITIONAL PARAMETERS (DATABASE, USER STATUS, CURRENCY) */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* 11. Database Model Distribution */}
         <Card>
           <CardHeader>
@@ -885,22 +795,6 @@ function SuperadminMainDashboardView({
           </CardContent>
         </Card>
 
-        {/* 14. Currency Distribution */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-bold">Currency Distribution</CardTitle>
-          </CardHeader>
-          <CardContent className="max-h-40 space-y-2 overflow-y-auto">
-            {currencyDistribution.map((cur) => (
-              <div
-                key={cur.name}
-                className="flex items-center justify-between border-b pb-1.5 last:border-0 last:pb-0">
-                <span className="text-foreground font-mono text-xs font-bold">{cur.name}</span>
-                <span className="text-muted-foreground text-xs">{cur.value} tenants</span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
       </div>
     </div>
   );

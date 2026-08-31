@@ -196,7 +196,7 @@ export async function createJurnalUserAction(
     if (!tenant) return { error: "Organisasi tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
-    if (!hasPermission(authority.permissions, PERMISSIONS.organizationUpdate)) {
+    if (!hasPermission(authority.permissions, PERMISSIONS.monitoringManageUsers)) {
       return { error: "Akses ditolak: Anda tidak memiliki izin untuk mengelola pengguna." };
     }
 
@@ -244,7 +244,7 @@ export async function updateJurnalUserAction(
     if (!tenant) return { error: "Organisasi tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
-    if (!hasPermission(authority.permissions, PERMISSIONS.organizationUpdate)) {
+    if (!hasPermission(authority.permissions, PERMISSIONS.monitoringManageUsers)) {
       return { error: "Akses ditolak: Anda tidak memiliki izin untuk memperbarui pengguna." };
     }
 
@@ -292,7 +292,7 @@ export async function deleteJurnalUserAction(
     if (!tenant) return { error: "Organisasi tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
-    if (!hasPermission(authority.permissions, PERMISSIONS.organizationUpdate)) {
+    if (!hasPermission(authority.permissions, PERMISSIONS.monitoringManageUsers)) {
       return { error: "Akses ditolak: Anda tidak memiliki izin untuk menghapus pengguna." };
     }
 
