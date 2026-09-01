@@ -155,23 +155,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
         });
       }
 
-      const { error: upsertError } = await subscriptionRepo.query().upsert(
-        {
-          [billCol]: billId,
-          plan_id: finalPlanId || null,
-          status: normalizedStatus,
-          starts_at: startsAt || new Date().toISOString(),
-          ends_at: endsAt || null,
-          provider: providerName,
-          provider_subscription_id: providerSubscriptionId,
-          provider_customer_id: providerCustomerId,
-          interval: interval || null,
-          cancel_at_period_end: false,
-          updated_at: new Date().toISOString(),
-          pending_plan_id: null
-        },
-        { onConflict: billCol }
-      );
+      const { data: existingSub } = await subscriptionRepo.query()
+        .select("id")
+        .eq(billCol, billId)
+        .maybeSingle();
+
+      const subPayload = {
+        [billCol]: billId,
+        plan_id: finalPlanId || null,
+        status: normalizedStatus,
+        starts_at: startsAt || new Date().toISOString(),
+        ends_at: endsAt || null,
+        updated_at: new Date().toISOString()
+      };
+
+      let upsertError;
+      if (existingSub) {
+        const { error } = await subscriptionRepo.query().update(subPayload).eq("id", existingSub.id);
+        upsertError = error;
+      } else {
+        const { error } = await subscriptionRepo.query().insert(subPayload);
+        upsertError = error;
+      }
 
       if (upsertError) {
         throw new Error(`Database Upsert Subscriptions Failed: ${upsertError.message}`);
@@ -179,47 +184,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
 
       await redeemCouponIfPresent(couponCode, tenantId);
     } else if (eventType === "subscription.deleted") {
-      const { data: currentSub, error: fetchError } = await subscriptionRepo
+      const { error: deleteError } = await subscriptionRepo
         .query()
-        .select("pending_plan_id, provider")
-        .eq(billCol, billId)
-        .maybeSingle();
+        .update({
+          plan_id: null,
+          status: "expired",
+          ends_at: null,
+          updated_at: new Date().toISOString()
+        })
+        .eq(billCol, billId);
 
-      if (fetchError) {
-        throw new Error(`Database Fetch Subscription Failed: ${fetchError.message}`);
-      }
-
-      if (currentSub?.pending_plan_id) {
-        const { error: downgradeError } = await subscriptionRepo
-          .query()
-          .update({
-            plan_id: currentSub.pending_plan_id,
-            status: "active",
-            ends_at: null,
-            cancel_at_period_end: false,
-            pending_plan_id: null,
-            updated_at: new Date().toISOString()
-          })
-          .eq(billCol, billId);
-
-        if (downgradeError) {
-          throw new Error(`Database Process Downgrade Failed: ${downgradeError.message}`);
-        }
-      } else {
-        const { error: deleteError } = await subscriptionRepo
-          .query()
-          .update({
-            plan_id: null,
-            status: "expired",
-            ends_at: null,
-            cancel_at_period_end: false,
-            updated_at: new Date().toISOString()
-          })
-          .eq(billCol, billId);
-
-        if (deleteError) {
-          throw new Error(`Database Delete Subscription Failed: ${deleteError.message}`);
-        }
+      if (deleteError) {
+        throw new Error(`Database Delete Subscription Failed: ${deleteError.message}`);
       }
     } else if (eventType === "payment.succeeded") {
       const grossAmount = amount || 0;
@@ -271,26 +247,40 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
 
       const resolvedOrderId = orderId || `${providerName}-${providerSubscriptionId || tenantId}`;
 
-      const { error: txError } = await (await transactionRepository(supabaseAdmin)).query().upsert(
-        {
-          tenant_id: tenantId,
-          amount: grossAmount,
-          currency: activeCurrency,
-          plan_id: finalPlanId || null,
-          plan_name: resolvedPlanName,
-          order_id: resolvedOrderId,
-          status: "paid",
-          provider: providerName,
-          tax_amount: parseFloat(calculatedTax.toFixed(2)),
-          fee_amount: parseFloat(calculatedFee.toFixed(2)),
-          net_amount: parseFloat(calculatedNet.toFixed(2)),
-          amount_in_idr: amountInIdr !== null ? parseFloat(amountInIdr.toFixed(2)) : null,
-          exchange_rate: exchangeRate,
-          exchange_api_used: exchangeApiUsed,
+      const txRepo = await transactionRepository(supabaseAdmin);
+      const { data: existingTx } = await txRepo.query()
+        .select("id")
+        .eq("order_id", resolvedOrderId)
+        .maybeSingle();
+
+      const txPayload = {
+        tenant_id: tenantId,
+        amount: grossAmount,
+        currency: activeCurrency,
+        plan_id: finalPlanId || null,
+        plan_name: resolvedPlanName,
+        order_id: resolvedOrderId,
+        status: "paid",
+        provider: providerName,
+        tax_amount: parseFloat(calculatedTax.toFixed(2)),
+        fee_amount: parseFloat(calculatedFee.toFixed(2)),
+        net_amount: parseFloat(calculatedNet.toFixed(2)),
+        amount_in_idr: amountInIdr !== null ? parseFloat(amountInIdr.toFixed(2)) : null,
+        exchange_rate: exchangeRate,
+        exchange_api_used: exchangeApiUsed
+      };
+
+      let txError;
+      if (existingTx) {
+        const { error } = await txRepo.query().update(txPayload).eq("id", existingTx.id);
+        txError = error;
+      } else {
+        const { error } = await txRepo.query().insert({
+          ...txPayload,
           created_at: new Date().toISOString()
-        },
-        { onConflict: "order_id" }
-      );
+        });
+        txError = error;
+      }
 
       if (txError) {
         throw new Error(`Database Insert Transaction Failed: ${txError.message}`);
@@ -302,23 +292,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
           (providerName === "stripe" && providerSubscriptionId?.startsWith("sub_")) ||
           (providerName === "paddle" && providerSubscriptionId?.startsWith("sub_"));
 
-        const { error: subGrantError } = await subscriptionRepo.query().upsert(
-          {
-            [billCol]: billId,
-            plan_id: finalPlanId,
-            status: "active",
-            starts_at: startsAt || new Date().toISOString(),
-            ends_at: computeEndsAt(interval, endsAt),
-            provider: providerName,
-            provider_subscription_id: providerSubscriptionId || orderId || null,
-            provider_customer_id: providerCustomerId || null,
-            interval: interval || null,
-            cancel_at_period_end: !isRecurringProvider,
-            pending_plan_id: null,
-            updated_at: new Date().toISOString()
-          },
-          { onConflict: billCol }
-        );
+        const { data: existingSub } = await subscriptionRepo.query()
+          .select("id")
+          .eq(billCol, billId)
+          .maybeSingle();
+
+        const subPayload = {
+          [billCol]: billId,
+          plan_id: finalPlanId,
+          status: "active",
+          starts_at: startsAt || new Date().toISOString(),
+          ends_at: computeEndsAt(interval, endsAt),
+          updated_at: new Date().toISOString()
+        };
+
+        let subGrantError;
+        if (existingSub) {
+          const { error } = await subscriptionRepo.query().update(subPayload).eq("id", existingSub.id);
+          subGrantError = error;
+        } else {
+          const { error } = await subscriptionRepo.query().insert(subPayload);
+          subGrantError = error;
+        }
 
         if (subGrantError) {
           console.error(`[webhook] Grant subscription gagal: ${subGrantError.message}`);

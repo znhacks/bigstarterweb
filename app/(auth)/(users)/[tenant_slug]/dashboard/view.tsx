@@ -165,7 +165,7 @@ function UserWorkspaceDashboardView({
                             </td>
                             <td className="text-foreground py-3 font-semibold">{tx.plan_name}</td>
                             <td className="text-foreground py-3 font-bold font-mono">
-                              {formatPrice(tx.net_amount || tx.amount_in_idr || tx.amount, tx.currency)}
+                              {formatPrice(tx.amount_in_idr || tx.amount || tx.net_amount, tx.currency)}
                             </td>
                             <td className="py-3">
                               <Badge

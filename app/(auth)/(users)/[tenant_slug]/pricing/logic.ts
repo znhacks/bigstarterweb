@@ -462,7 +462,7 @@ export function useOrganizationBilling() {
       } = await supabase.auth.getSession();
       if (!authSession) throw new Error("Silakan masuk terlebih dahulu");
 
-      const billingRedirectPath = `/${tenantSlug}/organization/billing`;
+      const billingRedirectPath = `/${tenantSlug}/pricing`;
 
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
