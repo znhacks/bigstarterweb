@@ -41,6 +41,7 @@ import { AddressForm } from "@/components/ui/address-form";
 import { LOCALES, LOCALE_META } from "@/config/i18n-culture";
 import { tenantConfig } from "@/config/tenant";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { useGeneralSettings } from "./logic";
 
 const supportedLocales = LOCALES.map((code) => ({ code, label: LOCALE_META[code].label }));
@@ -71,6 +72,9 @@ export function GeneralSettingsPage() {
     setDescription,
     phone,
     setPhone,
+    isSuperadmin,
+    showRefreshTest,
+    setShowRefreshTest,
     isUploadingAvatar,
     isSavingLang,
     isSavingTz,
@@ -89,7 +93,8 @@ export function GeneralSettingsPage() {
     handleSaveLanguage,
     handleSaveTimezone,
     handleSaveEmail,
-    handleDeleteAccount
+    handleDeleteAccount,
+    handleSaveSuperadmin
   } = useGeneralSettings();
 
   if (isLoading) {

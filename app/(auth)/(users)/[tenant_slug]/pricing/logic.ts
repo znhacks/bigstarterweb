@@ -241,8 +241,8 @@ export function useOrganizationBilling() {
     };
   }, [rawPlans, locale, targetCurrency]);
 
-  const loadBillingData = async (orgId: string) => {
-    setIsLoading(true);
+  const loadBillingData = async (orgId: string, silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       await Promise.all([
         fetchActiveSubscription(orgId),
@@ -252,7 +252,7 @@ export function useOrganizationBilling() {
     } catch (e: any) {
       console.error("Gagal memuat data billing:", e);
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
@@ -291,7 +291,7 @@ export function useOrganizationBilling() {
     const { data, error } = await subRepo
       .query()
       .select(
-        "id, status, starts_at, ends_at, cancel_at_period_end, plan_id, provider, pending_plan_id"
+        "id, status, starts_at, ends_at, plan_id"
       )
       .eq(ownerCol, ownerId)
       .in("status", [
@@ -339,9 +339,9 @@ export function useOrganizationBilling() {
         startsAt: data.starts_at,
         endsAt: data.ends_at,
         status: data.status,
-        cancelAtPeriodEnd: !!data.cancel_at_period_end,
-        provider: data.provider || undefined,
-        pendingPlanId: data.pending_plan_id || undefined
+        cancelAtPeriodEnd: false,
+        provider: undefined,
+        pendingPlanId: undefined
       });
       return data.status === "active" || data.status === "trialing";
     }
@@ -384,6 +384,15 @@ export function useOrganizationBilling() {
     }
     resolveAndLoad();
   }, [tenantSlug]);
+
+  useEffect(() => {
+    if (!activeOrgId) return;
+    const handleRefresh = () => {
+      loadBillingData(activeOrgId, true);
+    };
+    window.addEventListener("app:refresh", handleRefresh);
+    return () => window.removeEventListener("app:refresh", handleRefresh);
+  }, [activeOrgId]);
 
   useEffect(() => {
     if (alertMessage) {

@@ -48,6 +48,7 @@ export function useUserWorkspaceDashboard() {
   const [tenantMembers, setTenantMembers] = useState<any[]>([]);
   const [tenantSubscription, setTenantSubscription] = useState<any | null>(null);
   const [tenantTransactions, setTenantTransactions] = useState<any[]>([]);
+  const [tenantSchools, setTenantSchools] = useState<any[]>([]);
 
   // 1. Memuat data profil pengguna & daftar keanggotaan organisasi
   const loadUserAndMemberships = useCallback(async () => {
@@ -209,6 +210,11 @@ export function useUserWorkspaceDashboard() {
       setTenantMembers(membersList);
       setTenantSubscription(serverData.subscription || null);
       setTenantTransactions(serverData.transactions || []);
+      
+      if (tenantId) {
+        const { data: testData } = await supabase.from("refresh_test").select("*").eq("tenant_id", tenantId);
+        setTenantSchools(testData || []);
+      }
     } catch (e) {
       console.error("Gagal memuat relasi data workspace aktif:", e);
     }
@@ -246,13 +252,46 @@ export function useUserWorkspaceDashboard() {
       }
     };
 
+    const handleRefresh = () => {
+      const tId = activeTenantId || "";
+      loadActiveTenantData(tId, activeSchoolId);
+    };
+
     window.addEventListener("activeSchoolChange", handleSchoolChangeEvent);
     window.addEventListener("active-org-changed", handleOrgChangedEvent);
+    window.addEventListener("app:refresh", handleRefresh);
     return () => {
       window.removeEventListener("activeSchoolChange", handleSchoolChangeEvent);
       window.removeEventListener("active-org-changed", handleOrgChangedEvent);
+      window.removeEventListener("app:refresh", handleRefresh);
     };
-  }, [activeTenantId, memberships, loadActiveTenantData]);
+  }, [activeTenantId, memberships, loadActiveTenantData, activeSchoolId]);
+
+  // Realtime subscription for refresh_test auto-refresh test
+  useEffect(() => {
+    if (!activeTenantId) return;
+    const channel = supabase
+      .channel('refresh_test_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'refresh_test',
+          filter: `tenant_id=eq.${activeTenantId}`,
+        },
+        (payload) => {
+          console.log('Realtime update on refresh_test:', payload);
+          // Auto refresh data
+          loadActiveTenantData(activeTenantId, activeSchoolId);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [activeTenantId, activeSchoolId, loadActiveTenantData]);
 
   const getRelativeTime = useCallback(
     (dateStr: string) => {
@@ -326,6 +365,7 @@ export function useUserWorkspaceDashboard() {
     tenantMembers,
     tenantSubscription,
     tenantTransactions,
+    tenantSchools,
     metrics,
     recentActivities,
     getRelativeTime,

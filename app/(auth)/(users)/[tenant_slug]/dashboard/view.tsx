@@ -38,6 +38,7 @@ function UserWorkspaceDashboardView({
   tenantMembers,
   tenantSubscription,
   tenantTransactions,
+  tenantSchools,
   metrics,
   recentActivities,
   getRelativeTime,
@@ -68,6 +69,8 @@ function UserWorkspaceDashboardView({
 
   return (
     <div className="mx-auto w-full space-y-6 py-4">
+
+
       {/* TOP BANNER / GREETING & QUICK ACTIONS */}
       <div className="bg-card border-border flex flex-col gap-4 rounded-xl border p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
@@ -93,14 +96,6 @@ function UserWorkspaceDashboardView({
               </Button>
             </>
           )}
-          <Button
-            onClick={reloadWorkspaceData}
-            variant="ghost"
-            size="sm"
-            className="h-9 w-9 p-0"
-            title={isId ? "Perbarui Data" : "Refresh Data"}>
-            <RefreshCw className="h-4 w-4" />
-          </Button>
         </div>
       </div>
 

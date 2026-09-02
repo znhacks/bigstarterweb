@@ -10,7 +10,7 @@
 
 import { PERMISSIONS, type PermissionName } from "./permissions";
 
-export type OrgRouteSegment = "general" | "member" | "history-billing" | "appearance";
+export type OrgRouteSegment = "general" | "member" | "appearance";
 
 /**
  * Permission minimum untuk mengakses tiap sub-route organisation.
@@ -19,7 +19,6 @@ export type OrgRouteSegment = "general" | "member" | "history-billing" | "appear
 export const ORG_ROUTE_REQUIRED_PERMISSIONS: Record<OrgRouteSegment, PermissionName[]> = {
   general: [PERMISSIONS.organizationRead],
   member: [PERMISSIONS.membersManage, PERMISSIONS.membersInvite, PERMISSIONS.membersRemove],
-  "history-billing": [PERMISSIONS.billingRead, PERMISSIONS.billingManage],
   appearance: [PERMISSIONS.organizationUpdate]
 };
 

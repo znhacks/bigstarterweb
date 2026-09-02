@@ -36,6 +36,8 @@ export function useGeneralSettings() {
   const [currency, setCurrency] = useState<string>("IDR");
   const [description, setDescription] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
+  const [isSuperadmin, setIsSuperadmin] = useState<boolean>(false);
+  const [showRefreshTest, setShowRefreshTest] = useState<boolean>(false);
 
   // States interaksi / loading
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
@@ -83,7 +85,7 @@ export function useGeneralSettings() {
         const { data: profileData, error: profileError } = await (await profileRepository(supabase))
           .query()
           .select(
-            "full_name, avatar, preferred_language, timezone, description, phone, currency, address_line1, address_line2, address_city, address_region, address_postal_code, address_country, address_kecamatan, address_desa"
+            "full_name, avatar, preferred_language, timezone, description, phone, currency, address_line1, address_line2, address_city, address_region, address_postal_code, address_country, address_kecamatan, address_desa, is_superadmin, show_refresh_test"
           )
           .eq("id", user.id)
           .maybeSingle();
@@ -98,6 +100,8 @@ export function useGeneralSettings() {
           setCurrency(profileData.currency || "IDR");
           setDescription(profileData.description || "");
           setPhone(profileData.phone || "");
+          setIsSuperadmin(!!profileData.is_superadmin);
+          setShowRefreshTest(!!profileData.show_refresh_test);
 
           setAddress({
             line1: profileData.address_line1 || "",
@@ -217,7 +221,8 @@ export function useGeneralSettings() {
           address_postal_code: address.postalCode.trim(),
           address_country: address.country,
           address_kecamatan: address.kecamatan?.trim() || null,
-          address_desa: address.desa?.trim() || null
+          address_desa: address.desa?.trim() || null,
+          show_refresh_test: showRefreshTest
         })
         .eq("id", userId);
 
@@ -424,6 +429,20 @@ export function useGeneralSettings() {
     }
   };
 
+  const handleSaveSuperadmin = async (val: boolean) => {
+    if (!userId) return;
+    setShowRefreshTest(val);
+    try {
+      await supabase.from("profiles").update({ show_refresh_test: val }).eq("id", userId);
+      window.dispatchEvent(new Event("storage"));
+      if (val) {
+        setTimeout(() => window.dispatchEvent(new Event("open-refresh-test")), 100);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   return {
     t,
     tCommon,
@@ -448,6 +467,9 @@ export function useGeneralSettings() {
     setDescription,
     phone,
     setPhone,
+    isSuperadmin,
+    showRefreshTest,
+    setShowRefreshTest,
     isUploadingAvatar,
     isSavingLang,
     isSavingTz,
@@ -467,6 +489,7 @@ export function useGeneralSettings() {
     handleSaveLanguage,
     handleSaveTimezone,
     handleSaveEmail,
-    handleDeleteAccount
+    handleDeleteAccount,
+    handleSaveSuperadmin
   };
 }

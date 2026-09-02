@@ -19,28 +19,22 @@ type RouteMeta = {
 
 const ROUTE_META: Record<OrgRouteSegment, RouteMeta> = {
   general: {
-    href: (slug) => `/${slug}/organization/general`,
+    href: (slug: string) => `/${slug}/organization/general`,
     icon: Settings,
     labelKey: "menu.general",
-    isActive: (p) => !!p?.includes("/organization/general")
+    isActive: (p: string | null) => !!p?.includes("/organization/general")
   },
   member: {
-    href: (slug) => `/${slug}/organization/member`,
+    href: (slug: string) => `/${slug}/organization/member`,
     icon: Users,
     labelKey: "menu.member",
-    isActive: (p) => !!p?.includes("/organization/member")
-  },
-  "history-billing": {
-    href: (slug) => `/${slug}/organization/history-billing`,
-    icon: ReceiptText,
-    labelKey: "menu.history-billing",
-    isActive: (p) => !!p?.includes("/organization/history-billing")
+    isActive: (p: string | null) => !!p?.includes("/organization/member")
   },
   appearance: {
-    href: (slug) => `/${slug}/organization/appearance`,
+    href: (slug: string) => `/${slug}/organization/appearance`,
     icon: Palette,
     labelKey: "menu.appearance",
-    isActive: (p) => !!p?.includes("/organization/appearance")
+    isActive: (p: string | null) => !!p?.includes("/organization/appearance")
   }
 };
 

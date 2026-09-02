@@ -6,7 +6,7 @@ import { profileRepository } from "@/supabase/repositories/profiles";
 import type { AuthUser, AuthSession } from "@/lib/session";
 
 interface SessionState {
-  user: AuthUser | null;
+  user: AuthUser & { showRefreshTest?: boolean } | null;
   session: AuthSession | null;
   loaded: boolean;
   reloadSession: () => Promise<void>;
@@ -15,7 +15,7 @@ interface SessionState {
 const SessionContext = createContext<SessionState | null>(null);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user, setUser] = useState<(AuthUser & { showRefreshTest?: boolean }) | null>(null);
   const [session, setSession] = useState<AuthSession | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -32,7 +32,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       const profileRepo = await profileRepository(supabase);
       const { data: profile } = await profileRepo
         .query()
-        .select("full_name, avatar, is_superadmin")
+        .select("full_name, avatar, is_superadmin, show_refresh_test")
         .eq("id", session.user.id)
         .maybeSingle();
       const meta: any = session.user.user_metadata ?? {};
@@ -42,7 +42,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         emailVerified: !!session.user.email_confirmed_at,
         name: profile?.full_name ?? meta.full_name ?? meta.name ?? null,
         image: profile?.avatar ?? meta.avatar_url ?? meta.avatar ?? null,
-        isSuperadmin: !!profile?.is_superadmin
+        isSuperadmin: !!profile?.is_superadmin,
+        showRefreshTest: !!profile?.show_refresh_test
       });
       setSession({
         userId: session.user.id,

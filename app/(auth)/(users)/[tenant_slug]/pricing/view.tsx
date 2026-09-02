@@ -333,29 +333,13 @@ export function OrganizationBilling() {
                             <ArrowUpRight className="h-4 w-4 shrink-0" />
                             <span>{t("buttons.switchToYearly")}</span>
                           </Button>
-                        ) : getPlanActionType(plan.id) === "downgrade_cycle" ? (
-                          <div className="w-full space-y-2">
-                            <Button
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    `Apakah Anda yakin ingin menjadwalkan peralihan ke tagihan Bulanan? Paket Tahunan Anda saat ini tetap aktif sampai akhir periode tanpa tagihan tahunan baru.`
-                                  )
-                                ) {
-                                  handleDowngrade(plan.id);
-                                }
-                              }}
-                              disabled={isDisabled || isDowngrading}
-                              variant="outline"
-                              className="border-secondary w-full font-semibold transition-all hover:bg-muted">
-                              {isDowngrading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                              <span>{t("buttons.switchToMonthly")}</span>
-                            </Button>
-                            <p className="px-2 text-center text-[10px] leading-normal break-words text-muted-foreground">
-                              *Paket tahunan Anda tetap aktif sampai masa berakhir, baru kemudian
-                              beralih ke bulanan.
-                            </p>
-                          </div>
+                        ) : getPlanActionType(plan.id) === "downgrade_cycle" || (actionType === "downgrade" && isSubActive) ? (
+                          <Button
+                            disabled
+                            variant="outline"
+                            className="w-full font-semibold cursor-default text-muted-foreground opacity-50 border-secondary">
+                            Tidak Tersedia
+                          </Button>
                         ) : actionType === "upgrade" && isSubActive ? (
                           <Button
                             onClick={() => handleChoosePlan(plan)}
@@ -364,28 +348,6 @@ export function OrganizationBilling() {
                             <ArrowUpRight className="h-4 w-4 shrink-0" />
                             <span className="truncate">{t("buttons.upgrade")}</span>
                           </Button>
-                        ) : actionType === "downgrade" && isSubActive ? (
-                          <div className="w-full space-y-2">
-                            <Button
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    `Apakah Anda yakin ingin menjadwalkan penurunan paket ke ${localizedName}? Paket aktif Anda tetap bisa digunakan hingga jatuh tempo.`
-                                  )
-                                ) {
-                                  handleDowngrade(plan.id);
-                                }
-                              }}
-                              disabled={isDisabled || isDowngrading}
-                              variant="outline"
-                              className="border-secondary hover:bg-secondary/10 w-full font-semibold transition-all">
-                              {isDowngrading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                              {t("buttons.downgrade") || "Downgrade Plan"}
-                            </Button>
-                            <p className="px-2 text-center text-[10px] leading-normal break-words text-muted-foreground">
-                              *{t("downgradeinfo")}
-                            </p>
-                          </div>
                         ) : (
                           <Button
                             onClick={() => handleChoosePlan(plan)}

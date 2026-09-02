@@ -110,6 +110,15 @@ export function useOrganizationMembers() {
   }, [tenantSlug]);
 
   useEffect(() => {
+    if (!activeOrgId) return;
+    const handleRefresh = () => {
+      loadAllData(activeOrgId, true);
+    };
+    window.addEventListener("app:refresh", handleRefresh);
+    return () => window.removeEventListener("app:refresh", handleRefresh);
+  }, [activeOrgId]);
+
+  useEffect(() => {
     if (alertMessage) {
       const timer = setTimeout(() => {
         setAlertMessage(null);
@@ -128,11 +137,13 @@ export function useOrganizationMembers() {
     }
   };
 
-  const loadAllData = async (orgId: string) => {
-    setIsLoading(true);
-    setMembers([]);
-    setPage(0);
-    setHasMore(true);
+  const loadAllData = async (orgId: string, silent = false) => {
+    if (!silent) {
+      setIsLoading(true);
+      setMembers([]);
+      setPage(0);
+      setHasMore(true);
+    }
     await Promise.all([
       fetchRoles(),
       fetchCurrentUserAuthority(orgId),
@@ -140,7 +151,7 @@ export function useOrganizationMembers() {
       fetchMaxUsersLimit(orgId),
       fetchMembersPage(orgId, 0, "", true)
     ]);
-    setIsLoading(false);
+    if (!silent) setIsLoading(false);
   };
 
   const fetchRoles = async () => {
