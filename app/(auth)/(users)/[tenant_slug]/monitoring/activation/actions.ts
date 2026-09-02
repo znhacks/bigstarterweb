@@ -24,7 +24,9 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
 
     // 1.5 Cek langganan & batas kuota kode
     const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
-    const currentCodeCount = existingCodes.filter((c: string) => /^(PRO-)?[0-9A-F]{8}$/.test(c)).length;
+    const currentCodeCount = existingCodes.filter((c: string) => 
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c) || /^(PRO-)?[0-9A-F]{8}$/.test(c)
+    ).length;
 
     const { data: subscription } = await dbClient
       .from("subscriptions")
@@ -33,8 +35,9 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
       .maybeSingle();
 
     let hasPro = false;
+    let endsAt: Date | null = null;
     if (subscription) {
-      const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
+      endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
       const isExpired = endsAt ? new Date() > endsAt : false;
       hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
     }
@@ -46,27 +49,10 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
       return { success: false, error: "Anda telah mencapai batas maksimal 2 kode untuk akun Pro." };
     }
 
-    // 2. Generate a unique code
-    const randomHex = crypto.randomBytes(4).toString("hex").toUpperCase();
-    const generatedCode = planType === "pro" ? `PRO-${randomHex}` : randomHex;
-    const maxTeachers = planType === "pro" ? 50 : 30;
+    // 2. Generate a standard UUID as activation code
+    const generatedCode = crypto.randomUUID();
 
-    // 3. Insert into Jurnal Mengajarku supabase
-    const { error: insertError } = await dbClient
-      .from("schools")
-      .insert({
-        name: tenant.name,
-        code: generatedCode,
-        max_teachers: maxTeachers,
-        subscription_plan: planType
-      });
-
-    if (insertError) {
-      console.error("Failed to insert into Jurnal Mengajar schools:", insertError);
-      return { success: false, error: "Gagal membuat kode di database Jurnal Mengajarku." };
-    }
-
-    // 4. Update the tenant in jmpanel to associate this code (APPENDS existing code)
+    // 3. Update the tenant in jmpanel to store this activation code
     const newCodes = [...existingCodes, generatedCode];
     
     await dbClient.from("tenants").update({
@@ -80,7 +66,13 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
   }
 }
 
-export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{ codes: string[]; tenantName: string; tenantId: string; rawSchoolCode: string; hasPro: boolean }> {
+export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{ 
+  codes: { code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[]; 
+  tenantName: string; 
+  tenantId: string; 
+  rawSchoolCode: string; 
+  hasPro: boolean 
+}> {
   try {
     const supabase = await createClient();
     const dbClient = supabaseAdmin || supabase;
@@ -108,13 +100,42 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
       hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
     }
 
-
-
-    const allCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
+    let allCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
     
-    // Hanya tampilkan kode yang sesuai dengan format generatedCode (8 karakter HEX kapital, opsi prefix PRO-)
-    // agar kode manual (seperti NPSN) tidak ikut tampil di layar pengaktifan.
-    const codes = allCodes.filter((c: string) => /^(PRO-)?[0-9A-F]{8}$/.test(c));
+    // Filter codes (support both UUID and legacy hex)
+    const codesList = allCodes.filter((c: string) => 
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c) || /^(PRO-)?[0-9A-F]{8}$/.test(c)
+    );
+
+    // Auto-downgrade in schools table if subscription is expired
+    if (!hasPro && codesList.length > 0) {
+      await dbClient
+        .from("schools")
+        .update({ subscription_plan: "free", max_teachers: 30 })
+        .in("code", codesList)
+        .eq("subscription_plan", "pro");
+    }
+
+    // Fetch statuses and plan info from schools table
+    let codes: { code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[] = [];
+    
+    if (codesList.length > 0) {
+      const { data: schoolsData } = await dbClient
+        .from("schools")
+        .select("name, code, status, subscription_plan")
+        .in("code", codesList);
+
+      codes = codesList.map((code: string) => {
+        const schoolData = schoolsData?.find((s: any) => s.code === code);
+        return { 
+          code, 
+          status: schoolData ? schoolData.status === "active" : true,
+          isPro: schoolData ? (schoolData.subscription_plan === "pro") : hasPro,
+          isUsed: !!schoolData,
+          schoolName: schoolData?.name || null
+        };
+      });
+    }
 
     return { 
       codes, 
@@ -125,6 +146,31 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
     };
   } catch (error) {
     return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "", hasPro: false };
+  }
+}
+
+export async function toggleJurnalActivationCode(tenantSlug: string, codeToToggle: string, isActive: boolean): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = await createClient();
+    const dbClient = supabaseAdmin || supabase;
+    
+    // Verifikasi tenant
+    const { data: tenant } = await (await tenantRepository(dbClient))
+      .query()
+      .select("id, school_code")
+      .eq("slug", tenantSlug)
+      .single();
+
+    if (!tenant) return { success: false, error: "Tenant not found." };
+    if (!tenant.school_code?.includes(codeToToggle)) return { success: false, error: "Invalid code." };
+
+    const newStatus = isActive ? "active" : "inactive";
+    const { error } = await dbClient.from("schools").update({ status: newStatus }).eq("code", codeToToggle);
+    if (error) return { success: false, error: error.message };
+
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
   }
 }
 
@@ -144,16 +190,11 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
       return { success: false, error: "Tenant not found." };
     }
 
-    // 2. Hapus dari database Jurnal Mengajarku
-    const { error: deleteError } = await dbClient
+    // 2. Putuskan hubungan di database Jurnal Mengajarku (kosongkan kodenya, JANGAN hapus sekolahnya!)
+    await dbClient
       .from("schools")
-      .delete()
+      .update({ code: "", subscription_plan: "free" })
       .eq("code", codeToDelete);
-
-    if (deleteError) {
-      console.error("Failed to delete from Jurnal Mengajar schools:", deleteError);
-      return { success: false, error: "Gagal menghapus kode dari database Jurnal Mengajarku." };
-    }
 
     // 3. Update the tenant in jmpanel to remove this code
     const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
@@ -192,7 +233,13 @@ export async function getSchoolDataAction(code: string) {
 
 export async function updateSchoolDataAction(code: string, payload: { name: string; address: string; phone: string; max_teachers: number }) {
   try {
-    const isPro = code.startsWith("PRO-");
+    const { data: school } = await supabaseAdmin
+      .from("schools")
+      .select("subscription_plan")
+      .eq("code", code)
+      .maybeSingle();
+
+    const isPro = school?.subscription_plan === "pro" || code.startsWith("PRO-");
     const maxLimit = isPro ? 50 : 30;
 
     if (payload.max_teachers > maxLimit) {
@@ -218,3 +265,4 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
     return { success: false, error: error.message || "Terjadi kesalahan sistem." };
   }
 }
+

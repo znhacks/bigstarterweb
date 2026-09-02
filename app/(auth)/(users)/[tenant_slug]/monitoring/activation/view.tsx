@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { KeyRound, Check, Copy, Trash2, Eye, EyeOff, ExternalLink, ChevronDown } from "lucide-react";
+import { KeyRound, Check, Copy, Trash2, ExternalLink, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import {
   generateJurnalActivationCode,
   deleteJurnalActivationCode,
@@ -22,7 +24,7 @@ import { updateSchoolCodeAction } from "../../organization/general/actions";
 
 interface ActivationViewProps {
   tenantSlug: string;
-  initialCodes: string[];
+  initialCodes: { code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[];
   tenantName: string;
   tenantId: string;
   rawSchoolCode: string;
@@ -130,15 +132,17 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
   const router = useRouter();
   const t = useTranslations("metadata.users.activation");
   const tCommon = useTranslations("common");
-  const [codes, setCodes] = useState<string[]>(initialCodes);
+  const [codes, setCodes] = useState<{ code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[]>(initialCodes);
   const [loading, setLoading] = useState(false);
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
+  const [togglingCode, setTogglingCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [holdingCode, setHoldingCode] = useState<string | null>(null);
+  const [revealedCodes, setRevealedCodes] = useState<Record<string, boolean>>({});
   const [isManualCodeVisible, setIsManualCodeVisible] = useState(false);
 
-  const startHold = (code: string) => setHoldingCode(code);
-  const endHold = () => setHoldingCode(null);
+  const toggleReveal = (code: string) => {
+    setRevealedCodes((prev) => ({ ...prev, [code]: !prev[code] }));
+  };
 
   const [manualCode, setManualCode] = useState(rawSchoolCode.split(",")[0]?.trim() || "");
   const [isSavingManualCode, setIsSavingManualCode] = useState(false);
@@ -161,7 +165,7 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
     try {
       const res = await generateJurnalActivationCode(tenantSlug, planType);
       if (res.success && res.code) {
-        setCodes((prev) => [...prev, res.code!]);
+        setCodes((prev) => [...prev, { code: res.code!, status: true, isPro: planType === "pro", isUsed: false, schoolName: null }]);
         toast.success(t("successCreate"));
       } else {
         toast.error(res.error || t("errorCreate"));
@@ -170,6 +174,33 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
       toast.error(t("errorSystem"));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleToggle = async (codeObj: { code: string, status: boolean }) => {
+    setTogglingCode(codeObj.code);
+    const newStatus = !codeObj.status;
+    
+    // Optimistic UI update
+    setCodes((prev) => prev.map(c => c.code === codeObj.code ? { ...c, status: newStatus } : c));
+    
+    try {
+      const { toggleJurnalActivationCode } = await import("./actions");
+      const res = await toggleJurnalActivationCode(tenantSlug, codeObj.code, newStatus);
+      if (res.success) {
+        toast.success(newStatus ? "Kode berhasil diaktifkan" : "Kode berhasil dinonaktifkan");
+        window.dispatchEvent(new Event("activation-code-changed"));
+      } else {
+        toast.error(res.error || "Gagal mengubah status kode");
+        // Revert on error
+        setCodes((prev) => prev.map(c => c.code === codeObj.code ? { ...c, status: !newStatus } : c));
+      }
+    } catch (error) {
+      toast.error(t("errorSystem"));
+      // Revert on error
+      setCodes((prev) => prev.map(c => c.code === codeObj.code ? { ...c, status: !newStatus } : c));
+    } finally {
+      setTogglingCode(null);
     }
   };
 
@@ -185,8 +216,9 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
     try {
       const res = await deleteJurnalActivationCode(tenantSlug, code);
       if (res.success) {
-        setCodes((prev) => prev.filter((c) => c !== code));
+        setCodes((prev) => prev.filter((c) => c.code !== code));
         toast.success(t("successDelete"));
+        window.dispatchEvent(new Event("activation-code-changed"));
       } else {
         toast.error(res.error || t("errorDelete"));
       }
@@ -206,83 +238,16 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
         </p>
       </div>
 
-      {/* Section: Koneksi Jurnal Mengajar (Kode Sekolah Manual) */}
       <Card>
-        <CardHeader>
-          <CardTitle>{t("manualTitle")}</CardTitle>
-          <CardDescription>
-            {t("manualDescription")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="mb-6 pb-4 border-b">
-            <Button asChild>
-              <a href="https://jurnalmengajarku.web.app" target="_blank" rel="noopener noreferrer">
-                Jurnal Mengajarku <ExternalLink className="ml-2 h-4 w-4" />
-              </a>
-            </Button>
-
-          </div>
-          <div className="flex flex-col space-y-1.5 md:max-w-xl">
-            <div className="flex items-center gap-2">
-              <Label htmlFor={`school-code-input-manual`} className="text-xs font-semibold text-foreground">
-                {t("manualInputLabel")}
-              </Label>
-            </div>
-            <div className="flex gap-3">
-              <div className="relative flex-1">
-                <Input
-                  id={`school-code-input-manual`}
-                  type={isManualCodeVisible ? "text" : "password"}
-                  disabled={isSavingManualCode}
-                  value={manualCode}
-                  onChange={(e) => setManualCode(e.target.value)}
-                  placeholder={t("manualInputPlaceholder")}
-                  className="border-border/80 h-10 w-full focus-visible:ring-1 pr-10"
-                />
-                <button
-                  type="button"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors select-none"
-                  onMouseDown={() => setIsManualCodeVisible(true)}
-                  onMouseUp={() => setIsManualCodeVisible(false)}
-                  onMouseLeave={() => setIsManualCodeVisible(false)}
-                  onTouchStart={() => setIsManualCodeVisible(true)}
-                  onTouchEnd={() => setIsManualCodeVisible(false)}
-                  title="Tahan untuk melihat kode"
-                >
-                  {isManualCodeVisible ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              <Button
-                onClick={handleSaveManualCode}
-                disabled={isSavingManualCode}
-                className="h-10"
-              >
-                {isSavingManualCode && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                {tCommon("save")}
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("cardTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex justify-start">
+        <CardHeader className="space-y-3 pb-4">
+          <div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button disabled={loading}>
+                <Button disabled={loading} size="sm" className="w-fit">
                   {loading ? t("buttonCreating") : t("buttonCreate")} <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>
+              <DropdownMenuContent align="start">
                 <DropdownMenuItem onClick={() => handleGenerate("free")}>
                   Free
                 </DropdownMenuItem>
@@ -299,12 +264,27 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
             </DropdownMenu>
           </div>
 
-          {codes.length > 0 && (
-            <div className="space-y-3 mt-6">
+          <CardDescription className="text-xs leading-relaxed text-muted-foreground">
+            Kode pengaktifan ini digunakan pada aplikasi{" "}
+            <a
+              href="https://jurnalmengajarku.web.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary font-medium hover:underline inline-flex items-center gap-0.5"
+            >
+              jurnalmengajarku.web.app
+              <ExternalLink className="h-3 w-3 inline" />
+            </a>{" "}
+            untuk menghubungkan sekolah dan menyinkronkan data presensi serta jurnal pembelajaran guru secara otomatis.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {codes.length > 0 ? (
+            <div className="space-y-3">
               <h3 className="text-sm font-medium">{t("yourCode")}</h3>
               <div className="grid gap-3">
-                {codes.map((code) => (
-                  <div key={code} className="flex flex-col p-4 border rounded-lg bg-card space-y-2">
+                {codes.map((codeObj) => (
+                  <div key={codeObj.code} className="flex flex-col p-4 border rounded-lg bg-card space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-primary/10 rounded-full text-primary">
@@ -312,42 +292,52 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <p className="text-lg font-mono font-bold tracking-widest select-none">
-                              {holdingCode === code
-                                ? code
-                                : "•".repeat(code.length)}
-                            </p>
-                            {code.startsWith("PRO-") && (
-                              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-[10px] font-bold uppercase tracking-wider border border-amber-500/20">
-                                Pro Plan
-                              </span>
+                            <span 
+                              onClick={() => toggleReveal(codeObj.code)}
+                              title="Klik atau arahkan kursor untuk melihat kode"
+                              className={`font-mono font-semibold select-all text-sm tracking-wide cursor-pointer transition-all duration-200 ${
+                                revealedCodes[codeObj.code] ? "blur-none" : "blur-sm hover:blur-none"
+                              }`}
+                            >
+                              {codeObj.code}
+                            </span>
+                            {codeObj.isPro && (
+                              <Badge variant="outline" className="border-orange-500/30 text-orange-500 bg-orange-500/10 text-[10px] px-1.5 py-0 h-5">
+                                PRO PLAN
+                              </Badge>
+                            )}
+                            {codeObj.isUsed ? (
+                              <Badge variant="outline" className="border-emerald-500/30 text-emerald-500 bg-emerald-500/10 text-[10px] px-1.5 py-0 h-5">
+                                Terhubung: {codeObj.schoolName || "Sekolah"}
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="border-amber-500/30 text-amber-500 bg-amber-500/10 text-[10px] px-1.5 py-0 h-5">
+                                Menunggu Diisi di Aplikasi
+                              </Badge>
+                            )}
+                            {!codeObj.status && (
+                              <Badge variant="outline" className="border-destructive/30 text-destructive bg-destructive/10 text-[10px] px-1.5 py-0 h-5">
+                                INACTIVE
+                              </Badge>
                             )}
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
+                        <Switch 
+                          checked={codeObj.status} 
+                          onCheckedChange={() => handleToggle(codeObj)} 
+                          disabled={togglingCode === codeObj.code}
+                          title={codeObj.status ? "Nonaktifkan kode" : "Aktifkan kode"}
+                        />
+                        <div className="w-px h-4 bg-border mx-1" />
                         <Button
                           variant="ghost"
                           size="icon"
-                          onMouseDown={() => startHold(code)}
-                          onMouseUp={endHold}
-                          onMouseLeave={endHold}
-                          onTouchStart={() => startHold(code)}
-                          onTouchEnd={endHold}
-                          title="Tahan untuk melihat kode"
+                          onClick={() => handleCopy(codeObj.code)}
+                          title="Salin kode"
                         >
-                          {holdingCode === code ? (
-                            <EyeOff className="h-4 w-4" />
-                          ) : (
-                            <Eye className="h-4 w-4" />
-                          )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleCopy(code)}
-                        >
-                          {copiedCode === code ? (
+                          {copiedCode === codeObj.code ? (
                             <Check className="h-4 w-4 text-green-500" />
                           ) : (
                             <Copy className="h-4 w-4" />
@@ -357,19 +347,19 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                           variant="ghost"
                           size="icon"
                           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                          onClick={() => handleDelete(code)}
-                          disabled={deletingCode === code}
+                          onClick={() => handleDelete(codeObj.code)}
+                          disabled={deletingCode === codeObj.code}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
-                    <SchoolDataForm code={code} t={t} />
+                    {codeObj.isUsed && <SchoolDataForm code={codeObj.code} t={t} />}
                   </div>
                 ))}
               </div>
             </div>
-          )}
+          ) : null}
         </CardContent>
       </Card>
     </div>
