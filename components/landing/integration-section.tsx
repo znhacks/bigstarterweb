@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { Monitor, Smartphone } from "lucide-react";
+import jmpanelImg from "@/assets/jmpanel.png";
+import jurnalmengajarkuImg from "@/assets/jurnalmengajarku.png";
 
 export function IntegrationSection() {
   return (
@@ -28,7 +30,7 @@ export function IntegrationSection() {
             </a>
           </h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Kelola jurnal sekolah, dengan mudah — dari mana saja dan perangkat apa saja
+            Gunakan JM-Panel untuk mengontrol dan pantau jurnal mengajar guru — dari mana saja dan kapan saja
           </p>
         </div>
 
@@ -43,7 +45,7 @@ export function IntegrationSection() {
               <div>
                 <h3 className="font-bold text-lg mb-1">Panel Manajemen Sekolah</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Kelola seluruh data sekolah, anggota tim, langganan, dan aktivitas dari satu dasbor yang lengkap dan mudah dipahami.
+                  Kelola seluruh data guru, jurnal mengajar, serta berlangganan untuk aplikasi Jurnal Mengajarku, dengan JM-Panel.
                 </p>
               </div>
             </div>
@@ -55,7 +57,7 @@ export function IntegrationSection() {
               <div>
                 <h3 className="font-bold text-lg mb-1">Aplikasi Jurnal Mengajar</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Guru dapat mengisi jurnal mengajar langsung dari ponsel, kapan saja dan di mana saja, tanpa perlu repot dengan kertas.
+                  Guru dapat mengisi jurnal mengajar langsung dari aplikasi mobile atau web desktop, tanpa perlu repot dengan kertas.
                 </p>
               </div>
             </div>
@@ -72,7 +74,7 @@ export function IntegrationSection() {
                 <span className="text-[10px] text-muted-foreground ml-2 font-mono"></span>
               </div>
               <Image
-                src="/preview-dashboard.png"
+                src={jmpanelImg}
                 alt="Jurnal Mengajar Dashboard"
                 width={1440}
                 height={800}
@@ -84,7 +86,7 @@ export function IntegrationSection() {
             {/* Mobile app screenshot - floating bottom-right */}
             <div className="absolute -bottom-6 -right-4 md:-right-8 w-28 md:w-36 rounded-2xl overflow-hidden border-2 border-border/60 shadow-2xl ring-4 ring-background">
               <Image
-                src="/preview-jurnal.png"
+                src={jurnalmengajarkuImg}
                 alt="JurnalMengajarku App"
                 width={300}
                 height={520}
