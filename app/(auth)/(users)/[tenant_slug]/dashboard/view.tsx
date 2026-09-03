@@ -86,16 +86,7 @@ function UserWorkspaceDashboardView({
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          {tenantSlug && (
-            <>
-
-              <Button asChild size="sm" variant="outline" className="gap-1.5 text-xs font-medium">
-                <Link href={`/${tenantSlug}/organization/member`}>
-                  <UserPlus className="h-3.5 w-3.5" /> {isId ? "Anggota Tim" : "Team Members"}
-                </Link>
-              </Button>
-            </>
-          )}
+          {/* Action buttons can go here */}
         </div>
       </div>
 
@@ -109,11 +100,8 @@ function UserWorkspaceDashboardView({
             <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
                 <CardTitle className="text-base font-bold">
-                  {isId ? "Faktur & Transaksi Terbaru" : "Recent Invoices & Transactions"}
+                  {isId ? "Riwayat transaksi" : "Recent Invoices & Transactions"}
                 </CardTitle>
-                <CardDescription className="text-xs">
-                  {isId ? "Riwayat pembayaran untuk workspace aktif." : "Payment history for active workspace."}
-                </CardDescription>
               </div>
               {tenantSlug && (
                 <Button asChild variant="ghost" size="sm" className="gap-1 text-xs">
@@ -185,8 +173,7 @@ function UserWorkspaceDashboardView({
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
-                <CardTitle className="text-base font-bold">{isId ? "Anggota Tim Workspace" : "Workspace Team Members"}</CardTitle>
-                <CardDescription className="text-xs">{isId ? "Anggota dan kolaborator dalam workspace ini" : "Members and collaborators in this workspace"}</CardDescription>
+                <CardTitle className="text-base font-bold">{isId ? "Tim pengelola" : "Workspace Team Members"}</CardTitle>
               </div>
               {tenantSlug && (
                 <Button asChild variant="ghost" size="sm" className="h-8 text-xs px-2">
@@ -243,6 +230,31 @@ function UserWorkspaceDashboardView({
               </div>
             </CardContent>
           </Card>
+          {/* Recent Activity Feed */}
+          <Card>
+            <CardHeader className="border-b pb-4">
+              <CardTitle className="text-base font-bold">{isId ? "Aktivitas Terbaru" : "Recent Activities"}</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <div className="space-y-3.5">
+                {recentActivities.map((activity, idx) => (
+                  <div key={idx} className="flex items-start gap-2.5 text-xs">
+                    <div className="mt-0.5 bg-primary/10 text-primary rounded-full p-1">
+                      <Activity className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="text-foreground font-medium text-xs leading-tight">
+                        {activity.event}
+                      </p>
+                      <span className="text-muted-foreground text-[10px] block">
+                        {activity.time}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* RIGHT COLUMN / SIDEBAR */}
@@ -253,9 +265,6 @@ function UserWorkspaceDashboardView({
               <CardTitle className="text-base font-bold">
                 {isId ? "Rincian Langganan" : "Subscription Details"}
               </CardTitle>
-              <CardDescription className="text-xs">
-                {isId ? "Status penagihan & paket aktif" : "Billing status & active package"}
-              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               {tenantSubscription ? (
@@ -337,8 +346,7 @@ function UserWorkspaceDashboardView({
           {/* Memberships / Workspaces list */}
           <Card>
             <CardHeader className="border-b pb-4">
-              <CardTitle className="text-base font-bold">{isId ? "Workspace Anda" : "Your Workspaces"}</CardTitle>
-              <CardDescription className="text-xs">{isId ? "Organisasi yang Anda ikuti" : "Organizations you belong to"}</CardDescription>
+              <CardTitle className="text-base font-bold">{isId ? "Sekolah Anda" : "Your Workspaces"}</CardTitle>
             </CardHeader>
             <CardContent className="pt-4">
               <div className="space-y-2.5">
@@ -376,32 +384,7 @@ function UserWorkspaceDashboardView({
             </CardContent>
           </Card>
 
-          {/* Recent Activity Feed */}
-          <Card>
-            <CardHeader className="border-b pb-4">
-              <CardTitle className="text-base font-bold">{isId ? "Aktivitas Terbaru" : "Recent Activities"}</CardTitle>
-              <CardDescription className="text-xs">{isId ? "Log aktivitas workspace" : "Workspace activity logs"}</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <div className="space-y-3.5">
-                {recentActivities.map((activity, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs">
-                    <div className="mt-0.5 bg-primary/10 text-primary rounded-full p-1">
-                      <Activity className="h-3.5 w-3.5" />
-                    </div>
-                    <div className="space-y-0.5">
-                      <p className="text-foreground font-medium text-xs leading-tight">
-                        {activity.event}
-                      </p>
-                      <span className="text-muted-foreground text-[10px] block">
-                        {activity.time}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+
         </div>
       </div>
     </div>

@@ -631,7 +631,7 @@
       },
       "history": {
         "title": "Riwayat Pembayaran",
-        "desc": "Lihat transaksi masa lalu Anda dan unduh invoice/kuitansi resmi.",
+        "desc": "",
         "table": {
           "date": "Tanggal",
           "txId": "ID Transaksi",
@@ -1485,8 +1485,8 @@
   },
   "landing": {
     "hero": {
-      "title": "Kelola jurnal dengan mudah",
-      "subtitle": "Platform digital untuk mengelola administrasi sekolah, jurnal, dan kebutuhan sekolah lainnya.",
+      "title": "Kelola Jurnal Mengajar kini lebih mudah",
+      "subtitle": "Platform digital untuk mengelola aplikasi jurnal mengajar lebih mendalam.",
       "ctaPrimary": "Mulai Sekarang",
       "ctaSecondary": "Pelajari Lebih Lanjut"
     },

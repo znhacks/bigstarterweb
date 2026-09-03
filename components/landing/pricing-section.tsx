@@ -73,30 +73,26 @@ export function PricingSection({ plans, planPrices }: Props) {
           {/* Toggle Monthly / Yearly */}
           <div className="flex items-center justify-center gap-3 mt-8">
             <span
-              className={`text-sm font-medium cursor-pointer transition-colors ${
-                !isYearly ? "text-foreground" : "text-muted-foreground"
-              }`}
+              className={`text-sm font-medium cursor-pointer transition-colors ${!isYearly ? "text-foreground" : "text-muted-foreground"
+                }`}
               onClick={() => setIsYearly(false)}
             >
               Bulanan
             </span>
             <button
               onClick={() => setIsYearly(!isYearly)}
-              className={`relative w-12 h-6 rounded-full transition-colors duration-300 focus:outline-none ${
-                isYearly ? "bg-primary" : "bg-muted"
-              }`}
+              className={`relative w-12 h-6 rounded-full transition-colors duration-300 focus:outline-none ${isYearly ? "bg-primary" : "bg-muted"
+                }`}
               aria-label="Toggle billing period"
             >
               <span
-                className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-300 ${
-                  isYearly ? "translate-x-6" : "translate-x-0"
-                }`}
+                className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-300 ${isYearly ? "translate-x-6" : "translate-x-0"
+                  }`}
               />
             </button>
             <span
-              className={`text-sm font-medium cursor-pointer transition-colors flex items-center gap-2 ${
-                isYearly ? "text-foreground" : "text-muted-foreground"
-              }`}
+              className={`text-sm font-medium cursor-pointer transition-colors flex items-center gap-2 ${isYearly ? "text-foreground" : "text-muted-foreground"
+                }`}
               onClick={() => setIsYearly(true)}
             >
               Tahunan
@@ -130,19 +126,18 @@ export function PricingSection({ plans, planPrices }: Props) {
             const priceLabel = plan.is_enterprise
               ? "Hubungi Kami"
               : activePrice
-              ? formatPrice(activePrice.amount, activePrice.currency)
-              : "Rp 0";
+                ? formatPrice(activePrice.amount, activePrice.currency)
+                : "Rp 0";
             const isPopular = plan.is_recommended;
             const periodLabel = isYearly ? "/thn" : "/bln";
 
             return (
               <div
                 key={plan.id}
-                className={`relative bg-background rounded-3xl border p-8 flex flex-col transition-transform duration-200 ${
-                  isPopular
-                    ? "border-primary shadow-xl md:scale-105"
-                    : "shadow-sm"
-                }`}
+                className={`relative bg-background rounded-3xl border p-8 flex flex-col transition-transform duration-200 ${isPopular
+                  ? "border-primary shadow-xl md:scale-105"
+                  : "shadow-sm"
+                  }`}
               >
                 {isPopular && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
@@ -162,11 +157,6 @@ export function PricingSection({ plans, planPrices }: Props) {
                         {priceLabel}
                       </span>
                       <span className="text-muted-foreground">{periodLabel}</span>
-                      {isYearly && !price && !plan.is_enterprise && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          (harga tahunan belum tersedia)
-                        </p>
-                      )}
                     </>
                   )}
                 </div>
@@ -186,8 +176,8 @@ export function PricingSection({ plans, planPrices }: Props) {
                   {plan.is_enterprise
                     ? "Hubungi Penjualan"
                     : isPopular
-                    ? "Mulai Sekarang"
-                    : "Mulai Gratis"}
+                      ? "Mulai Sekarang"
+                      : "Mulai Gratis"}
                 </Button>
               </div>
             );

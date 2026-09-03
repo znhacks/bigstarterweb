@@ -154,7 +154,7 @@ export function ActivityLogsView({
             onClick={() => setEventFilter(filterKey)}
             className="text-xs font-semibold"
           >
-            {filterKey === "ALL" ? "Semua Event" : filterKey === "SUSPICIOUS" ? "⚠️ /Mencurigakan" : filterKey}
+            {filterKey === "ALL" ? "Semua Event" : filterKey === "SUSPICIOUS" ? "TIDAK DIKENAL" : filterKey}
           </Button>
         ))}
       </div>

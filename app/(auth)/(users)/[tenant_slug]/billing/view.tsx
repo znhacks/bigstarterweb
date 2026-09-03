@@ -31,7 +31,7 @@ import {
 import { useOrganizationBilling } from "../pricing/logic";
 
 export function ManageBillingView() {
-  const t = useTranslations("billing"); 
+  const t = useTranslations("billing");
   const tBilling = useTranslations("organization.organization-billing");
 
   const {
@@ -127,16 +127,13 @@ export function ManageBillingView() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Kelola Langganan</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Atur dan kelola paket langganan serta riwayat pembayaran Anda.
-        </p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>{tBilling("history.title") || "Riwayat Pembayaran"}</CardTitle>
           <CardDescription>
-            {tBilling("history.desc") || "Lihat semua transaksi dan faktur untuk organisasi Anda."}
+            {tBilling("history.desc") || ""}
           </CardDescription>
         </CardHeader>
         <CardContent>
