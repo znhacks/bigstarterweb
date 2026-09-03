@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import { getLocaleMeta } from "@/config/i18n-culture";
 import { billingConfig } from "@/config/payment";
 
-const PROVIDER_LABELS: Record<string, { title: string; subtitle: string; color: string }> = {
+const PROVIDER_LABELS: Record<string, { title: string; subtitle?: string; color: string }> = {
   stripe: { title: "Credit Card", subtitle: "Stripe Global Secure", color: "text-indigo-600" },
   paypal: { title: "PayPal Wallet", subtitle: "International Wallet", color: "text-amber-600" },
   paddle: { title: "Paddle", subtitle: "International Tax Compliant", color: "text-purple-600" },
