@@ -12,7 +12,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
       <div className="container mx-auto px-4 h-16 flex items-center justify-between relative">
         <div className="flex items-center gap-2">
           <Link href="/" className="font-bold text-xl tracking-tight">
-            Jurnal Mengajar
+            JM-Panel
           </Link>
         </div>
         
