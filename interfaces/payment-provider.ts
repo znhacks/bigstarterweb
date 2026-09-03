@@ -26,7 +26,8 @@ export type WebhookEventType =
   | "subscription.updated"
   | "subscription.deleted"
   | "payment.succeeded"
-  | "payment.failed";
+  | "payment.failed"
+  | "payment.pending";
 
 export interface UnifiedWebhookResult {
   eventType: WebhookEventType;

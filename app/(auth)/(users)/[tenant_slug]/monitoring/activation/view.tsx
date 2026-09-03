@@ -14,11 +14,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/lib/supabase";
 import {
   generateJurnalActivationCode,
   deleteJurnalActivationCode,
   getSchoolDataAction,
-  updateSchoolDataAction
+  updateSchoolDataAction,
+  getJurnalActivationCodeData
 } from "./actions";
 import { updateSchoolCodeAction } from "../../organization/general/actions";
 
@@ -133,6 +135,8 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
   const t = useTranslations("metadata.users.activation");
   const tCommon = useTranslations("common");
   const [codes, setCodes] = useState<{ code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[]>(initialCodes);
+  const [currentHasPro, setCurrentHasPro] = useState(hasPro);
+  const [currentTenantName, setCurrentTenantName] = useState(tenantName);
   const [loading, setLoading] = useState(false);
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
   const [togglingCode, setTogglingCode] = useState<string | null>(null);
@@ -146,6 +150,108 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
 
   const [manualCode, setManualCode] = useState(rawSchoolCode.split(",")[0]?.trim() || "");
   const [isSavingManualCode, setIsSavingManualCode] = useState(false);
+
+  const refreshData = React.useCallback(async () => {
+    try {
+      const data = await getJurnalActivationCodeData(tenantSlug);
+      if (data) {
+        if (data.codes) setCodes(data.codes);
+        if (data.hasPro !== undefined) setCurrentHasPro(data.hasPro);
+        if (data.tenantName) setCurrentTenantName(data.tenantName);
+        if (data.rawSchoolCode !== undefined) {
+          setManualCode(data.rawSchoolCode.split(",")[0]?.trim() || "");
+        }
+      }
+    } catch (error) {
+      console.error("Failed to refresh activation codes:", error);
+    }
+  }, [tenantSlug]);
+
+  // Sync state if props change (e.g. from server component re-render / router.refresh())
+  React.useEffect(() => {
+    setCodes(initialCodes);
+  }, [initialCodes]);
+
+  React.useEffect(() => {
+    setCurrentHasPro(hasPro);
+  }, [hasPro]);
+
+  React.useEffect(() => {
+    setCurrentTenantName(tenantName);
+  }, [tenantName]);
+
+  React.useEffect(() => {
+    setManualCode(rawSchoolCode.split(",")[0]?.trim() || "");
+  }, [rawSchoolCode]);
+
+  // Listen for global app:refresh event (fired periodically by SiteHeader auto-refresh)
+  React.useEffect(() => {
+    const handleAppRefresh = () => {
+      refreshData();
+    };
+
+    window.addEventListener("app:refresh", handleAppRefresh);
+    return () => {
+      window.removeEventListener("app:refresh", handleAppRefresh);
+    };
+  }, [refreshData]);
+
+  // Realtime subscription for refresh_test (auto-refresh testing table)
+  React.useEffect(() => {
+    const channel = supabase
+      .channel(`activation_refresh_test_${tenantId || tenantSlug}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "refresh_test",
+        },
+        (payload) => {
+          console.log("Realtime update on refresh_test (activation):", payload);
+          refreshData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [tenantId, tenantSlug, refreshData]);
+
+  // Realtime subscription for schools and tenants tables
+  React.useEffect(() => {
+    const channel = supabase
+      .channel(`activation_realtime_${tenantSlug}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "schools",
+        },
+        () => {
+          refreshData();
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "tenants",
+          filter: tenantId ? `id=eq.${tenantId}` : undefined,
+        },
+        () => {
+          refreshData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [tenantSlug, tenantId, refreshData]);
 
   const handleSaveManualCode = async () => {
     setIsSavingManualCode(true);
@@ -167,6 +273,7 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
       if (res.success && res.code) {
         setCodes((prev) => [...prev, { code: res.code!, status: true, isPro: planType === "pro", isUsed: false, schoolName: null }]);
         toast.success(t("successCreate"));
+        router.refresh();
       } else {
         toast.error(res.error || t("errorCreate"));
       }
@@ -190,6 +297,7 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
       if (res.success) {
         toast.success(newStatus ? "Kode berhasil diaktifkan" : "Kode berhasil dinonaktifkan");
         window.dispatchEvent(new Event("activation-code-changed"));
+        router.refresh();
       } else {
         toast.error(res.error || "Gagal mengubah status kode");
         // Revert on error
@@ -219,6 +327,7 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
         setCodes((prev) => prev.filter((c) => c.code !== code));
         toast.success(t("successDelete"));
         window.dispatchEvent(new Event("activation-code-changed"));
+        router.refresh();
       } else {
         toast.error(res.error || t("errorDelete"));
       }
@@ -234,7 +343,7 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground text-xs mt-1">
-          {t("description", { tenantName: tenantName || "organisasi ini" })}
+          {t("description", { tenantName: currentTenantName || "organisasi ini" })}
         </p>
       </div>
 
@@ -252,7 +361,7 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                   Free
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => {
-                  if (hasPro) {
+                  if (currentHasPro) {
                     handleGenerate("pro");
                   } else {
                     router.push(`/${tenantSlug}/pricing`);

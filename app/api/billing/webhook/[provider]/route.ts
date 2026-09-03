@@ -332,6 +332,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
         await (await paymentOrderRepository(supabaseAdmin)).markStatus(paymentOrder.id, "failed");
       }
       console.warn(`[webhook] Payment FAILED untuk order ${orderId} (tenant ${tenantId})`);
+    } else if (eventType === "payment.pending") {
+      console.log(`[webhook] Payment PENDING untuk order ${orderId} (tenant ${tenantId})`);
     }
 
     return NextResponse.json({ received: true });

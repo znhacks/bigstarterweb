@@ -73,7 +73,7 @@ export interface ConvertedPlan {
 
 export { getLocalizedValue };
 
-export function useOrganizationBilling() {
+export function useOrganizationBilling(initialProviders?: string[]) {
   const locale = useLocale();
   const routeParams = useParams();
   const tenantSlug = (routeParams?.tenant_slug as string) || "";
@@ -98,7 +98,7 @@ export function useOrganizationBilling() {
   const [isUpdatingSub, setIsUpdatingSub] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
 
-  const [enabledProviders, setEnabledProviders] = useState<string[]>([]);
+  const [enabledProviders, setEnabledProviders] = useState<string[]>(initialProviders || []);
 
   const [rawPlans, setRawPlans] = useState<any[]>([]);
   const [convertedPlans, setConvertedPlans] = useState<ConvertedPlan[]>([]);
@@ -244,6 +244,22 @@ export function useOrganizationBilling() {
   const loadBillingData = async (orgId: string, silent = false) => {
     if (!silent) setIsLoading(true);
     try {
+      try {
+        const {
+          data: { session }
+        } = await supabase.auth.getSession();
+        if (session) {
+          await fetch("/api/billing/sync-pending", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.access_token}`
+            },
+            body: JSON.stringify({ tenantId: orgId })
+          });
+        }
+      } catch {}
+
       await Promise.all([
         fetchActiveSubscription(orgId),
         fetchTransactionHistory(orgId),
@@ -357,6 +373,8 @@ export function useOrganizationBilling() {
       const providersEnv = process.env.NEXT_PUBLIC_ENABLED_PAYMENT_PROVIDERS;
       if (providersEnv) {
         setEnabledProviders(providersEnv.split(",").map((p) => p.trim().toLowerCase()));
+      } else if (initialProviders && initialProviders.length > 0) {
+        setEnabledProviders(initialProviders);
       } else {
         setEnabledProviders(["mayar"]);
       }
@@ -422,27 +440,53 @@ export function useOrganizationBilling() {
 
       let cancelled = false;
       let attempts = 0;
-      const maxAttempts = 8;
+      const maxAttempts = 10;
       const poll = async () => {
         if (cancelled) return;
         attempts++;
         try {
+          try {
+            const {
+              data: { session }
+            } = await supabase.auth.getSession();
+            if (session) {
+              await fetch("/api/billing/sync-pending", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({ tenantId: activeOrgId })
+              });
+            }
+          } catch {}
+
           const active = await fetchActiveSubscription(activeOrgId);
           if (cancelled) return;
           await fetchTransactionHistory(activeOrgId);
           if (cancelled) return;
           if (!active && attempts < maxAttempts) {
-            setTimeout(poll, 4000);
+            setTimeout(poll, 3000);
+          } else if (active) {
+            setAlertMessage({
+              title: locale === "en" ? "Subscription Activated!" : "Langganan Aktif!",
+              description:
+                locale === "en"
+                  ? "Your subscription is now active. Enjoy all the features!"
+                  : "Selamat! Paket langganan Anda telah aktif sekarang.",
+              variant: "default"
+            });
           }
         } catch {
-          if (!cancelled && attempts < maxAttempts) setTimeout(poll, 4000);
+          if (!cancelled && attempts < maxAttempts) setTimeout(poll, 3000);
         }
       };
-      const timer = setTimeout(poll, 4000);
+
+      // Trigger first check immediately!
+      poll();
 
       return () => {
         cancelled = true;
-        clearTimeout(timer);
       };
     } else if (hasCanceled) {
       setAlertMessage({

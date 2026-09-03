@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, X, CheckCircle2, AlertCircle, Loader2, ArrowUpRight, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,16 +36,15 @@ const PROVIDER_LABELS: Record<string, { title: string; subtitle: string; color: 
     color: "text-yellow-600"
   },
   midtrans: {
-    title: "Midtrans Snap",
-    subtitle: "QRIS, VA, Indonesia e-Wallet",
+    title: "Midtrans",
     color: "text-sky-600"
   },
-  xendit: { title: "Xendit", subtitle: "Virtual Account & Retail Outlets", color: "text-blue-600" },
+  xendit: { title: "Xendit", color: "text-blue-600" },
   mayar: { title: "Mayar.id", subtitle: "Instant Local QRIS/Transfer", color: "text-emerald-600" },
   braintree: { title: "Braintree", subtitle: "PayPal Service Secure", color: "text-teal-600" }
 };
 
-export function OrganizationBilling() {
+export function OrganizationBilling({ initialEnabledProviders }: { initialEnabledProviders?: string[] }) {
   const tBilling = useTranslations("billing");
   const {
     locale,
@@ -100,7 +100,23 @@ export function OrganizationBilling() {
     handleEnterpriseSubmit,
     isStartingTrial,
     handleStartTrial
-  } = useOrganizationBilling();
+  } = useOrganizationBilling(initialEnabledProviders);
+
+  const [selectedProvider, setSelectedProvider] = useState<string>(() => {
+    return (
+      (initialEnabledProviders && initialEnabledProviders[0]) ||
+      billingConfig.activeProvider ||
+      "xendit"
+    );
+  });
+
+  React.useEffect(() => {
+    if (enabledProviders.length > 0) {
+      if (!selectedProvider || !enabledProviders.includes(selectedProvider)) {
+        setSelectedProvider(enabledProviders[0]);
+      }
+    }
+  }, [enabledProviders, selectedProvider]);
 
   const meta = getLocaleMeta(locale);
 
@@ -168,11 +184,10 @@ export function OrganizationBilling() {
             <button
               type="button"
               onClick={() => setBillingCycle("monthly")}
-              className={`text-sm font-semibold transition-colors focus:outline-none ${
-                billingCycle === "monthly"
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}>
+              className={`text-sm font-semibold transition-colors focus:outline-none ${billingCycle === "monthly"
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+                }`}>
               {t("cycles.monthly")}
             </button>
 
@@ -185,9 +200,8 @@ export function OrganizationBilling() {
             <button
               type="button"
               onClick={() => setBillingCycle("yearly")}
-              className={`text-sm font-semibold transition-colors focus:outline-none ${
-                billingCycle === "yearly" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}>
+              className={`text-sm font-semibold transition-colors focus:outline-none ${billingCycle === "yearly" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}>
               {t("cycles.yearly")}
             </button>
           </div>
@@ -227,11 +241,10 @@ export function OrganizationBilling() {
               return (
                 <Card
                   key={plan.id}
-                  className={`relative flex w-full max-w-md flex-col justify-between overflow-hidden py-0 transition-all hover:shadow-md sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] ${
-                    plan.isRecommended
-                      ? "ring-ring border-border border py-0 ring-3 hover:shadow-xl"
-                      : ""
-                  }`}>
+                  className={`relative flex w-full max-w-md flex-col justify-between overflow-hidden py-0 transition-all hover:shadow-md sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] ${plan.isRecommended
+                    ? "ring-ring border-border border py-0 ring-3 hover:shadow-xl"
+                    : ""
+                    }`}>
                   {plan.isRecommended && (
                     <div className="from-primary/50 via-primary/80 to-primary absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r" />
                   )}
@@ -379,7 +392,7 @@ export function OrganizationBilling() {
         </div>
       </div>
 
-      {}
+      { }
       {showWarningBanner && activeSub && (
         <Alert className="flex items-start gap-3 rounded-2xl border-amber-500/30 bg-amber-50/10 p-4 text-amber-700 dark:text-amber-400">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
@@ -392,7 +405,7 @@ export function OrganizationBilling() {
         </Alert>
       )}
 
-      {}
+      { }
       <Dialog open={isInvoiceOpen} onOpenChange={setIsInvoiceOpen}>
         <DialogContent
           className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-border p-6 sm:p-8"
@@ -633,10 +646,48 @@ export function OrganizationBilling() {
                     )}
                   </div>
 
+                  {/* Pilihan Payment Provider */}
+                  {enabledProviders.length > 1 && (
+                    <div className="space-y-2 border-t border-border pt-3">
+                      <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                        Pilih Provider
+                      </Label>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {enabledProviders.map((prov) => {
+                          const info = PROVIDER_LABELS[prov] || {
+                            title: prov.toUpperCase(),
+                            subtitle: "Payment Gateway",
+                            color: "text-primary"
+                          };
+                          const isSelected = selectedProvider === prov;
+
+                          return (
+                            <div
+                              key={prov}
+                              onClick={() => setSelectedProvider(prov)}
+                              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border p-3 transition-all ${isSelected
+                                ? "border-primary bg-primary/10 ring-2 ring-primary/30 shadow-xs"
+                                : "border-border hover:border-primary/50 hover:bg-muted/30"
+                                }`}>
+                              <div className="flex items-center justify-center w-full">
+                                <span className={`text-sm font-bold text-center ${info.color}`}>{info.title}</span>
+                              </div>
+                              {info.subtitle && (
+                                <p className="mt-1 text-center text-[11px] text-muted-foreground leading-tight">
+                                  {info.subtitle}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="space-y-2 border-t border-border pt-3">
                     <Button
-                      onClick={() => handleInitiateCheckout(billingConfig.activeProvider)}
-                      disabled={isVerifyingPayment}
+                      onClick={() => handleInitiateCheckout(selectedProvider || billingConfig.activeProvider)}
+                      disabled={isVerifyingPayment || !selectedProvider}
                       className="flex h-9 w-full items-center justify-center gap-2 text-base font-bold text-white">
                       {isVerifyingPayment && <Loader2 className="h-5 w-5 animate-spin" />}
                       {t("dialogPurchase.payNow")}
@@ -648,7 +699,7 @@ export function OrganizationBilling() {
         </DialogContent>
       </Dialog>
 
-      {}
+      { }
       <Dialog open={isRefundDialogOpen} onOpenChange={setIsRefundDialogOpen}>
         <DialogContent
           className="w-[95vw] max-w-[450px] rounded-2xl border border-border p-6 sm:p-8"
@@ -688,7 +739,7 @@ export function OrganizationBilling() {
         </DialogContent>
       </Dialog>
 
-      {}
+      { }
       <Dialog open={isEnterpriseOpen} onOpenChange={setIsEnterpriseOpen}>
         <DialogContent
           className="w-[95vw] max-w-[450px] rounded-2xl border border-border p-6 sm:p-8"

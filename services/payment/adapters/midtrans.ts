@@ -8,8 +8,13 @@ import {
 import crypto from "crypto";
 
 export class MidtransAdapter implements PaymentProvider {
-  private serverKey = process.env.MIDTRANS_SERVER_KEY || "";
-  private isProduction = process.env.MIDTRANS_IS_PRODUCTION === "true";
+  private get serverKey() {
+    return (process.env.MIDTRANS_SERVER_KEY || "").trim();
+  }
+
+  private get isProduction() {
+    return (process.env.MIDTRANS_IS_PRODUCTION || "").trim().toLowerCase() === "true";
+  }
 
   private get baseUrl() {
     return this.isProduction
@@ -36,7 +41,7 @@ export class MidtransAdapter implements PaymentProvider {
       body: JSON.stringify({
         transaction_details: {
           order_id: orderId,
-          gross_amount: amount
+          gross_amount: Math.round(amount)
         },
         customer_details: {
           email: params.userEmail
@@ -113,6 +118,8 @@ export class MidtransAdapter implements PaymentProvider {
       else if (fraudStatus === "accept") status = "paid";
     } else if (transactionStatus === "settlement") {
       status = "paid";
+    } else if (transactionStatus === "pending") {
+      status = "pending";
     } else if (
       transactionStatus === "cancel" ||
       transactionStatus === "deny" ||
@@ -122,7 +129,11 @@ export class MidtransAdapter implements PaymentProvider {
     }
 
     const eventType: UnifiedWebhookResult["eventType"] =
-      status === "paid" ? "payment.succeeded" : "payment.failed";
+      status === "paid"
+        ? "payment.succeeded"
+        : status === "pending"
+          ? "payment.pending"
+          : "payment.failed";
 
     return {
       eventType,
