@@ -62,7 +62,7 @@ export function ManageBillingView() {
       accessorKey: "order_id",
       header: tBilling("history.table.txId") || "ID Transaksi",
       cell: ({ row }) => (
-        <span 
+        <span
           className="font-mono text-xs whitespace-nowrap text-slate-500 cursor-pointer hover:text-foreground hover:underline transition-colors"
           onClick={(e) => {
             e.stopPropagation();
@@ -284,7 +284,7 @@ export function ManageBillingView() {
                     window.print();
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl">
-                  Cetak / Simpan PDF
+                  Cetak PDF
                 </Button>
               </DialogFooter>
             </div>
