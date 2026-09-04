@@ -1212,11 +1212,7 @@ export function DataGridPagination({
 
   return (
     <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-      <div className="text-muted-foreground order-2 text-xs md:order-1">
-        {selectedLabel(
-          formatNumber(table.getFilteredSelectedRowModel().rows.length, locale),
-          formatNumber(table.getFilteredRowModel().rows.length, locale)
-        )}
+      <div className="hidden text-muted-foreground order-2 text-xs md:order-1">
       </div>
       <div className="order-1 flex w-full flex-col items-center justify-end gap-4 sm:flex-row md:order-2 md:w-auto">
         <div className="flex items-center gap-2">

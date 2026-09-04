@@ -156,7 +156,7 @@ export function ManageUsersView({
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Kelola Role & User Jurnal</h1>
           <p className="text-muted-foreground text-xs mt-1">
-            Atur peran (role), jabatan, email, dan NIP pengguna pada database Jurnal Mengajar untuk sekolah {tenantName || ""}.
+            Atur Peran, jabatan, email, dan NIP pengguna pada database Jurnal Mengajar untuk sekolah {tenantName || ""}.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -205,7 +205,10 @@ export function ManageUsersView({
       </div>
 
       <DataGrid table={table} columns={table.getAllColumns() as any}>
-        <DataGridTable noResultsText="Belum ada pengguna yang terdaftar untuk Kode Sekolah ini." />
+        <DataGridTable
+          noResultsText="Belum ada pengguna yang terdaftar untuk Kode Sekolah ini."
+          onRowClick={(row) => setEditingUser(row.original)}
+        />
       </DataGrid>
 
       {/* MODAL TAMBAH USER BARU */}
@@ -227,7 +230,7 @@ export function ManageUsersView({
 
             <div className="space-y-4 py-4">
               <div className="space-y-1">
-                <Label htmlFor="add-name">Nama Lengkap *</Label>
+                <Label htmlFor="add-name">Nama Lengkap</Label>
                 <Input
                   id="add-name"
                   required
@@ -249,7 +252,7 @@ export function ManageUsersView({
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="add-phone">NIP / Nomor HP</Label>
+                  <Label htmlFor="add-phone">Nomor HP</Label>
                   <Input
                     id="add-phone"
                     value={addPhone}
@@ -261,7 +264,7 @@ export function ManageUsersView({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="add-role">Peran (Role) *</Label>
+                  <Label htmlFor="add-role">Peran</Label>
                   <Select value={addRole} onValueChange={setAddRole}>
                     <SelectTrigger id="add-role">
                       <SelectValue />
@@ -274,7 +277,7 @@ export function ManageUsersView({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="add-position">Mata Pelajaran / Jabatan</Label>
+                  <Label htmlFor="add-position">Kompetensi Keahlian</Label>
                   <Input
                     id="add-position"
                     value={addPosition}
@@ -332,7 +335,7 @@ export function ManageUsersView({
 
             <div className="space-y-4 py-4">
               <div className="space-y-1">
-                <Label htmlFor="edit-name">Nama Lengkap *</Label>
+                <Label htmlFor="edit-name">Nama Lengkap</Label>
                 <Input
                   id="edit-name"
                   required
@@ -352,7 +355,7 @@ export function ManageUsersView({
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="edit-phone">NIP / Nomor HP</Label>
+                  <Label htmlFor="edit-phone">Nomor HP</Label>
                   <Input
                     id="edit-phone"
                     value={editPhone}
@@ -363,7 +366,7 @@ export function ManageUsersView({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="edit-role">Peran (Role) *</Label>
+                  <Label htmlFor="edit-role">Peran</Label>
                   <Select value={editRole} onValueChange={setEditRole}>
                     <SelectTrigger id="edit-role">
                       <SelectValue />
@@ -376,7 +379,7 @@ export function ManageUsersView({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="edit-position">Mata Pelajaran / Jabatan</Label>
+                  <Label htmlFor="edit-position">Kompetensi Keahlian</Label>
                   <Input
                     id="edit-position"
                     value={editPosition}

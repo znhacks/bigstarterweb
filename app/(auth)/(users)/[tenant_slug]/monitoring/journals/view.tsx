@@ -14,6 +14,15 @@ import { SchoolMultiFilter, type SchoolFilterOption } from "@/components/monitor
 
 import { useParams } from "next/navigation";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from "@/components/ui/dialog";
+
 interface ViewProps {
   schoolCode: string | null;
   tenantName: string | null;
@@ -53,7 +62,7 @@ export function JournalLogsView({
     );
   }, [journals, selectedSchoolIds, connectedSchools]);
 
-  const { table, columns } = useJournalLogsLogic(filteredJournals);
+  const { table, columns, editingJournal, setEditingJournal, deletingJournal, setDeletingJournal } = useJournalLogsLogic(filteredJournals);
 
   if (!schoolCode) {
     return (
@@ -124,8 +133,48 @@ export function JournalLogsView({
       </div>
 
       <DataGrid table={table} columns={columns}>
-        <DataGridTable noResultsText="Belum ada entri jurnal mengajar yang tersimpan untuk Kode Sekolah ini." />
+        <DataGridTable
+          noResultsText="Belum ada entri jurnal mengajar yang tersimpan untuk Kode Sekolah ini."
+          onRowClick={(row) => setEditingJournal(row.original)}
+        />
       </DataGrid>
+
+      {/* DIALOG EDIT (DUMMY) */}
+      <Dialog open={!!editingJournal} onOpenChange={(open) => !open && setEditingJournal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Jurnal Mengajar</DialogTitle>
+            <DialogDescription>
+              Fitur edit jurnal sedang dalam pengembangan. Saat ini Anda sedang melihat data untuk topik <strong className="text-foreground">{editingJournal?.topic}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setEditingJournal(null)}>
+              Tutup
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* DIALOG HAPUS (DUMMY) */}
+      <Dialog open={!!deletingJournal} onOpenChange={(open) => !open && setDeletingJournal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Hapus Jurnal</DialogTitle>
+            <DialogDescription>
+              Fitur hapus jurnal sedang dalam pengembangan. Apakah Anda yakin ingin menghapus data jurnal ini?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setDeletingJournal(null)}>
+              Batal
+            </Button>
+            <Button variant="destructive" onClick={() => setDeletingJournal(null)}>
+              Hapus
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

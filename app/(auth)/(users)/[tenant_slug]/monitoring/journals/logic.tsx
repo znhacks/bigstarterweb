@@ -1,12 +1,17 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
-import { useDataGrid, textCol, dateCol } from "@/components/data-table";
+import { Button } from "@/components/ui/button";
+import { useDataGrid, textCol, dateCol, actionCol } from "@/components/data-table";
+import { Pencil, Trash2 } from "lucide-react";
 import { type JournalLogItem } from "./actions";
 
 export function useJournalLogsLogic(data: JournalLogItem[]) {
+  const [editingJournal, setEditingJournal] = useState<JournalLogItem | null>(null);
+  const [deletingJournal, setDeletingJournal] = useState<JournalLogItem | null>(null);
+
   const columns = useMemo<ColumnDef<JournalLogItem>[]>(
     () => [
       textCol<JournalLogItem>({
@@ -69,6 +74,33 @@ export function useJournalLogsLogic(data: JournalLogItem[]) {
         key: "created_at",
         header: "Waktu Jurnal",
         includeTime: true
+      }),
+      actionCol<JournalLogItem>({
+        header: "Aksi",
+        cell: (row) => (
+          <div className="flex items-center justify-end gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              onClick={(e) => {
+                e.stopPropagation();
+                setEditingJournal(row);
+              }}>
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-destructive hover:text-destructive/80 hover:bg-destructive/10"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDeletingJournal(row);
+              }}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        )
       })
     ],
     []
@@ -76,5 +108,5 @@ export function useJournalLogsLogic(data: JournalLogItem[]) {
 
   const table = useDataGrid({ columns, data });
 
-  return { table, columns };
+  return { table, columns, editingJournal, setEditingJournal, deletingJournal, setDeletingJournal };
 }

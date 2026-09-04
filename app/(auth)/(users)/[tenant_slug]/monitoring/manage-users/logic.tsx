@@ -40,12 +40,12 @@ export function useManageUsersLogic(
       }),
       textCol<ManageUserItem>({
         key: "phone",
-        header: "NIP / Nomor HP",
+        header: "Nomor HP",
         cell: (row) => <span className="font-mono text-xs text-muted-foreground">{row.phone || "-"}</span>
       }),
       textCol<ManageUserItem>({
         key: "position",
-        header: "Mata Pelajaran / Jabatan",
+        header: "Kompetensi Keahlian",
         cell: (row) => (
           <Badge variant="outline" className="font-normal text-xs bg-accent/30">
             {row.position || "Umum"}
@@ -54,7 +54,7 @@ export function useManageUsersLogic(
       }),
       textCol<ManageUserItem>({
         key: "role",
-        header: "Peran (Role)",
+        header: "Peran",
         cell: (row) => {
           const r = row.role?.toLowerCase() || "";
           const isPending = r === "pending_guru";
@@ -63,22 +63,21 @@ export function useManageUsersLogic(
 
           return (
             <Badge
-              className={`font-semibold text-[11px] ${
-                isAdmin
-                  ? "bg-purple-500/10 text-purple-600 border-purple-500/20"
-                  : isGuru
+              className={`font-semibold text-[11px] ${isAdmin
+                ? "bg-purple-500/10 text-purple-600 border-purple-500/20"
+                : isGuru
                   ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
                   : isPending
-                  ? "bg-amber-500/10 text-amber-600 border-amber-500/20"
-                  : "bg-muted text-muted-foreground border-border"
-              }`}>
+                    ? "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                    : "bg-muted text-muted-foreground border-border"
+                }`}>
               {isAdmin
                 ? "Admin Sekolah"
                 : isGuru
-                ? "Guru Pengajar"
-                : isPending
-                ? "Pending Guru"
-                : row.role}
+                  ? "Guru Pengajar"
+                  : isPending
+                    ? "Pending Guru"
+                    : row.role}
             </Badge>
           );
         }
@@ -105,14 +104,20 @@ export function useManageUsersLogic(
               variant="ghost"
               size="icon"
               className="h-8 w-8 text-muted-foreground hover:text-foreground"
-              onClick={() => setEditingUser(row)}>
+              onClick={(e) => {
+                e.stopPropagation();
+                setEditingUser(row);
+              }}>
               <Pencil className="h-4 w-4" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               className="h-8 w-8 text-destructive hover:text-destructive/80 hover:bg-destructive/10"
-              onClick={() => setDeletingUser(row)}>
+              onClick={(e) => {
+                e.stopPropagation();
+                setDeletingUser(row);
+              }}>
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>

@@ -9,6 +9,7 @@ import { formatTransactionAmount } from "@/lib/i18n/currency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import {
   Dialog,
@@ -61,7 +62,14 @@ export function ManageBillingView() {
       accessorKey: "order_id",
       header: tBilling("history.table.txId") || "ID Transaksi",
       cell: ({ row }) => (
-        <span className="font-mono text-xs whitespace-nowrap text-slate-500">
+        <span 
+          className="font-mono text-xs whitespace-nowrap text-slate-500 cursor-pointer hover:text-foreground hover:underline transition-colors"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigator.clipboard.writeText(row.getValue("order_id"));
+            toast.success("ID Transaksi berhasil disalin!");
+          }}
+        >
           {row.getValue("order_id")}
         </span>
       )
@@ -95,7 +103,7 @@ export function ManageBillingView() {
       accessorKey: "status",
       header: tBilling("history.table.status") || "Status",
       cell: ({ row }) => (
-        <Badge className="rounded-full border-emerald-500/10 bg-emerald-50 font-medium text-emerald-600 hover:bg-emerald-100/50">
+        <Badge className="rounded-full border-emerald-500/20 bg-emerald-500/10 font-medium text-emerald-600 dark:text-emerald-500 hover:bg-emerald-500/20">
           {String(row.getValue("status")).toUpperCase()}
         </Badge>
       )
@@ -109,11 +117,12 @@ export function ManageBillingView() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setSelectedInvoice(row.original as any);
               setIsInvoiceOpen(true);
             }}
-            className="h-8 border-slate-200 text-xs font-semibold hover:bg-slate-50">
+            className="h-8 border-slate-200 text-xs font-semibold hover:bg-slate-50 dark:border-border dark:hover:bg-muted/50">
             {tBilling("history.table.viewInvoice") || "Lihat Invoice"}
           </Button>
         </div>
@@ -156,7 +165,12 @@ export function ManageBillingView() {
                   <DataGridSearch columnId="order_id" placeholder={tBilling("history.table.txId") || "Cari ID Transaksi..."} />
                 </DataGridToolbar>
                 <DataGridContent>
-                  <DataGridTable />
+                  <DataGridTable
+                    onRowClick={(row) => {
+                      setSelectedInvoice(row.original as any);
+                      setIsInvoiceOpen(true);
+                    }}
+                  />
                   <DataGridPagination />
                 </DataGridContent>
               </DataGrid>
@@ -166,24 +180,24 @@ export function ManageBillingView() {
       </Card>
 
       <Dialog open={isInvoiceOpen} onOpenChange={setIsInvoiceOpen}>
-        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-border p-6 sm:p-8">
           {selectedInvoice && (
             <div className="space-y-6">
               <div id="printable-invoice" className="space-y-6 print:p-0">
-                <div className="flex items-start justify-between border-b border-slate-200 pb-6">
+                <div className="flex items-start justify-between border-b border-border pb-6">
                   <div>
-                    <h2 className="text-xl font-bold tracking-tight text-slate-900">
+                    <h2 className="text-xl font-bold tracking-tight text-foreground">
                       Invoice
                     </h2>
-                    <p className="mt-1 font-mono text-xs text-slate-400">
+                    <p className="mt-1 font-mono text-xs text-muted-foreground">
                       ID: #{selectedInvoice.id.slice(0, 8).toUpperCase()}
                     </p>
                   </div>
                   <div className="text-end">
-                    <h3 className="text-sm font-bold text-slate-900">
+                    <h3 className="text-sm font-bold text-foreground">
                       Layanan Prabayar
                     </h3>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       Tanggal: {formatDateTime(selectedInvoice.created_at, locale)}
                     </p>
                   </div>
@@ -191,48 +205,48 @@ export function ManageBillingView() {
 
                 <div className="grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <p className="font-semibold tracking-wider text-slate-400 uppercase">
+                    <p className="font-semibold tracking-wider text-muted-foreground uppercase">
                       Ditagihkan Ke:
                     </p>
-                    <p className="mt-1 text-sm font-bold text-slate-900">ID Organisasi</p>
-                    <p className="mt-0.5 font-mono break-all text-slate-500">
+                    <p className="mt-1 text-sm font-bold text-foreground">ID Organisasi</p>
+                    <p className="mt-0.5 font-mono break-all text-muted-foreground">
                       {selectedInvoice.tenant_id}
                     </p>
                   </div>
                   <div className="text-end">
-                    <p className="font-semibold tracking-wider text-slate-400 uppercase">
+                    <p className="font-semibold tracking-wider text-muted-foreground uppercase">
                       Metode Pembayaran:
                     </p>
-                    <p className="mt-1 text-sm font-bold text-slate-900">
+                    <p className="mt-1 text-sm font-bold text-foreground">
                       {selectedInvoice.provider
                         ? selectedInvoice.provider.toUpperCase()
                         : "Gateway Payment"}
                     </p>
-                    <p className="mt-0.5 break-all text-slate-500">
+                    <p className="mt-0.5 break-all text-muted-foreground">
                       Ref ID: {selectedInvoice.order_id.slice(0, 15)}...
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
+                <div className="mt-4 overflow-hidden rounded-xl border border-border">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 font-semibold text-slate-500 uppercase">
+                      <tr className="border-b border-border bg-muted/50 font-semibold text-muted-foreground uppercase">
                         <th className="px-4 py-3">Deskripsi Item</th>
                         <th className="px-4 py-3 text-end">Total Biaya</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tbody className="divide-y divide-border text-foreground">
                       <tr>
                         <td className="px-4 py-4">
-                          <p className="font-bold text-slate-900 capitalize">
+                          <p className="font-bold text-foreground capitalize">
                             {selectedInvoice.plan_name}
                           </p>
-                          <p className="mt-1 text-[11px] text-slate-500">
+                          <p className="mt-1 text-[11px] text-muted-foreground">
                             Langganan paket layanan
                           </p>
                         </td>
-                        <td className="px-4 py-4 text-end text-sm font-bold text-slate-900">
+                        <td className="px-4 py-4 text-end text-sm font-bold text-foreground">
                           {formatTransactionAmount(
                             selectedInvoice.amount,
                             selectedInvoice.currency,
@@ -245,9 +259,9 @@ export function ManageBillingView() {
                   </table>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-sm font-bold">
-                  <span className="text-slate-900">Total Dibayar</span>
-                  <span className="text-lg text-slate-900">
+                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 text-sm font-bold">
+                  <span className="text-foreground">Total Dibayar</span>
+                  <span className="text-lg text-foreground">
                     {formatTransactionAmount(
                       selectedInvoice.amount,
                       selectedInvoice.currency,
@@ -258,7 +272,7 @@ export function ManageBillingView() {
                 </div>
               </div>
 
-              <DialogFooter className="gap-2 border-t border-slate-200 pt-4 sm:gap-0 print:hidden">
+              <DialogFooter className="gap-2 border-t border-border pt-4 sm:gap-2 print:hidden">
                 <Button
                   variant="outline"
                   onClick={() => setIsInvoiceOpen(false)}
