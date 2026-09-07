@@ -371,26 +371,7 @@ export function AddressForm({
         )}
       </div>
 
-      {/* Alamat Baris 2 */}
-      <div className="space-y-1.5">
-        <Label htmlFor="address-line2" className="text-sm font-medium">
-          {t("line2")}
-        </Label>
-        <Input
-          id="address-line2"
-          value={data.line2 || ""}
-          onChange={(e) => onChange("line2", e.target.value)}
-          disabled={disabled}
-          aria-invalid={!!errors.line2}
-          aria-describedby={errors.line2 ? "address-line2-error" : undefined}
-          className="border-border/80"
-        />
-        {errors.line2 && (
-          <p id="address-line2-error" className="text-destructive mt-1 text-xs">
-            {errors.line2}
-          </p>
-        )}
-      </div>
+      {/* Removed Alamat Baris 2 */}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Country */}

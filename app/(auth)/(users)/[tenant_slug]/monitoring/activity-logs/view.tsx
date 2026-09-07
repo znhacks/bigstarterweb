@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Activity, Smartphone, CheckCircle, AlertCircle, ShieldAlert, Link as LinkIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DataGrid, DataGridTable } from "@/components/data-table";
 import { type ActivityLogItem } from "./actions";
@@ -100,6 +101,14 @@ export function ActivityLogsView({
           onChange={setSelectedSchoolIds}
         />
       </div>
+
+      <Alert variant="default" className="bg-amber-500/10 text-amber-600 border-amber-500/20">
+        <AlertCircle className="h-4 w-4 !text-amber-600" />
+        <AlertTitle>Fitur Sedang Dikembangkan</AlertTitle>
+        <AlertDescription>
+          Fitur pemantauan log autentikasi ini masih dalam tahap pengembangan aktif (Beta). Beberapa bug mungkin bisa saja terjadi dan data mungkin belum sepenuhnya akurat.
+        </AlertDescription>
+      </Alert>
 
       {/* Ringkasan Statistik */}
       <div className="grid gap-4 md:grid-cols-4">

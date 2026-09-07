@@ -444,7 +444,7 @@
       "manageBilling": "Kelola Langganan",
       "monitoring": "Monitoring Sekolah",
       "activity-logs": "Log Autentikasi",
-      "manage-users": "Kelola User",
+      "manage-users": "Kelola Guru",
       "journals": "Jurnal",
       "jurnal-activation": "Aktivasi",
       "i18n-culture": "Internasionalisasi & Budaya"
@@ -706,7 +706,7 @@
       "title": "Pengaturan Akun",
       "subTitle": "Kelola pengaturan umum akun Anda.",
       "avatar": "Avatar",
-      "avatarDesc": "To change your avatar click the picture in this block and select a file from your computer to upload.",
+      "avatarDesc": "Untuk mengganti profil, klik gambar di blok ini dan pilih file dari galeri untuk diunggah.",
       "language": "Bahasa",
       "languageDesc": "Untuk mengubah bahasa aplikasi pada akun, pilih bahasa dari daftar lalu klik simpan.",
       "name": "Nama",

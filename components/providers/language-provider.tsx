@@ -103,7 +103,7 @@ export const dictionaries: Record<LanguageType, TranslationSchema> = {
       subTitle: "Manage your general account settings.",
       avatar: "Your avatar",
       avatarDesc:
-        "To change your avatar click the picture in this block and select a file from your computer to upload.",
+        "Untuk mengganti profil, klik gambar di blok ini dan pilih file dari galeri untuk diunggah.",
       language: "Your language",
       languageDesc:
         "To change the language of the app for your account, select a language from the list and click save.",

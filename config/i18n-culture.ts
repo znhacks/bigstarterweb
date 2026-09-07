@@ -1,6 +1,6 @@
-export const LOCALES = ["en", "id"] as const;
+export const LOCALES = ["id"] as const;
 export type LocaleCode = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: LocaleCode = "en";
+export const DEFAULT_LOCALE: LocaleCode = "id";
 
 export type Direction = "ltr" | "rtl";
 export type MeasurementSystem = "metric" | "imperial";
@@ -18,16 +18,6 @@ export interface LocaleMeta {
 }
 
 export const LOCALE_META: Record<LocaleCode, LocaleMeta> = {
-  en: {
-    label: "English",
-    dir: "ltr",
-    bcp47: "en-US",
-    dateFnsLocale: "enUS",
-    weekStartsOn: 0,
-    measurementSystem: "imperial",
-    phoneCountry: "US",
-    font: "inter"
-  },
   id: {
     label: "Bahasa Indonesia",
     dir: "ltr",
@@ -67,7 +57,6 @@ export const CURRENCY = {
   display: {
     default: "IDR",
     byLocale: {
-      en: "USD",
       id: "IDR",
       ar: "SAR"
     } as Record<string, string>
@@ -106,12 +95,6 @@ export interface AddressFieldConfig {
 }
 
 export const ADDRESS: Record<string, AddressFieldConfig> = {
-  en: {
-    order: ["line1", "line2", "city", "region", "postalCode", "country"],
-    required: ["line1", "city", "region", "postalCode", "country"],
-    postalPattern: "^\\d{5}(-\\d{4})?$",
-    postalPlaceholder: "12345"
-  },
   id: {
     order: ["line1", "line2", "city", "region", "postalCode", "country"],
     required: ["line1", "city", "region", "postalCode", "country"],
@@ -126,7 +109,7 @@ export const ADDRESS: Record<string, AddressFieldConfig> = {
   }
 };
 
-export const DEFAULT_ADDRESS_LOCALE = "en";
+export const DEFAULT_ADDRESS_LOCALE = "id";
 
 export function getAddressConfig(locale: string | undefined): AddressFieldConfig {
   return ADDRESS[locale ?? ""] ?? ADDRESS[DEFAULT_ADDRESS_LOCALE];

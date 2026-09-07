@@ -154,9 +154,9 @@ export function ManageUsersView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Kelola Role & User Jurnal</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Kelola Guru</h1>
           <p className="text-muted-foreground text-xs mt-1">
-            Atur Peran, jabatan, email, dan NIP pengguna pada database Jurnal Mengajar untuk sekolah {tenantName || ""}.
+            Atur jabatan, email, dan nomor telepon guru pada Jurnal Mengajar untuk sekolah {tenantName || ""}.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -166,7 +166,7 @@ export function ManageUsersView({
             onChange={setSelectedSchoolIds}
           />
           <Button onClick={() => setIsAddOpen(true)} className="inline-flex items-center gap-2">
-            <UserPlus className="h-4 w-4" /> Tambah User Baru
+            <UserPlus className="h-4 w-4" /> Tambah Guru
           </Button>
         </div>
       </div>

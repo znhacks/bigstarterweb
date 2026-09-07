@@ -137,7 +137,6 @@ export function GeneralSettingsPage() {
               <div className="flex flex-col items-start justify-between gap-6 pt-2 md:flex-row md:items-center">
                 <div className="space-y-1 md:max-w-md">
                   <h3 className="text-foreground text-sm font-medium">{t("avatar")}</h3>
-                  <p className="text-muted-foreground text-xs leading-relaxed">{t("avatarDesc")}</p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-4">
@@ -189,9 +188,6 @@ export function GeneralSettingsPage() {
               <div className="flex flex-col items-start justify-between gap-4 pt-6 lg:flex-row">
                 <div className="space-y-1 md:max-w-md">
                   <h3 className="text-foreground text-sm font-medium">{t("description")}</h3>
-                  <p className="text-muted-foreground text-xs leading-relaxed">
-                    {t("descriptionDesc")}
-                  </p>
                 </div>
                 <div className="w-full space-y-4 lg:max-w-xl">
                   <Textarea
@@ -219,10 +215,6 @@ export function GeneralSettingsPage() {
               <div className="flex flex-col items-start justify-between gap-4 pt-6 lg:flex-row">
                 <div className="space-y-1 md:max-w-md">
                   <h3 className="text-foreground text-sm font-medium">Alamat</h3>
-                  <p className="text-muted-foreground text-xs leading-relaxed">
-                    Konfigurasi alamat Anda disesuaikan secara dinamis untuk pencetakan faktur dan
-                    pelaporan pajak regional.
-                  </p>
                 </div>
                 <div className="w-full lg:max-w-xl">
                   <AddressForm
@@ -283,51 +275,14 @@ export function GeneralSettingsPage() {
             </div>
           </div>
 
-          <div className="space-y-4 p-8">
-            <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
-              <div className="space-y-1 md:max-w-md">
-                <h2 className="text-foreground text-base font-semibold">
-                  {t("language")} (Email & Notifications)
-                </h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">{t("languageDesc")}</p>
-              </div>
-              <div className="w-full md:max-w-xl">
-                <Select
-                  value={localLanguage}
-                  onValueChange={(val: string) => setLocalLanguage(val)}
-                  disabled={isSavingLang}>
-                  <SelectTrigger className="border-border/80 h-10 w-full focus:ring-1">
-                    <SelectValue placeholder="Select Language" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {supportedLocales.map((loc) => (
-                      <SelectItem key={loc.code} value={loc.code}>
-                        {loc.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="flex justify-end">
-              <Button
-                onClick={handleSaveLanguage}
-                disabled={isSavingLang}
-                variant="secondary"
-                size="sm"
-                className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center gap-1.5 rounded-lg px-5 text-xs">
-                {isSavingLang && <Loader2 className="h-3 w-3 animate-spin" />}
-                {tCommon("save")}
-              </Button>
-            </div>
-          </div>
+
 
           <div className="space-y-4 p-8">
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
               <div className="space-y-1 md:max-w-md">
-                <h2 className="text-foreground text-base font-semibold">Timezone Settings</h2>
+                <h2 className="text-foreground text-base font-semibold">Pengaturan Zona Waktu</h2>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Choose your local timezone to sync tasks, scheduling, and updates.
+                  Pilih zona waktu lokal Anda untuk menyesuaikan penjadwalan dan aktivitas.
                 </p>
               </div>
               <div className="w-full md:max-w-xl">
@@ -339,15 +294,15 @@ export function GeneralSettingsPage() {
                       disabled={isSavingTz}>
                       {timezone
                         ? supportedTimezones.find((tz) => tz.value === timezone)?.label
-                        : "Select timezone..."}
+                        : "Pilih zona waktu..."}
                       <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-full p-0">
                     <Command>
-                      <CommandInput placeholder="Search timezone..." />
+                      <CommandInput placeholder="Cari zona waktu..." />
                       <CommandList>
-                        <CommandEmpty>No timezone found.</CommandEmpty>
+                        <CommandEmpty>Zona waktu tidak ditemukan.</CommandEmpty>
                         <CommandGroup>
                           {supportedTimezones.map((tz) => (
                             <CommandItem
@@ -387,10 +342,10 @@ export function GeneralSettingsPage() {
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
               <div className="space-y-1 md:max-w-md">
                 <h2 className="text-foreground text-base font-semibold">
-                  {t("currencyTitle") || "Display Currency"}
+                  {t("currencyTitle") || "Mata Uang Utama"}
                 </h2>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  {t("currencyDesc") || "Choose your preferred currency for displaying prices."}
+                  {t("currencyDesc") || "Pilih mata uang utama untuk menampilkan harga atau biaya."}
                 </p>
               </div>
               <div className="w-full md:max-w-xl">

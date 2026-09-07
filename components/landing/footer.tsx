@@ -9,7 +9,7 @@ export function LandingFooter() {
   return (
     <footer className="bg-muted py-12 border-t">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-12 max-w-3xl mx-auto text-center">
           <div>
             <h3 className="font-semibold mb-4 text-lg">Product</h3>
             <ul className="space-y-2 text-muted-foreground">
@@ -30,12 +30,6 @@ export function LandingFooter() {
               <li><Link href="#" className="hover:text-foreground">Privacy Policy</Link></li>
               <li><Link href="#" className="hover:text-foreground">Terms of Service</Link></li>
             </ul>
-          </div>
-          <div>
-            <h3 className="font-bold text-2xl tracking-tight mb-4">Jurnal Mengajar</h3>
-            <p className="text-muted-foreground text-sm">
-              Solusi modern untuk pengelolaan administrasi sekolah.
-            </p>
           </div>
         </div>
         <div className="pt-8 border-t text-center text-muted-foreground text-sm">
