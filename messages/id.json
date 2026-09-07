@@ -620,7 +620,7 @@
         "planActive": "Paket Aktif",
         "upgrade": "Tingkatkan Paket",
         "schedule-downgrade": "Penurunan Dijadwalkan",
-        "switchToYearly": "Beralih ke Langganan Tahunan",
+        "switchToYearly": "Beralih",
         "switchToMonthly": "Beralih ke Langganan Bulanan",
         "downgrade": "Turunkan Paket",
         "choose": "Beli",
@@ -1496,21 +1496,21 @@
       "items": {
         "fast": {
           "title": "Fleksibel & Cepat",
-          "description": "Rasakan performa kilat dengan infrastruktur kami yang optimal."
+          "description": "Rasakan fleksibilitas dan kecepatan dalam mengelola jurnal."
         },
         "secure": {
-          "title": "Keamanan Enterprise",
-          "description": "Data Anda dilindungi dengan standar keamanan terkemuka."
+          "title": "Keamanan",
+          "description": "Data Anda tersimpan dengan aman, akses kapan saja tanpa khawatir."
         },
         "reliable": {
           "title": "Kontrol penuh",
-          "description": "Sekolah sepenuhnya berada di bawah kendali Anda."
+          "description": "Jurnal sekolah sepenuhnya berada di bawah kendali Anda."
         }
       }
     },
     "pricing": {
-      "title": "Harga Terjangkau",
-      "subtitle": "Semua fitur yang Anda butuhkan dengan harga terbaik.",
+      "title": "Tertarik Menggunakan JM-Panel?",
+      "subtitle": "Mulai sekarang juga sesuai kebutuhan anda",
       "monthly": "Bulanan",
       "yearly": "Tahunan"
     },

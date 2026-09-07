@@ -41,7 +41,12 @@ export default async function LandingPage() {
         <HeroSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
         <FeaturesSection />
         <IntegrationSection />
-        <PricingSection plans={plans ?? []} planPrices={planPrices ?? []} />
+        <PricingSection 
+          plans={plans ?? []} 
+          planPrices={planPrices ?? []} 
+          isAuthenticated={!!session}
+          dashboardUrl={dashboardUrl}
+        />
       </div>
       <LandingFooter />
     </main>

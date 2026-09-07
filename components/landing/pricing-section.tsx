@@ -25,6 +25,8 @@ type PlanPrice = {
 type Props = {
   plans: Plan[];
   planPrices: PlanPrice[];
+  isAuthenticated?: boolean;
+  dashboardUrl?: string;
 };
 
 function formatPrice(amount: string, currency: string) {
@@ -38,7 +40,7 @@ function formatPrice(amount: string, currency: string) {
   return `${currency} ${num}`;
 }
 
-export function PricingSection({ plans, planPrices }: Props) {
+export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUrl }: Props) {
   const t = useTranslations("landing");
   const locale = "id";
   const [isYearly, setIsYearly] = useState(false);
@@ -60,6 +62,12 @@ export function PricingSection({ plans, planPrices }: Props) {
     const discount = Math.round(((monthlyAnnual - yearlyAmount) / monthlyAnnual) * 100);
     return discount > 0 ? discount : null;
   })();
+
+  const targetUrl = !isAuthenticated
+    ? "/login"
+    : dashboardUrl?.includes("/dashboard") && !dashboardUrl.includes("/superadmin")
+      ? dashboardUrl.replace("/dashboard", "/billing")
+      : (dashboardUrl || "/login");
 
   return (
     <section id="pricing" className="py-24">
@@ -141,7 +149,7 @@ export function PricingSection({ plans, planPrices }: Props) {
               >
                 {isPopular && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
-                    Paling Populer
+                    Disarankan
                   </div>
                 )}
                 <h3 className="text-2xl font-semibold mb-2">{planName}</h3>
@@ -168,17 +176,28 @@ export function PricingSection({ plans, planPrices }: Props) {
                     </li>
                   ))}
                 </ul>
-                <Button
-                  variant={isPopular ? "default" : "outline"}
-                  className="w-full"
-                  size="lg"
-                >
-                  {plan.is_enterprise
-                    ? "Hubungi Penjualan"
-                    : isPopular
-                      ? "Mulai Sekarang"
-                      : "Mulai Gratis"}
-                </Button>
+                
+                {plan.is_enterprise ? (
+                  <a href="mailto:contact@jurnalmengajarku.com" className="w-full">
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      size="lg"
+                    >
+                      Hubungi Penjualan
+                    </Button>
+                  </a>
+                ) : (
+                  <a href={targetUrl} className="w-full">
+                    <Button
+                      variant={isPopular ? "default" : "outline"}
+                      className="w-full"
+                      size="lg"
+                    >
+                      {isPopular ? "Mulai Sekarang" : "Mulai Gratis"}
+                    </Button>
+                  </a>
+                )}
               </div>
             );
           })}
