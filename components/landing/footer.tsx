@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 export function LandingFooter() {
   const t = useTranslations("landing");
@@ -13,22 +14,22 @@ export function LandingFooter() {
           <div>
             <h3 className="font-semibold mb-4 text-lg">Product</h3>
             <ul className="space-y-2 text-muted-foreground">
-              <li><Link href="#features" className="hover:text-foreground">{t("nav.features")}</Link></li>
-              <li><Link href="#pricing" className="hover:text-foreground">{t("nav.pricing")}</Link></li>
+              <li><Link href="/#features" className="hover:text-foreground">{t("nav.features")}</Link></li>
+              <li><Link href="/#pricing" className="hover:text-foreground">{t("nav.pricing")}</Link></li>
             </ul>
           </div>
           <div>
             <h3 className="font-semibold mb-4 text-lg">Company</h3>
             <ul className="space-y-2 text-muted-foreground">
-              <li><Link href="#" className="hover:text-foreground">{t("nav.about")}</Link></li>
-              <li><Link href="#" className="hover:text-foreground">Contact</Link></li>
+              <li><Link href="/about" className="hover:text-foreground">{t("nav.about")}</Link></li>
+              <li><button onClick={() => toast("Fitur kontak masih dalam tahap development.")} className="hover:text-foreground">Contact</button></li>
             </ul>
           </div>
           <div>
             <h3 className="font-semibold mb-4 text-lg">Legal</h3>
             <ul className="space-y-2 text-muted-foreground">
-              <li><Link href="#" className="hover:text-foreground">Privacy Policy</Link></li>
-              <li><Link href="#" className="hover:text-foreground">Terms of Service</Link></li>
+              <li><Link href="/privacy-policy" className="hover:text-foreground">Privacy Policy</Link></li>
+              <li><Link href="/terms-of-service" className="hover:text-foreground">Terms of Service</Link></li>
             </ul>
           </div>
         </div>

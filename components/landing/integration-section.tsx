@@ -57,7 +57,7 @@ export function IntegrationSection() {
           <div className="space-y-4">
             {/* Panel Manajemen */}
             <div
-              onMouseEnter={() => setActiveTab("panel")}
+              onClick={() => setActiveTab("panel")}
               className={`flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer ${activeTab === "panel" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
                 }`}
             >
@@ -75,7 +75,7 @@ export function IntegrationSection() {
 
             {/* Aplikasi Jurnal Mengajar (Mobile) */}
             <div
-              onMouseEnter={() => setActiveTab("mobile")}
+              onClick={() => setActiveTab("mobile")}
               className={`flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer ${activeTab === "mobile" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
                 }`}
             >
@@ -93,7 +93,7 @@ export function IntegrationSection() {
 
             {/* Web Jurnal Mengajar */}
             <div
-              onMouseEnter={() => setActiveTab("web")}
+              onClick={() => setActiveTab("web")}
               className={`flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer ${activeTab === "web" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
                 }`}
             >
