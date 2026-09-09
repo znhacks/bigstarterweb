@@ -10,7 +10,7 @@ import { LOCALES, type LocaleCode } from "@/config/i18n-culture";
 
 export interface CountryDefaults {
   currency?: string;
-  locale?: LocaleCode;
+  locale?: string;
   timezone?: string;
 }
 
