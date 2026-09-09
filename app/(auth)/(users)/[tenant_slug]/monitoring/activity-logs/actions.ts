@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
-import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
+import { jurnalMengajarSupabase, jurnalMengajarSupabaseAdmin } from "@/lib/jurnalmengajar-supabase";
 
 export interface ActivityLogItem {
   id: string;
@@ -86,9 +86,9 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
     const schoolCodes = Array.from(schoolCodeSet);
 
     // 2. Ambil data sekolah dari DB Jurnal Mengajar berdasarkan `schoolCodes`
-    const { data: schools } = await jurnalMengajarSupabase
+    const { data: schools } = await jurnalMengajarSupabaseAdmin
       .from("schools")
-      .select("id, name, code");
+      .select("id, name, code, npsn");
 
     let matchedSchools = (schools || []).filter((s: any) =>
       schoolCodes.some((code: string) => {
@@ -116,7 +116,7 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
     const userMap = new Map<string, { full_name: string; role: string; school_id?: string }>();
 
     if (schoolIds.length > 0) {
-      const { data: usersData } = await jurnalMengajarSupabase
+      const { data: usersData } = await jurnalMengajarSupabaseAdmin
         .from("users")
         .select("id, full_name, role, position, school_id")
         .in("school_id", schoolIds);
@@ -160,12 +160,12 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
 
     // 4. Ambil log aktivitas asli dari DB Jurnal Mengajar (tabel `audit_logs`)
     if (schoolIds.length > 0) {
-      const { data: dbLogs } = await jurnalMengajarSupabase
+      const { data: dbLogs } = await jurnalMengajarSupabaseAdmin
         .from("audit_logs")
         .select("id, action, entity, ip_address, user_agent, created_at, user_id, user_role, school_id")
         .in("school_id", schoolIds)
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(3000);
 
       (dbLogs || []).forEach((dl: any) => {
         const uInfo = userMap.get(dl.user_id) || {
@@ -200,7 +200,7 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
 
     // Jika audit_logs belum ada data, ambil log umum
     if (logs.length === 0) {
-      const { data: generalLogs } = await jurnalMengajarSupabase
+      const { data: generalLogs } = await jurnalMengajarSupabaseAdmin
         .from("audit_logs")
         .select("id, action, entity, ip_address, user_agent, created_at, user_id, user_role")
         .order("created_at", { ascending: false })

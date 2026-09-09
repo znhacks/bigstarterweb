@@ -6,7 +6,7 @@ import { BookOpen, CheckCircle2, GraduationCap, AlertCircle, Link as LinkIcon } 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DataGrid, DataGridTable } from "@/components/data-table";
+import { DataGrid, DataGridTable, DataGridPagination } from "@/components/data-table";
 import { type JournalLogItem } from "./actions";
 import { useJournalLogsLogic } from "./logic";
 
@@ -87,7 +87,7 @@ export function JournalLogsView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Jurnal & Laporan Mengajar</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Jurnal</h1>
           <p className="text-muted-foreground text-xs mt-1">
             Pemantauan entri jurnal mengajar harian, materi pembelajaran, dan rekapitulasi kehadiran siswa di {tenantName || ""}.
           </p>
@@ -101,7 +101,7 @@ export function JournalLogsView({
 
       {/* Ringkasan Statistik */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-primary/10 rounded-xl text-primary">
             <BookOpen className="h-6 w-6" />
           </div>
@@ -111,7 +111,7 @@ export function JournalLogsView({
           </div>
         </Card>
 
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-600">
             <CheckCircle2 className="h-6 w-6" />
           </div>
@@ -121,7 +121,7 @@ export function JournalLogsView({
           </div>
         </Card>
 
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-blue-500/10 rounded-xl text-blue-600">
             <GraduationCap className="h-6 w-6" />
           </div>
@@ -137,6 +137,7 @@ export function JournalLogsView({
           noResultsText="Belum ada entri jurnal mengajar yang tersimpan untuk Kode Sekolah ini."
           onRowClick={(row) => setEditingJournal(row.original)}
         />
+        <DataGridPagination table={table} />
       </DataGrid>
 
       {/* DIALOG EDIT (DUMMY) */}

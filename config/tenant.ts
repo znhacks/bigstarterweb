@@ -10,7 +10,7 @@ export const tenantConfig = {
 
   features: {
     enableAddress: true,
-    enableTaxId: true,
+    enableTaxId: false,
     enableBusinessContact: true,
     enableRegionalSettings: false
   },

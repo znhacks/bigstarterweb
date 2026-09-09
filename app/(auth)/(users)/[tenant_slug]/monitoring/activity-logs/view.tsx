@@ -6,7 +6,7 @@ import { Activity, Smartphone, CheckCircle, AlertCircle, ShieldAlert, Link as Li
 import { Card } from "@/components/ui/card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { DataGrid, DataGridTable } from "@/components/data-table";
+import { DataGrid, DataGridTable, DataGridPagination } from "@/components/data-table";
 import { type ActivityLogItem } from "./actions";
 import { useActivityLogsLogic } from "./logic";
 
@@ -87,9 +87,8 @@ export function ActivityLogsView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <ShieldAlert className="h-6 w-6 text-primary" />
-            Log Keamanan &amp; Aktivitas App
+          <h1 className="text-2xl font-bold tracking-tight">
+            Log Keamanan
           </h1>
           <p className="text-muted-foreground text-xs mt-1">
             Pemantauan riwayat login, logout, register, serta deteksi potensi  pada aplikasi mobile {tenantName || ""}.
@@ -112,7 +111,7 @@ export function ActivityLogsView({
 
       {/* Ringkasan Statistik */}
       <div className="grid gap-4 md:grid-cols-4">
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-primary/10 rounded-xl text-primary">
             <Activity className="h-6 w-6" />
           </div>
@@ -122,7 +121,7 @@ export function ActivityLogsView({
           </div>
         </Card>
 
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-blue-500/10 rounded-xl text-blue-600">
             <Smartphone className="h-6 w-6" />
           </div>
@@ -132,7 +131,7 @@ export function ActivityLogsView({
           </div>
         </Card>
 
-        <Card className={`p-4 flex items-center gap-4 ${stats.suspiciousCount > 0 ? "border-destructive/40 bg-destructive/5" : ""}`}>
+        <Card className={`p-4 flex flex-col items-center justify-center text-center gap-2 ${stats.suspiciousCount > 0 ? "border-destructive/40 bg-destructive/5" : ""}`}>
           <div className="p-3 bg-destructive/10 rounded-xl text-destructive">
             <ShieldAlert className="h-6 w-6" />
           </div>
@@ -142,7 +141,7 @@ export function ActivityLogsView({
           </div>
         </Card>
 
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-600">
             <CheckCircle className="h-6 w-6" />
           </div>
@@ -170,6 +169,7 @@ export function ActivityLogsView({
 
       <DataGrid table={table} columns={columns}>
         <DataGridTable noResultsText="Belum ada data log aktivitas mobile yang cocok dengan filter." />
+        <DataGridPagination table={table} />
       </DataGrid>
     </div>
   );

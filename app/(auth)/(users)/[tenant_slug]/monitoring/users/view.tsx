@@ -91,7 +91,7 @@ export function SchoolUsersView({
 
       {/* Ringkasan Statistik */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-primary/10 rounded-xl text-primary">
             <Users className="h-6 w-6" />
           </div>
@@ -101,7 +101,7 @@ export function SchoolUsersView({
           </div>
         </Card>
 
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-600">
             <UserCheck className="h-6 w-6" />
           </div>
@@ -111,7 +111,7 @@ export function SchoolUsersView({
           </div>
         </Card>
 
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-blue-500/10 rounded-xl text-blue-600">
             <BookOpen className="h-6 w-6" />
           </div>

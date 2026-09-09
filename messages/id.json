@@ -547,7 +547,7 @@
       "phoneNumber": "Nomor Telepon",
       "taxId": "NPWP/Pajak",
       "country": "Negara",
-      "addressLine1": "Alamat Baris 1",
+      "addressLine1": "Alamat",
       "addressLine2": "Alamat Baris 2 (Opsional)",
       "city": "Kota",
       "stateProvince": "Provinsi",
@@ -1386,7 +1386,7 @@
     }
   },
   "address": {
-    "line1": "Alamat Baris 1",
+    "line1": "Alamat",
     "line2": "Alamat Baris 2 (Opsional)",
     "country": "Negara",
     "region": "Provinsi",

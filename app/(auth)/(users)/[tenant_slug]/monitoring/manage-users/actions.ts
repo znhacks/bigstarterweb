@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
-import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
+import { jurnalMengajarSupabase, jurnalMengajarSupabaseAdmin } from "@/lib/jurnalmengajar-supabase";
 import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
 import { PERMISSIONS, hasPermission } from "@/modules/rbac/shared";
 
@@ -88,9 +88,9 @@ export async function getManageUsersData(tenantSlug: string): Promise<{
 
     const schoolCodes = Array.from(schoolCodeSet);
 
-    const { data: schools } = await jurnalMengajarSupabase
+    const { data: schools } = await jurnalMengajarSupabaseAdmin
       .from("schools")
-      .select("id, name, code");
+      .select("id, name, code, npsn");
 
     let matchedSchools = (schools || []).filter((s: any) =>
       schoolCodes.some((code: string) => {
@@ -123,7 +123,7 @@ export async function getManageUsersData(tenantSlug: string): Promise<{
     const users: ManageUserItem[] = [];
 
     if (schoolIds.length > 0) {
-      const { data: jUsers } = await jurnalMengajarSupabase
+      const { data: jUsers } = await jurnalMengajarSupabaseAdmin
         .from("users")
         .select("id, full_name, email, phone, role, position, created_at, school_id")
         .in("school_id", schoolIds)

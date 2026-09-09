@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
-import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
+import { jurnalMengajarSupabase, jurnalMengajarSupabaseAdmin } from "@/lib/jurnalmengajar-supabase";
 
 export interface SchoolUserItem {
   id: string;
@@ -83,9 +83,9 @@ export async function getSchoolUsersData(tenantSlug: string): Promise<{
     const schoolCodes = Array.from(schoolCodeSet);
 
     // 2. Cari data sekolah di DB Jurnal Mengajar berdasar `schoolCodes`
-    const { data: schools } = await jurnalMengajarSupabase
+    const { data: schools } = await jurnalMengajarSupabaseAdmin
       .from("schools")
-      .select("id, name, code");
+      .select("id, name, code, npsn");
 
     let matchedSchools = (schools || []).filter((s: any) =>
       schoolCodes.some((code: string) => {
@@ -113,7 +113,7 @@ export async function getSchoolUsersData(tenantSlug: string): Promise<{
 
     // 3. Ambil data pengguna/guru asli dari DB Jurnal Mengajar (`users`)
     if (schoolIds.length > 0) {
-      const { data: jUsers } = await jurnalMengajarSupabase
+      const { data: jUsers } = await jurnalMengajarSupabaseAdmin
         .from("users")
         .select("id, full_name, email, role, position, created_at, phone, school_id")
         .in("school_id", schoolIds)

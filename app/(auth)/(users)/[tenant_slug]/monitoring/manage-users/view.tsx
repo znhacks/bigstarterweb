@@ -17,7 +17,7 @@ import {
   DialogDescription,
   DialogFooter
 } from "@/components/ui/dialog";
-import { DataGrid, DataGridTable } from "@/components/data-table";
+import { DataGrid, DataGridTable, DataGridPagination } from "@/components/data-table";
 import { type ManageUserItem, type ConnectedSchoolOption } from "./actions";
 import { useManageUsersLogic } from "./logic";
 
@@ -173,7 +173,7 @@ export function ManageUsersView({
 
       {/* Ringkasan Statistik */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-primary/10 rounded-xl text-primary">
             <Users className="h-6 w-6" />
           </div>
@@ -183,7 +183,7 @@ export function ManageUsersView({
           </div>
         </Card>
 
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-600">
             <GraduationCap className="h-6 w-6" />
           </div>
@@ -193,7 +193,7 @@ export function ManageUsersView({
           </div>
         </Card>
 
-        <Card className="p-4 flex items-center gap-4">
+        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
           <div className="p-3 bg-purple-500/10 rounded-xl text-purple-600">
             <ShieldCheck className="h-6 w-6" />
           </div>
@@ -209,6 +209,7 @@ export function ManageUsersView({
           noResultsText="Belum ada pengguna yang terdaftar untuk Kode Sekolah ini."
           onRowClick={(row) => setEditingUser(row.original)}
         />
+        <DataGridPagination table={table} />
       </DataGrid>
 
       {/* MODAL TAMBAH USER BARU */}

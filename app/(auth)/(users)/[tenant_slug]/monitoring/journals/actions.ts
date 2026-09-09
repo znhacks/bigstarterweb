@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
-import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
+import { jurnalMengajarSupabase, jurnalMengajarSupabaseAdmin } from "@/lib/jurnalmengajar-supabase";
 
 export interface JournalLogItem {
   id: string;
@@ -85,9 +85,9 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
     const schoolCodes = Array.from(schoolCodeSet);
 
     // 2. Cari data sekolah di DB Jurnal Mengajar berdasar `schoolCodes`
-    const { data: schools } = await jurnalMengajarSupabase
+    const { data: schools } = await jurnalMengajarSupabaseAdmin
       .from("schools")
-      .select("id, name, code");
+      .select("id, name, code, npsn");
 
     let matchedSchools = (schools || []).filter((s: any) =>
       schoolCodes.some((code: string) => {
@@ -136,9 +136,9 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
     const subjectMap = new Map<string, string>();
 
     const [{ data: jTeachers }, { data: jClasses }, { data: jSubjects }] = await Promise.all([
-      jurnalMengajarSupabase.from("users").select("id, full_name"),
-      jurnalMengajarSupabase.from("classes").select("id, name"),
-      jurnalMengajarSupabase.from("subjects").select("id, name")
+      jurnalMengajarSupabaseAdmin.from("users").select("id, full_name"),
+      jurnalMengajarSupabaseAdmin.from("classes").select("id, name"),
+      jurnalMengajarSupabaseAdmin.from("subjects").select("id, name")
     ]);
 
     (jTeachers || []).forEach((t: any) => teacherMap.set(t.id, t.full_name));
@@ -146,12 +146,12 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
     (jSubjects || []).forEach((s: any) => subjectMap.set(s.id, s.name));
 
     // 3. Query data jurnal mengajar asli dari DB Jurnal Mengajar (`journals`)
-    const { data: dbJournals } = await jurnalMengajarSupabase
+    const { data: dbJournals } = await jurnalMengajarSupabaseAdmin
       .from("journals")
       .select("id, date, teaching_hour, material, sick_count, permission_count, alpha_count, status, teacher_id, class_id, subject_id, created_at, school_id")
       .in("school_id", schoolIds)
       .order("date", { ascending: false })
-      .limit(100);
+      .limit(3000);
 
     (dbJournals || []).forEach((j: any) => {
       const teacherName = teacherMap.get(j.teacher_id) || "Guru Pengajar";
