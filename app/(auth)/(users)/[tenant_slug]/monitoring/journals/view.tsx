@@ -137,7 +137,7 @@ export function JournalLogsView({
           noResultsText="Belum ada entri jurnal mengajar yang tersimpan untuk Kode Sekolah ini."
           onRowClick={(row) => setEditingJournal(row.original)}
         />
-        <DataGridPagination table={table} />
+        <DataGridPagination />
       </DataGrid>
 
       {/* DIALOG EDIT (DUMMY) */}

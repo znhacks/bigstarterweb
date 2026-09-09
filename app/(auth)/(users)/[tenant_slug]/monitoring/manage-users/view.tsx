@@ -209,7 +209,7 @@ export function ManageUsersView({
           noResultsText="Belum ada pengguna yang terdaftar untuk Kode Sekolah ini."
           onRowClick={(row) => setEditingUser(row.original)}
         />
-        <DataGridPagination table={table} />
+        <DataGridPagination />
       </DataGrid>
 
       {/* MODAL TAMBAH USER BARU */}

@@ -169,7 +169,7 @@ export function ActivityLogsView({
 
       <DataGrid table={table} columns={columns}>
         <DataGridTable noResultsText="Belum ada data log aktivitas mobile yang cocok dengan filter." />
-        <DataGridPagination table={table} />
+        <DataGridPagination />
       </DataGrid>
     </div>
   );
