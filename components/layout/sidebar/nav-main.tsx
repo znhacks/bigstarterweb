@@ -44,6 +44,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
 
 import { supabase } from "@/lib/supabase";
 import { membershipRepository } from "@/supabase/repositories/memberships";
@@ -509,10 +510,21 @@ export function NavMain() {
                       tooltip={t(item.title)}
                       asChild>
                       <Link
-                        href={getLocalizedHref(item.href, item.tenantScoped)}
+                        href={item.isComing ? "#" : getLocalizedHref(item.href, item.tenantScoped)}
+                        onClick={(e) => {
+                          if (item.isComing) {
+                            e.preventDefault();
+                            toast.info(isId ? "Fitur ini sedang dalam tahap pengembangan." : "This feature is currently under development.");
+                          }
+                        }}
                         target={item.newTab ? "_blank" : ""}>
                         {item.icon && <item.icon />}
                         <span>{t(item.title)}</span>
+                        {item.isComing && (
+                          <span className="ms-auto text-[9px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
+                            Dev
+                          </span>
+                        )}
                       </Link>
                     </SidebarMenuButton>
                   )}

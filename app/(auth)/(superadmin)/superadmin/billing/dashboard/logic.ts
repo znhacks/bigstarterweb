@@ -44,7 +44,7 @@ export function useSuperadminBilling() {
 
       const { data: txsData, error: txsError } = await (await transactionRepository(supabase))
         .query()
-        .select("*, tenants(name)")
+        .select("*")
         .order("created_at", { ascending: false });
       if (txsError) throw txsError;
       setTransactions(txsData || []);
@@ -121,6 +121,35 @@ export function useSuperadminBilling() {
     );
     const groups: { [key: string]: number } = {};
 
+    const now = new Date();
+    if (revenueChartInterval === "day") {
+      // Setup 30 days
+      for (let i = 29; i >= 0; i--) {
+        const d = subDays(now, i);
+        const dateLabel = d.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
+          month: "short",
+          day: "numeric"
+        });
+        groups[dateLabel] = 0;
+      }
+    } else if (revenueChartInterval === "month") {
+      // Setup 12 months
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const dateLabel = d.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
+          year: "2-digit",
+          month: "short"
+        });
+        groups[dateLabel] = 0;
+      }
+    } else {
+      // Setup 5 years
+      for (let i = 4; i >= 0; i--) {
+        const yearStr = (now.getFullYear() - i).toString();
+        groups[yearStr] = 0;
+      }
+    }
+
     txs.forEach((tx) => {
       const dateVal = new Date(tx.created_at);
       let key = "";
@@ -137,7 +166,10 @@ export function useSuperadminBilling() {
       } else {
         key = dateVal.getFullYear().toString();
       }
-      groups[key] = (groups[key] || 0) + Number(tx.amount_in_idr || 0);
+      
+      if (groups[key] !== undefined) {
+        groups[key] = (groups[key] || 0) + Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
+      }
     });
 
     return Object.entries(groups).map(([name, value]) => ({ name, Pendapatan: value }));

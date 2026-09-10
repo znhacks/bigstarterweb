@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { type SuperadminSecurityLogItem } from "./actions";
 
 interface ViewProps {
@@ -63,12 +64,22 @@ export function SuperadminSecurityLogsView({ logs: initialLogs, stats: initialSt
 
   return (
     <div className="space-y-6">
+      <Alert variant="default" className="bg-primary/10 text-primary border-primary/20">
+        <AlertTriangle className="h-4 w-4 stroke-primary" />
+        <AlertTitle>{isId ? "Sedang Dalam Pengembangan" : "Under Development"}</AlertTitle>
+        <AlertDescription>
+          {isId 
+            ? "Fitur ini masih dalam tahap awal pengembangan (Work in Progress). Fitur seperti filter dan refresh data mungkin belum berfungsi penuh." 
+            : "This feature is still in early development (Work in Progress). Features like filtering and refreshing may not be fully functional yet."}
+        </AlertDescription>
+      </Alert>
+
       {/* Header Page */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <ShieldAlert className="h-6 w-6 text-primary" />
-            {isId ? "Log Keamanan & Deteksi  Web Portal (JM-Panel)" : "Security Logs & Intrusion Detection Web Portal (JM-Panel)"}
+            {isId ? "Log Keamanan  Web" : "Security Logs & Intrusion Detection Web Portal (JM-Panel)"}
           </h1>
           <p className="text-muted-foreground text-xs mt-1">
             {isId ? "Pusat pemantauan log autentikasi (Login, Logout, Register) dan deteksi percobaan akses tidak sah secara khusus di Web Portal JM-Panel." : "Monitoring center for authentication logs (Login, Logout, Register) and detection of unauthorized access attempts specifically on the JM-Panel Web Portal."}
@@ -98,7 +109,7 @@ export function SuperadminSecurityLogsView({ logs: initialLogs, stats: initialSt
               onClick={() => setEventFilter(item)}
               className="text-xs font-semibold"
             >
-              {item === "ALL" ? (isId ? "Semua Log" : "All Logs") : item === "SUSPICIOUS" ? (isId ? "⚠️  PENYUSUP" : "⚠️  INTRUDER") : item}
+              {item === "ALL" ? (isId ? "Semua Log" : "All Logs") : item === "SUSPICIOUS" ? (isId ? "MENCURIGAKAN" : "SUSPICIOUS") : item}
             </Button>
           ))}
         </div>

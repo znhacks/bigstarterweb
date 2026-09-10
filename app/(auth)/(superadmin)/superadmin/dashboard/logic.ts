@@ -62,7 +62,7 @@ export function useSuperadminMainDashboard() {
           (await planRepository(supabase)).query().select("*"),
           (await transactionRepository(supabase))
             .query()
-            .select("*, tenants(name)")
+            .select("*")
             .order("created_at", { ascending: false }),
           (await couponRepository(supabase))
             .query()

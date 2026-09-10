@@ -352,7 +352,7 @@ export function AddressForm({
     <div className="space-y-4">
       {/* Alamat Baris 1 */}
       <div className="space-y-1.5">
-        <Label htmlFor="address-line1" className="text-sm font-medium">
+        <Label htmlFor="address-line1" className="sr-only">
           {t("line1")}
         </Label>
         <Input

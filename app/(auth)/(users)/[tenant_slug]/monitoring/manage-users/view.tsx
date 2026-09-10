@@ -178,7 +178,7 @@ export function ManageUsersView({
             <Users className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Total Pengguna Managed</p>
+            <p className="text-xs text-muted-foreground">Total Pengguna</p>
             <p className="text-2xl font-bold">{stats.totalUsers}</p>
           </div>
         </Card>

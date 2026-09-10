@@ -202,12 +202,12 @@ export function OrganizationGeneralSettings() {
           </div>
 
           {/* Section 2: Organization Name */}
-          <div className="space-y-4 p-8">
-            <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
+          <div className="p-8">
+            <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
               <div className="md:max-w-md">
                 <h2 className="text-foreground text-base font-semibold">{t("name.title")}</h2>
               </div>
-              <div className="w-full md:max-w-xl">
+              <div className="flex w-full gap-2 md:max-w-xl">
                 <Input
                   type="text"
                   required
@@ -216,22 +216,19 @@ export function OrganizationGeneralSettings() {
                   onChange={(e) => setOrgName(e.target.value)}
                   className="border-border/80 h-10 w-full focus-visible:ring-1"
                 />
+                {!isReadOnly && (
+                  <Button
+                    onClick={handleSaveName}
+                    disabled={isSaving || !orgName.trim()}
+                    variant="secondary"
+                    size="sm"
+                    className="bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 shrink-0 inline-flex items-center gap-2 rounded-lg px-5 text-xs">
+                    {isSaving && <Loader2 className="h-3 w-3 animate-spin" />}
+                    {tCommon("save")}
+                  </Button>
+                )}
               </div>
             </div>
-
-            {!isReadOnly && (
-              <div className="flex justify-end">
-                <Button
-                  onClick={handleSaveName}
-                  disabled={isSaving || !orgName.trim()}
-                  variant="secondary"
-                  size="sm"
-                  className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center gap-2 rounded-lg px-5 text-xs">
-                  {isSaving && <Loader2 className="h-3 w-3 animate-spin" />}
-                  {tCommon("save")}
-                </Button>
-              </div>
-            )}
           </div>
 
 
@@ -256,7 +253,6 @@ export function OrganizationGeneralSettings() {
           <div className="space-y-4 p-8">
             <div className="space-y-1 md:max-w-md">
               <h2 className="text-foreground text-base font-semibold">{t("description")}</h2>
-              <p className="text-muted-foreground text-sm leading-relaxed">{t("descriptionDesc")}</p>
             </div>
             <div className="w-full space-y-4">
               <Textarea

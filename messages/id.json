@@ -733,7 +733,7 @@
       "subTitle": "Kelola keamanan akun, kata sandi, dan sesi aktif Anda.",
       "password": {
         "title": "Ubah kata sandi",
-        "desc": "Untuk mengubah kata sandi Anda, klik tombol di bawah untuk mengirim email penyetelan ulang kata sandi dan ikuti petunjuk di dalam email tersebut.",
+        "desc": "Klik tombol untuk mengirim email penyetelan ulang kata sandi dan ikuti petunjuk di dalam email tersebut.",
         "btn": "Ubah kata sandi"
       },
       "oauth": {

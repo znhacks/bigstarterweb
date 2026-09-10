@@ -134,54 +134,52 @@ export function GeneralSettingsPage() {
         <CardContent className="divide-border/60 divide-y p-0">
           <div className="space-y-8 p-8">
             <div className="space-y-8">
-              <div className="flex flex-col items-start justify-between gap-6 pt-2 md:flex-row md:items-center">
-                <div className="space-y-1 md:max-w-md">
-                  <h3 className="text-foreground text-sm font-medium">{t("avatar")}</h3>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-4">
-                  <div
-                    onClick={
-                      isUploadingAvatar || isSavingProfile ? undefined : () => setCropperOpen(true)
-                    }
-                    className="group bg-muted border-border/60 hover:bg-muted/80 relative flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-all">
-                    {isUploadingAvatar ? (
-                      <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
-                    ) : avatarUrl ? (
-                      <img
-                        src={avatarUrl}
-                        alt="User Avatar"
-                        className="h-full w-full rounded-full object-cover"
-                      />
-                    ) : (
-                      <Avatar className="h-full w-full rounded-full">
-                        <AvatarFallback className="bg-primary/5 text-primary flex items-center justify-center text-xl font-bold">
-                          <UserIcon className="text-muted-foreground h-8 w-8" />
-                        </AvatarFallback>
-                      </Avatar>
-                    )}
-                    {!isUploadingAvatar && (
-                      <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                        <Upload className="h-6 w-6 text-white" />
-                      </div>
-                    )}
+              <div className="flex flex-col items-start gap-8 pt-2 lg:flex-row lg:items-center">
+                <div className="flex items-center gap-6">
+                  <div className="space-y-1 md:w-32 lg:w-auto">
+                    <h3 className="text-foreground text-sm font-medium">Profil</h3>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-4">
+                    <div
+                      onClick={
+                        isUploadingAvatar || isSavingProfile ? undefined : () => setCropperOpen(true)
+                      }
+                      className="group bg-muted border-border/60 hover:bg-muted/80 relative flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-all">
+                      {isUploadingAvatar ? (
+                        <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
+                      ) : avatarUrl ? (
+                        <img
+                          src={avatarUrl}
+                          alt="User Avatar"
+                          className="h-full w-full rounded-full object-cover"
+                        />
+                      ) : (
+                        <Avatar className="h-full w-full rounded-full">
+                          <AvatarFallback className="bg-primary/5 text-primary flex items-center justify-center text-xl font-bold">
+                            <UserIcon className="text-muted-foreground h-8 w-8" />
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
+                      {!isUploadingAvatar && (
+                        <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                          <Upload className="h-6 w-6 text-white" />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex flex-col items-start justify-between gap-4 pt-6 md:flex-row">
-                <div className="md:max-w-md">
-                  <h3 className="text-foreground text-sm font-medium">{t("name")}</h3>
-                </div>
-                <div className="w-full md:max-w-xl">
-                  <Input
-                    type="text"
-                    required
-                    disabled={isSavingProfile}
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="border-border/80 h-10 w-full focus-visible:ring-1"
-                  />
+                <div className="flex w-full flex-col items-start gap-4 lg:flex-row lg:items-center lg:flex-1 lg:justify-end">
+                  <div className="w-full lg:max-w-md">
+                    <Input
+                      type="text"
+                      required
+                      disabled={isSavingProfile}
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="border-border/80 h-10 w-full focus-visible:ring-1"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -277,104 +275,9 @@ export function GeneralSettingsPage() {
 
 
 
-          <div className="space-y-4 p-8">
-            <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
-              <div className="space-y-1 md:max-w-md">
-                <h2 className="text-foreground text-base font-semibold">Pengaturan Zona Waktu</h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  Pilih zona waktu lokal Anda untuk menyesuaikan penjadwalan dan aktivitas.
-                </p>
-              </div>
-              <div className="w-full md:max-w-xl">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-between"
-                      disabled={isSavingTz}>
-                      {timezone
-                        ? supportedTimezones.find((tz) => tz.value === timezone)?.label
-                        : "Pilih zona waktu..."}
-                      <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-full p-0">
-                    <Command>
-                      <CommandInput placeholder="Cari zona waktu..." />
-                      <CommandList>
-                        <CommandEmpty>Zona waktu tidak ditemukan.</CommandEmpty>
-                        <CommandGroup>
-                          {supportedTimezones.map((tz) => (
-                            <CommandItem
-                              key={tz.value}
-                              value={tz.value}
-                              onSelect={(currentValue) => setTimezone(currentValue)}>
-                              <Check
-                                className={cn(
-                                  "me-2 h-4 w-4",
-                                  timezone === tz.value ? "opacity-100" : "opacity-0"
-                                )}
-                              />
-                              {tz.label}
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
-                  </PopoverContent>
-                </Popover>
-              </div>
-            </div>
-            <div className="flex justify-end">
-              <Button
-                onClick={handleSaveTimezone}
-                disabled={isSavingTz}
-                variant="secondary"
-                size="sm"
-                className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center gap-1.5 rounded-lg px-5 text-xs">
-                {isSavingTz && <Loader2 className="h-3 w-3 animate-spin" />}
-                {tCommon("save")}
-              </Button>
-            </div>
-          </div>
 
-          <div className="space-y-4 p-8">
-            <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
-              <div className="space-y-1 md:max-w-md">
-                <h2 className="text-foreground text-base font-semibold">
-                  {t("currencyTitle") || "Mata Uang Utama"}
-                </h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {t("currencyDesc") || "Pilih mata uang utama untuk menampilkan harga atau biaya."}
-                </p>
-              </div>
-              <div className="w-full md:max-w-xl">
-                <Select value={currency} onValueChange={setCurrency} disabled={isSavingCurrency}>
-                  <SelectTrigger className="border-border/80 h-10 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {tenantConfig.supported.currencies.map((c) => (
-                      <SelectItem key={c.code} value={c.code}>
-                        {c.code} ({c.symbol})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="flex justify-end">
-              <Button
-                onClick={handleSaveCurrency}
-                disabled={isSavingCurrency}
-                variant="secondary"
-                size="sm"
-                className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center gap-1.5 rounded-lg px-5 text-xs">
-                {isSavingCurrency && <Loader2 className="h-3 w-3 animate-spin" />}
-                {tCommon("save")}
-              </Button>
-            </div>
-          </div>
+
+
 
           <div className="flex flex-col items-start justify-between gap-6 bg-red-50/10 p-8 md:flex-row md:items-center">
             <div className="space-y-1.5 md:max-w-xl">
