@@ -514,7 +514,7 @@ export function NavMain() {
                         onClick={(e) => {
                           if (item.isComing) {
                             e.preventDefault();
-                            toast.info(isId ? "Fitur ini sedang dalam tahap pengembangan." : "This feature is currently under development.");
+                            toast.info(locale === 'id' ? "Fitur ini sedang dalam tahap pengembangan." : "This feature is currently under development.");
                           }
                         }}
                         target={item.newTab ? "_blank" : ""}>
