@@ -1,7 +1,32 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  const clientIp = getClientIp(req);
+  const rateLimit = checkRateLimit(`monitoring-webhook:${clientIp}`, { limit: 60, windowMs: 60_000 });
+  if (!rateLimit.success) {
+    return NextResponse.json(
+      { error: "Terlalu banyak permintaan webhook. Silakan tunggu 1 menit." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": Math.ceil((rateLimit.resetAt - Date.now()) / 1000).toString()
+        }
+      }
+    );
+  }
+
+  const expectedSecret = process.env.MONITORING_WEBHOOK_SECRET;
+  if (expectedSecret) {
+    const providedSecret =
+      req.headers.get("x-monitoring-secret") ||
+      req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+    if (providedSecret !== expectedSecret) {
+      return NextResponse.json({ error: "Unauthorized monitoring webhook" }, { status: 401 });
+    }
+  }
+
   try {
     const body = await req.json();
     const { type, school_code, data } = body;

@@ -32,8 +32,20 @@ export interface ServerSession {
   user: AuthUser;
 }
 
-function mapUser(supabaseUser: any, profile: any, userSchools: UserSchool[] = []): AuthUser {
-  const meta = supabaseUser?.user_metadata ?? {};
+import type { User as SupabaseUser } from "@supabase/supabase-js";
+
+interface ProfileSubset {
+  full_name?: string | null;
+  avatar?: string | null;
+  is_superadmin?: boolean | null;
+}
+
+function mapUser(
+  supabaseUser: SupabaseUser,
+  profile: ProfileSubset | null | undefined,
+  userSchools: UserSchool[] = []
+): AuthUser {
+  const meta = (supabaseUser.user_metadata || {}) as Record<string, any>;
   return {
     id: supabaseUser.id,
     email: supabaseUser.email ?? "",

@@ -2,8 +2,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { profileRepository } from "@/supabase/repositories/profiles";
-import { membershipRepository } from "@/supabase/repositories/memberships";
-import { tenantConfig } from "@/config/tenant";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
@@ -12,13 +10,12 @@ export async function middleware(request: NextRequest) {
     }
   });
 
-  const urlStr =
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    "https://egcxjuudphnbjwqhhbra.supabase.co";
+  const urlStr = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  const anonKey =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnY3hqdXVkcGhuYmp3cWhoYnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyNTIzNDAsImV4cCI6MjA5NjgyODM0MH0.cmSDtVTxAcouchEt38uNZXyKvR860fzsa9TKxVhfVtw";
+  if (!urlStr || !anonKey) {
+    return response;
+  }
 
   const supabase = createServerClient(
     urlStr,

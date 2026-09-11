@@ -6,7 +6,7 @@ export class SupabaseStorageService implements IStorageService {
   private getClient() {
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (serviceKey && !serviceKey.includes("YOUR_")) {
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://egcxjuudphnbjwqhhbra.supabase.co";
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
       return createClient(url, serviceKey);
     }
     return supabaseAdmin;
