@@ -198,16 +198,6 @@ function SuperadminMainDashboardView({
       {/* HEADER SECTION */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dasbor Utama</h1>
-
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={loadAllDashboardData}
-            variant="outline"
-            size="sm"
-            className="h-9 gap-2 text-xs font-semibold">
-            <RefreshCw className="h-4 w-4" />
-          </Button>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
