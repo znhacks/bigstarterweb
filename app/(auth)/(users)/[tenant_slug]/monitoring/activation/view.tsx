@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { KeyRound, Check, Copy, Trash2, ExternalLink, ChevronDown } from "lucide-react";
+import { KeyRound, Check, Copy, Trash2, ExternalLink, ChevronDown, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,8 @@ import {
   deleteJurnalActivationCode,
   getSchoolDataAction,
   updateSchoolDataAction,
-  getJurnalActivationCodeData
+  getJurnalActivationCodeData,
+  updateCodeTierAction
 } from "./actions";
 import { updateSchoolCodeAction } from "../../organization/general/actions";
 
@@ -319,6 +320,36 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
     toast.success(t("successCopy"));
   };
 
+  const [updatingTierCode, setUpdatingTierCode] = useState<string | null>(null);
+
+  const handleUpdateTier = async (code: string, targetPlan: "pro" | "free" = "pro") => {
+    setUpdatingTierCode(code);
+    try {
+      const res = await updateCodeTierAction(tenantSlug, code, targetPlan);
+      if (res.success) {
+        toast.success(
+          targetPlan === "pro"
+            ? "Tier kode berhasil diperbarui ke Pro dan diaktifkan kembali!"
+            : "Tier kode berhasil diubah ke Free."
+        );
+        // Optimistic update
+        setCodes((prev) =>
+          prev.map((c) =>
+            c.code === code ? { ...c, isPro: targetPlan === "pro", status: true } : c
+          )
+        );
+        window.dispatchEvent(new Event("activation-code-changed"));
+        router.refresh();
+      } else {
+        toast.error(res.error || "Gagal memperbarui tier kode.");
+      }
+    } catch (error) {
+      toast.error(t("errorSystem"));
+    } finally {
+      setUpdatingTierCode(null);
+    }
+  };
+
   const handleDelete = async (code: string) => {
     setDeletingCode(code);
     try {
@@ -410,9 +441,13 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                             >
                               {codeObj.code}
                             </span>
-                            {codeObj.isPro && (
+                            {codeObj.isPro ? (
                               <Badge variant="outline" className="border-orange-500/30 text-orange-500 bg-orange-500/10 text-[10px] px-1.5 py-0 h-5">
                                 PRO PLAN
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="border-muted text-muted-foreground bg-muted/40 text-[10px] px-1.5 py-0 h-5">
+                                FREE PLAN
                               </Badge>
                             )}
                             {codeObj.isUsed ? (
@@ -433,6 +468,23 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
+                        {currentHasPro && (!codeObj.isPro || !codeObj.status) && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 border-orange-500/40 text-orange-600 hover:bg-orange-500/10 hover:text-orange-700 dark:text-orange-400 text-xs gap-1.5 font-medium"
+                            onClick={() => handleUpdateTier(codeObj.code, "pro")}
+                            disabled={updatingTierCode === codeObj.code}
+                            title="Perbarui tier kode ini ke Pro dan aktifkan kembali tanpa buat kode baru"
+                          >
+                            {updatingTierCode === codeObj.code ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Sparkles className="h-3.5 w-3.5 text-orange-500" />
+                            )}
+                            {!codeObj.isPro ? "Perbarui ke Pro" : "Aktifkan Pro"}
+                          </Button>
+                        )}
                         <Switch 
                           checked={codeObj.status} 
                           onCheckedChange={() => handleToggle(codeObj)} 

@@ -165,12 +165,141 @@ export async function toggleJurnalActivationCode(tenantSlug: string, codeToToggl
     if (!tenant.school_code?.includes(codeToToggle)) return { success: false, error: "Invalid code." };
 
     const newStatus = isActive ? "active" : "inactive";
-    const { error } = await dbClient.from("schools").update({ status: newStatus }).eq("code", codeToToggle);
+    const updatePayload: any = { status: newStatus };
+
+    // Jika diaktifkan kembali dan tenant memiliki langganan Pro aktif, pulihkan juga subscription_plan ke pro
+    if (isActive) {
+      const { data: subscription } = await dbClient
+        .from("subscriptions")
+        .select("status, ends_at")
+        .eq("tenant_id", tenant.id)
+        .maybeSingle();
+
+      let hasPro = false;
+      if (subscription) {
+        const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
+        const isExpired = endsAt ? new Date() > endsAt : false;
+        hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+      }
+
+      if (hasPro) {
+        updatePayload.subscription_plan = "pro";
+        updatePayload.max_teachers = 50;
+      }
+    }
+
+    const { error } = await dbClient.from("schools").update(updatePayload).eq("code", codeToToggle);
     if (error) return { success: false, error: error.message };
 
     return { success: true };
   } catch (error: any) {
     return { success: false, error: error.message };
+  }
+}
+
+export async function updateCodeTierAction(
+  tenantSlug: string,
+  codeToUpdate: string,
+  targetPlan: "pro" | "free" = "pro"
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = await createClient();
+    const dbClient = supabaseAdmin || supabase;
+
+    // 1. Verifikasi tenant
+    const { data: tenant } = await (await tenantRepository(dbClient))
+      .query()
+      .select("id, school_code")
+      .eq("slug", tenantSlug)
+      .single();
+
+    if (!tenant) return { success: false, error: "Tenant tidak ditemukan." };
+
+    const tenantCodes = tenant.school_code
+      ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean)
+      : [];
+
+    if (!tenantCodes.includes(codeToUpdate)) {
+      return { success: false, error: "Kode tidak valid untuk organisasi ini." };
+    }
+
+    // 2. Cek apakah tenant berhak atas paket Pro
+    if (targetPlan === "pro") {
+      const { data: subscription } = await dbClient
+        .from("subscriptions")
+        .select("status, ends_at")
+        .eq("tenant_id", tenant.id)
+        .maybeSingle();
+
+      let hasPro = false;
+      if (subscription) {
+        const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
+        const isExpired = endsAt ? new Date() > endsAt : false;
+        hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+      }
+
+      if (!hasPro) {
+        return {
+          success: false,
+          error: "Organisasi Anda belum memiliki paket Pro aktif. Silakan upgrade paket terlebih dahulu."
+        };
+      }
+
+      // Cek kuota Pro (maks 2 kode Pro)
+      const { data: currentProSchools } = await dbClient
+        .from("schools")
+        .select("code")
+        .in("code", tenantCodes)
+        .eq("subscription_plan", "pro");
+
+      const proCodes = currentProSchools?.map((s: any) => s.code) || [];
+      if (proCodes.length >= 2 && !proCodes.includes(codeToUpdate)) {
+        return {
+          success: false,
+          error: "Anda telah mencapai batas maksimal 2 kode Pro."
+        };
+      }
+    }
+
+    // 3. Update tabel schools
+    const { data: existingSchool } = await dbClient
+      .from("schools")
+      .select("id, max_teachers")
+      .eq("code", codeToUpdate)
+      .maybeSingle();
+
+    const maxTeachers =
+      targetPlan === "pro"
+        ? Math.max(50, existingSchool?.max_teachers || 0)
+        : 30;
+
+    if (existingSchool) {
+      const { error } = await dbClient
+        .from("schools")
+        .update({
+          subscription_plan: targetPlan,
+          status: "active",
+          max_teachers: maxTeachers
+        })
+        .eq("code", codeToUpdate);
+
+      if (error) return { success: false, error: error.message };
+    } else {
+      // Jika sekolah belum terdaftar di tabel schools, siapkan entri awal
+      const { error } = await dbClient.from("schools").insert({
+        code: codeToUpdate,
+        subscription_plan: targetPlan,
+        status: "active",
+        max_teachers: maxTeachers
+      });
+
+      if (error) return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (error: any) {
+    console.error("Error updating code tier:", error);
+    return { success: false, error: error.message || "Terjadi kesalahan sistem." };
   }
 }
 
