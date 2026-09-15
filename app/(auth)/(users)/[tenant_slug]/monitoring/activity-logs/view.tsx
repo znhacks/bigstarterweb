@@ -2,14 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Activity, Smartphone, CheckCircle, AlertCircle, ShieldAlert, Link as LinkIcon } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { AlertCircle, Shield, Database, Link as LinkIcon, Smartphone, Globe } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataGrid, DataGridTable, DataGridPagination } from "@/components/data-table";
 import { type ActivityLogItem } from "./actions";
 import { useActivityLogsLogic } from "./logic";
-
 import { SchoolMultiFilter, type SchoolFilterOption } from "@/components/monitoring/school-multi-filter";
 import { useParams } from "next/navigation";
 
@@ -36,10 +35,20 @@ export function ActivityLogsView({
   const params = useParams();
   const tenantSlug = (params?.tenant_slug as string) || "";
   const [selectedSchoolIds, setSelectedSchoolIds] = React.useState<string[]>([]);
-  const [eventFilter, setEventFilter] = React.useState<string>("ALL");
+
+  // Tab Kategori Utama: Keamanan vs Aktivitas Pengguna
+  const [mainTab, setMainTab] = React.useState<"keamanan" | "aktivitas">("keamanan");
+
+  // Filter Platform (Semua, Mobile, Web)
+  const [platformFilter, setPlatformFilter] = React.useState<"ALL" | "MOBILE" | "WEB">("ALL");
+
+  // Sub-filter per tab
+  const [securityFilter, setSecurityFilter] = React.useState<string>("ALL");
+  const [crudFilter, setCrudFilter] = React.useState<string>("ALL");
 
   const filteredLogs = React.useMemo(() => {
     return logs.filter((l) => {
+      // 1. Filter Sekolah
       const matchesSchool =
         selectedSchoolIds.length === 0 ||
         selectedSchoolIds.some(
@@ -53,16 +62,31 @@ export function ActivityLogsView({
             )
         );
 
-      const matchesEvent =
-        eventFilter === "ALL" ||
-        (eventFilter === "SUSPICIOUS" && l.is_suspicious) ||
-        l.event_type === eventFilter;
+      if (!matchesSchool) return false;
 
-      return matchesSchool && matchesEvent;
+      // 2. Filter Platform (Mobile vs Web)
+      if (platformFilter !== "ALL" && l.platform !== platformFilter) {
+        return false;
+      }
+
+      // 3. Filter Kategori Tab
+      if (mainTab === "keamanan") {
+        if (l.category !== "KEAMANAN") return false;
+
+        if (securityFilter === "ALL") return true;
+        if (securityFilter === "SUSPICIOUS") return l.is_suspicious;
+        return l.event_type === securityFilter;
+      } else {
+        // Tab Aktivitas Pengguna (CRUD)
+        if (l.category !== "AKTIVITAS_PENGGUNA") return false;
+
+        if (crudFilter === "ALL") return true;
+        return l.crud_operation === crudFilter;
+      }
     });
-  }, [logs, selectedSchoolIds, connectedSchools, eventFilter]);
+  }, [logs, selectedSchoolIds, connectedSchools, mainTab, securityFilter, crudFilter, platformFilter]);
 
-  const { table, columns } = useActivityLogsLogic(filteredLogs);
+  const { table, columns } = useActivityLogsLogic(filteredLogs, mainTab);
 
   if (!schoolCode) {
     return (
@@ -72,7 +96,7 @@ export function ActivityLogsView({
         </div>
         <h2 className="text-xl font-bold tracking-tight">Kode Sekolah Belum Dihubungkan</h2>
         <p className="text-muted-foreground text-sm max-w-md mt-2 mb-6">
-          Hubungkan Kode Sekolah dari basis data Jurnal Mengajar pada Pengaturan Organisasi untuk mengaktifkan pemantauan aktivitas aplikasi mobile.
+          Hubungkan Kode Sekolah dari basis data Jurnal Mengajar pada Pengaturan Organisasi untuk mengaktifkan pemantauan aktivitas aplikasi mobile dan web.
         </p>
         <Button asChild>
           <Link href={`/${tenantSlug}/organization/general`}>
@@ -88,10 +112,10 @@ export function ActivityLogsView({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Log Keamanan
+            Log Aktivitas
           </h1>
           <p className="text-muted-foreground text-xs mt-1">
-            Pemantauan riwayat login, logout, register, serta deteksi potensi  pada aplikasi mobile {tenantName || ""}.
+            Pemantauan keamanan serta riwayat aktivitas pengguna di {tenantName || "sekolah"} (Aplikasi Mobile & Web Portal).
           </p>
         </div>
         <SchoolMultiFilter
@@ -101,76 +125,107 @@ export function ActivityLogsView({
         />
       </div>
 
-      <Alert variant="default" className="bg-amber-500/10 text-amber-600 border-amber-500/20">
-        <AlertCircle className="h-4 w-4 !text-amber-600" />
-        <AlertTitle>Fitur Sedang Dikembangkan</AlertTitle>
-        <AlertDescription>
-          Fitur pemantauan log autentikasi ini masih dalam tahap pengembangan aktif (Beta). Beberapa bug mungkin bisa saja terjadi dan data mungkin belum sepenuhnya akurat.
-        </AlertDescription>
-      </Alert>
+      {/* 2 Kategori Utama: Keamanan dan Aktivitas Pengguna */}
+      <div className="space-y-4">
+        <Tabs
+          value={mainTab}
+          onValueChange={(val) => setMainTab(val as "keamanan" | "aktivitas")}
+          className="w-full"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b pb-3">
+            <TabsList className="grid grid-cols-2 max-w-sm w-full">
+              <TabsTrigger value="keamanan" className="gap-2 font-semibold text-xs">
+                <Shield className="h-3.5 w-3.5" />
+                Keamanan
+              </TabsTrigger>
+              <TabsTrigger value="aktivitas" className="gap-2 font-semibold text-xs">
+                <Database className="h-3.5 w-3.5" />
+                Aktivitas Pengguna
+              </TabsTrigger>
+            </TabsList>
 
-      {/* Ringkasan Statistik */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
-          <div className="p-3 bg-primary/10 rounded-xl text-primary">
-            <Activity className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Total Log Hari Ini</p>
-            <p className="text-2xl font-bold">{stats.totalToday}</p>
-          </div>
-        </Card>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Filter Platform: Mobile / Web */}
+              <div className="inline-flex rounded-lg border bg-muted/40 p-1 gap-1">
+                {[
+                  { key: "ALL", label: "Semua Platform" },
+                  { key: "MOBILE", label: "📱 Mobile App" },
+                  { key: "WEB", label: "💻 Web Portal" }
+                ].map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => setPlatformFilter(item.key as any)}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
+                      platformFilter === item.key
+                        ? "bg-background text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
 
-        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
-          <div className="p-3 bg-blue-500/10 rounded-xl text-blue-600">
-            <Smartphone className="h-6 w-6" />
+              {/* Sub-filter per tab */}
+              {mainTab === "keamanan" ? (
+                <div className="inline-flex rounded-lg border bg-muted/40 p-1 gap-1">
+                  {[
+                    { key: "ALL", label: "Semua" },
+                    { key: "LOGIN", label: "Login" },
+                    { key: "REGISTER", label: "Register" },
+                    { key: "LOGOUT", label: "Logout" },
+                    { key: "SUSPICIOUS", label: "Mencurigakan" }
+                  ].map((item) => (
+                    <button
+                      key={item.key}
+                      onClick={() => setSecurityFilter(item.key)}
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
+                        securityFilter === item.key
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="inline-flex rounded-lg border bg-muted/40 p-1 gap-1">
+                  {[
+                    { key: "ALL", label: "Semua Aksi" },
+                    { key: "CREATE", label: "Tambah (CREATE)" },
+                    { key: "UPDATE", label: "Ubah (UPDATE)" },
+                    { key: "DELETE", label: "Hapus (DELETE)" }
+                  ].map((item) => (
+                    <button
+                      key={item.key}
+                      onClick={() => setCrudFilter(item.key)}
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
+                        crudFilter === item.key
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Perangkat Aktif</p>
-            <p className="text-2xl font-bold">{stats.activeDevices}</p>
-          </div>
-        </Card>
+        </Tabs>
 
-        <Card className={`p-4 flex flex-col items-center justify-center text-center gap-2 ${stats.suspiciousCount > 0 ? "border-destructive/40 bg-destructive/5" : ""}`}>
-          <div className="p-3 bg-destructive/10 rounded-xl text-destructive">
-            <ShieldAlert className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Deteksi /Proxy</p>
-            <p className="text-2xl font-bold text-destructive">{stats.suspiciousCount}</p>
-          </div>
-        </Card>
-
-        <Card className="p-4 flex flex-col items-center justify-center text-center gap-2">
-          <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-600">
-            <CheckCircle className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Keberhasilan Sesi</p>
-            <p className="text-2xl font-bold">{stats.successRate}%</p>
-          </div>
-        </Card>
+        <DataGrid table={table} columns={columns}>
+          <DataGridTable
+            noResultsText={
+              mainTab === "keamanan"
+                ? "Belum ada log autentikasi / keamanan yang cocok dengan filter."
+                : "Belum ada riwayat aktivitas perubahan data di sekolah ini."
+            }
+          />
+          <DataGridPagination />
+        </DataGrid>
       </div>
-
-      {/* Event Filter Pills */}
-      <div className="flex flex-wrap gap-2">
-        {["ALL", "LOGIN", "REGISTER", "LOGOUT", "SUSPICIOUS"].map((filterKey) => (
-          <Button
-            key={filterKey}
-            size="sm"
-            variant={eventFilter === filterKey ? "default" : "outline"}
-            onClick={() => setEventFilter(filterKey)}
-            className="text-xs font-semibold"
-          >
-            {filterKey === "ALL" ? "Semua Event" : filterKey === "SUSPICIOUS" ? "TIDAK DIKENAL" : filterKey}
-          </Button>
-        ))}
-      </div>
-
-      <DataGrid table={table} columns={columns}>
-        <DataGridTable noResultsText="Belum ada data log aktivitas mobile yang cocok dengan filter." />
-        <DataGridPagination />
-      </DataGrid>
     </div>
   );
 }

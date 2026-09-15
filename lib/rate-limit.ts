@@ -98,6 +98,13 @@ export function checkRateLimit(
 }
 
 /**
+ * Mereset limit untuk identifier tertentu (misal saat login berhasil).
+ */
+export function clearRateLimit(identifier: string): void {
+  memoryStore.delete(identifier);
+}
+
+/**
  * Ekstraksi IP Client dari request headers Next.js (aman di balik proxy / Vercel / Cloudflare).
  */
 export function getClientIp(req: Request): string {

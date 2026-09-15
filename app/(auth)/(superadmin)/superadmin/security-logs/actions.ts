@@ -11,6 +11,8 @@ export interface SuperadminSecurityLogItem {
   ip: string;
   location: string;
   device: string;
+  deviceId?: string;
+  isVpn?: boolean;
   isSuspicious: boolean;
   suspiciousReason?: string;
 }
@@ -32,7 +34,7 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
     // Baca log dari public.audit_logs tanpa membuang trigger auth resmi
     const { data: dbData, error: dbError } = await supabaseAdmin
       .from("audit_logs")
-      .select("id, action, entity, ip_address, user_agent, created_at, user_id, user_role, payload_changes")
+      .select("id, action, entity, ip_address, user_agent, created_at, user_id, user_role, payload_changes, tenant_id, device_id, latitude, longitude, city, region, country, is_vpn, location_type")
       .order("created_at", { ascending: false })
       .limit(150);
 
@@ -117,16 +119,16 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
 
         const isForeignIP = checkForeignIP(ip);
         const isFailed = actionText.includes("FAIL") || actionText.includes("ERROR") || actionText.includes("DENIED");
-
-        const isSuspicious = isScript || isForeignIP || isFailed;
+        const isVpnDetected = item.is_vpn ?? isForeignIP;
+        const isSuspicious = isScript || isForeignIP || isFailed || isVpnDetected;
 
         let suspiciousReason = "";
         if (isFailed) {
           suspiciousReason = item.payload_changes?.reason || "Kredensial Salah / Percobaan Access Gagal";
         } else if (isScript) {
           suspiciousReason = "Perangkat Script/Tool HTTP (Postman/Python/Curl)";
-        } else if (isForeignIP) {
-          suspiciousReason = "IP Luar Negeri / Server Proxy";
+        } else if (isVpnDetected) {
+          suspiciousReason = "Terdeteksi Server Proxy / VPN";
         }
 
         // Tentukan event type secara konsisten (LOGOUT tetap LOGOUT, LOGIN tetap LOGIN, REGISTER tetap REGISTER)
@@ -155,14 +157,25 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
           ? (resolvedName ? `${resolvedName} (${resolvedEmail})` : resolvedEmail)
           : (item.user_id ? `Pengguna (${item.user_id.slice(0, 8)}...)` : "Pengguna Tamu");
 
+        let locationText = "Indonesia";
+        if (item.location_type === "GPS_PRECISE" && (item.city || item.latitude)) {
+          locationText = item.city ? `${item.city} (GPS)` : `Lat: ${item.latitude?.toFixed(2)}, Lng: ${item.longitude?.toFixed(2)} (GPS)`;
+        } else if (item.city) {
+          locationText = `${item.city} (IP)`;
+        } else if (isForeignIP || isVpnDetected) {
+          locationText = "Luar Negeri / Proxy";
+        }
+
         rawLogs.push({
           id: item.id,
           rawDate: item.created_at,
           email: displayEmail,
           event,
           ip,
-          location: isForeignIP ? "Luar Negeri / Proxy" : (ip === "127.0.0.1" ? "Localhost" : "Indonesia (ISP Lokal)"),
+          location: locationText,
           device: userAgent,
+          deviceId: item.device_id || undefined,
+          isVpn: isVpnDetected,
           isSuspicious,
           suspiciousReason
         });
@@ -183,6 +196,8 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
       ip: item.ip,
       location: item.location,
       device: item.device,
+      deviceId: item.deviceId,
+      isVpn: item.isVpn,
       isSuspicious: item.isSuspicious,
       suspiciousReason: item.suspiciousReason
     }));

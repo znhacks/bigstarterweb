@@ -44,6 +44,7 @@ model Tenant {
   subscription Subscription?
   memberships  Membership[]
   invitations  Invitation[]
+  auditLogs    AuditLog[]
 
   @@map("tenants")
   @@schema("public")
@@ -310,3 +311,35 @@ model ApiKey {
   @@map("api_keys")
   @@schema("public")
 }
+
+model AuditLog {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String?   @map("tenant_id") @db.Uuid
+  userId         String?   @map("user_id") @db.Uuid
+  userRole       String?   @map("user_role") @db.VarChar(100)
+  schoolId       String?   @map("school_id") @db.VarChar(100)
+  action         String?   @db.VarChar(100)
+  entity         String?   @db.VarChar(100)
+  entityId       String?   @map("entity_id") @db.VarChar(100)
+  payloadChanges Json?     @map("payload_changes")
+  ipAddress      String?   @map("ip_address") @db.VarChar(100)
+  userAgent      String?   @map("user_agent")
+  deviceId       String?   @map("device_id") @db.VarChar(100)
+  latitude       Float?
+  longitude      Float?
+  city           String?   @db.VarChar(100)
+  region         String?   @db.VarChar(100)
+  country        String?   @db.VarChar(100)
+  isVpn          Boolean?  @default(false) @map("is_vpn")
+  locationType   String?   @default("IP_ESTIMATE") @map("location_type") @db.VarChar(50)
+  createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relations
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId], map: "idx_audit_logs_tenant_id")
+  @@index([deviceId], map: "idx_audit_logs_device_id")
+  @@index([createdAt(sort: Desc)], map: "idx_audit_logs_created_at")
+  @@map("audit_logs")
+  @@schema("public")
+}

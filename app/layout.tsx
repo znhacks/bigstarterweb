@@ -18,6 +18,7 @@ import { DirectionProvider } from "@/components/ui/direction";
 import { SessionProvider } from "@/components/providers/session-provider";
 import { SchoolProvider } from "@/components/providers/school-provider";
 import { getLocaleMeta, getFontVariable } from "@/config/i18n-culture";
+import { SecurityCollector } from "@/components/security/security-collector";
 
 export const metadata = constructMetadata();
 
@@ -82,6 +83,7 @@ export default async function RootLayout({
             </NextIntlClientProvider>
             <Toaster position="top-center" richColors />
             <NextTopLoader color="var(--primary)" showSpinner={false} height={2} shadow-sm="none" />
+            <SecurityCollector />
             {process.env.NODE_ENV === "production" ? <GoogleAnalyticsInit /> : null}
           </ActiveThemeProvider>
         </ThemeProvider>

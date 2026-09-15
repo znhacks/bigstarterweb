@@ -20,6 +20,7 @@ import { supabase } from "@/lib/supabase";
 import { getTranslations } from "next-intl/server";
 import { constructMetadata } from "@/lib/metadata";
 import { useTranslations } from "next-intl";
+import { recordPasswordChangedAction } from "@/app/actions/auth";
 
 export function UpdatePasswordPage() {
   const router = useRouter();
@@ -53,6 +54,8 @@ export function UpdatePasswordPage() {
       });
 
       if (error) throw error;
+
+      recordPasswordChangedAction().catch(() => {});
 
       setIsSuccess(true);
 

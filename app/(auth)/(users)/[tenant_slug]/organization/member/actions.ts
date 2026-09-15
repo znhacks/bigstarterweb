@@ -10,6 +10,7 @@ import { hasPermission, canAssignRole } from "@/modules/rbac/shared";
 import { membershipRepository } from "@/supabase/repositories/memberships";
 import { roleRepository } from "@/supabase/repositories/roles";
 import { invitationRepository } from "@/supabase/repositories/invitations";
+import { recordAuditLog } from "@/lib/audit";
 
 type Result = { error?: string };
 
@@ -18,9 +19,9 @@ async function resolveAuthority(tenantId: string) {
   const {
     data: { user }
   } = await supabase.auth.getUser();
-  if (!user) return { supabase, authority: null as null | Awaited<ReturnType<typeof resolveTenantAuthorityFull>> };
+  if (!user) return { supabase, user: null, authority: null as null | Awaited<ReturnType<typeof resolveTenantAuthorityFull>> };
   const authority = await resolveTenantAuthorityFull(supabase, user.id, tenantId);
-  return { supabase, authority };
+  return { supabase, user, authority };
 }
 
 /** Ubah role seorang member. Wajib members.manage dan role target
@@ -31,15 +32,15 @@ export async function changeMemberRoleAction(
   newRoleId: string
 ): Promise<Result> {
   try {
-    const { supabase, authority } = await resolveAuthority(tenantId);
-    if (!supabase || !authority) return { error: "Tidak terautentikasi." };
+    const { supabase, user, authority } = await resolveAuthority(tenantId);
+    if (!supabase || !authority || !user) return { error: "Tidak terautentikasi." };
     if (!hasPermission(authority.permissions, PERMISSIONS.membersManage)) {
       return { error: "Akses ditolak: butuh permission members.manage." };
     }
 
     const { data: role } = await (await roleRepository(supabase))
       .query()
-      .select("id, role_permissions(permissions(name))")
+      .select("id, name, role_permissions(permissions(name))")
       .eq("id", newRoleId)
       .maybeSingle();
     if (!role) return { error: "Role tidak valid." };
@@ -57,6 +58,16 @@ export async function changeMemberRoleAction(
       .update({ role_id: newRoleId })
       .eq("id", membershipId);
     if (error) return { error: error.message };
+
+    recordAuditLog({
+      tenantId,
+      userId: user.id,
+      action: "MEMBER_ROLE_CHANGED",
+      entity: "membership",
+      entityId: membershipId,
+      payloadChanges: { new_role_id: newRoleId, new_role_name: (role as any)?.name }
+    }).catch(console.error);
+
     return {};
   } catch (e: any) {
     return { error: e?.message || "Gagal mengubah role." };
@@ -69,8 +80,8 @@ export async function removeMemberAction(
   membershipId: string
 ): Promise<Result> {
   try {
-    const { supabase, authority } = await resolveAuthority(tenantId);
-    if (!supabase || !authority) return { error: "Tidak terautentikasi." };
+    const { supabase, user, authority } = await resolveAuthority(tenantId);
+    if (!supabase || !authority || !user) return { error: "Tidak terautentikasi." };
     if (!hasPermission(authority.permissions, PERMISSIONS.membersRemove)) {
       return { error: "Akses ditolak: butuh permission members.remove." };
     }
@@ -80,6 +91,15 @@ export async function removeMemberAction(
       .delete()
       .eq("id", membershipId);
     if (error) return { error: error.message };
+
+    recordAuditLog({
+      tenantId,
+      userId: user.id,
+      action: "MEMBER_REMOVED",
+      entity: "membership",
+      entityId: membershipId
+    }).catch(console.error);
+
     return {};
   } catch (e: any) {
     return { error: e?.message || "Gagal menghapus anggota." };
@@ -92,8 +112,8 @@ export async function cancelInvitationAction(
   inviteId: string
 ): Promise<Result> {
   try {
-    const { supabase, authority } = await resolveAuthority(tenantId);
-    if (!supabase || !authority) return { error: "Tidak terautentikasi." };
+    const { supabase, user, authority } = await resolveAuthority(tenantId);
+    if (!supabase || !authority || !user) return { error: "Tidak terautentikasi." };
     if (!hasPermission(authority.permissions, PERMISSIONS.membersInvite)) {
       return { error: "Akses ditolak: butuh permission members.invite." };
     }
@@ -103,6 +123,15 @@ export async function cancelInvitationAction(
       .delete()
       .eq("id", inviteId);
     if (error) return { error: error.message };
+
+    recordAuditLog({
+      tenantId,
+      userId: user.id,
+      action: "INVITATION_CANCELLED",
+      entity: "invitation",
+      entityId: inviteId
+    }).catch(console.error);
+
     return {};
   } catch (e: any) {
     return { error: e?.message || "Gagal membatalkan undangan." };
