@@ -29,11 +29,11 @@ export function useActivityLogsLogic(
           cell: (row) => (
             row.platform === "MOBILE" ? (
               <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[9px] font-semibold gap-1">
-                📱 Mobile
+                Mobile
               </Badge>
             ) : (
               <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 text-[9px] font-semibold gap-1">
-                💻 Web
+                Web
               </Badge>
             )
           )
@@ -126,11 +126,11 @@ export function useActivityLogsLogic(
         cell: (row) => (
           row.platform === "MOBILE" ? (
             <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[9px] font-semibold gap-1">
-              📱 Mobile
+              Mobile
             </Badge>
           ) : (
             <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 text-[9px] font-semibold gap-1">
-              💻 Web
+              Web
             </Badge>
           )
         )
@@ -142,17 +142,16 @@ export function useActivityLogsLogic(
           <div className="flex flex-col gap-1">
             <span className="text-xs font-medium">{row.activity_type}</span>
             <Badge
-              className={`w-fit font-bold text-[9px] uppercase ${
-                row.event_type === "LOGIN"
+              className={`w-fit font-bold text-[9px] uppercase ${row.event_type === "LOGIN"
                   ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
                   : row.event_type === "REGISTER"
-                  ? "bg-purple-500/10 text-purple-600 border-purple-500/20"
-                  : row.event_type === "LOGOUT"
-                  ? "bg-gray-500/10 text-gray-600 border-gray-500/20"
-                  : row.event_type === "SUSPICIOUS_ATTEMPT"
-                  ? "bg-red-500/20 text-red-600 border-red-500/30"
-                  : "bg-secondary text-secondary-foreground"
-              }`}
+                    ? "bg-purple-500/10 text-purple-600 border-purple-500/20"
+                    : row.event_type === "LOGOUT"
+                      ? "bg-gray-500/10 text-gray-600 border-gray-500/20"
+                      : row.event_type === "SUSPICIOUS_ATTEMPT"
+                        ? "bg-red-500/20 text-red-600 border-red-500/30"
+                        : "bg-secondary text-secondary-foreground"
+                }`}
             >
               {row.event_type}
             </Badge>

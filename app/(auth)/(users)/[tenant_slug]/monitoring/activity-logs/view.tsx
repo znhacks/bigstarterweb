@@ -149,17 +149,16 @@ export function ActivityLogsView({
               <div className="inline-flex rounded-lg border bg-muted/40 p-1 gap-1">
                 {[
                   { key: "ALL", label: "Semua Platform" },
-                  { key: "MOBILE", label: "📱 Mobile App" },
-                  { key: "WEB", label: "💻 Web Portal" }
+                  { key: "MOBILE", label: "Mobile App" },
+                  { key: "WEB", label: "Web Portal" }
                 ].map((item) => (
                   <button
                     key={item.key}
                     onClick={() => setPlatformFilter(item.key as any)}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
-                      platformFilter === item.key
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${platformFilter === item.key
                         ? "bg-background text-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
-                    }`}
+                      }`}
                   >
                     {item.label}
                   </button>
@@ -179,11 +178,10 @@ export function ActivityLogsView({
                     <button
                       key={item.key}
                       onClick={() => setSecurityFilter(item.key)}
-                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
-                        securityFilter === item.key
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${securityFilter === item.key
                           ? "bg-background text-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
-                      }`}
+                        }`}
                     >
                       {item.label}
                     </button>
@@ -200,11 +198,10 @@ export function ActivityLogsView({
                     <button
                       key={item.key}
                       onClick={() => setCrudFilter(item.key)}
-                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
-                        crudFilter === item.key
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${crudFilter === item.key
                           ? "bg-background text-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
-                      }`}
+                        }`}
                     >
                       {item.label}
                     </button>
