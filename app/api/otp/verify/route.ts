@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyOtp } from "@/lib/otp/service";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { AUTH_FEATURES } from "@/config/auth";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkRateLimitPersistent, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   if (!AUTH_FEATURES.enablePasswordlessOtp) {
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   }
 
   const clientIp = getClientIp(req);
-  const rateLimit = checkRateLimit(`otp-verify:${clientIp}`, { limit: 10, windowMs: 60_000 });
+  const rateLimit = await checkRateLimitPersistent(`otp-verify:${clientIp}`, { limit: 10, windowMs: 60_000 });
   if (!rateLimit.success) {
     return NextResponse.json(
       { ok: false, valid: false, error: "Terlalu banyak percobaan verifikasi. Silakan tunggu 1 menit." },

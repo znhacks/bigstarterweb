@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { issueOtp } from "@/lib/otp/service";
 import { AUTH_FEATURES } from "@/config/auth";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkRateLimitPersistent, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   if (!AUTH_FEATURES.enablePasswordlessOtp) {
@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   }
 
   const clientIp = getClientIp(req);
-  const rateLimit = checkRateLimit(`otp-send:${clientIp}`, { limit: 5, windowMs: 60_000 });
+  const rateLimit = await checkRateLimitPersistent(`otp-send:${clientIp}`, { limit: 5, windowMs: 60_000 });
   if (!rateLimit.success) {
     return NextResponse.json(
       { ok: false, error: "Terlalu banyak permintaan OTP. Silakan tunggu 1 menit." },

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkRateLimitPersistent, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   const clientIp = getClientIp(req);
-  const rateLimit = checkRateLimit(`monitoring-webhook:${clientIp}`, { limit: 60, windowMs: 60_000 });
+  const rateLimit = await checkRateLimitPersistent(`monitoring-webhook:${clientIp}`, { limit: 60, windowMs: 60_000 });
   if (!rateLimit.success) {
     return NextResponse.json(
       { error: "Terlalu banyak permintaan webhook. Silakan tunggu 1 menit." },

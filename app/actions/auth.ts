@@ -4,7 +4,7 @@ import { createClient as createServerClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { headers } from "next/headers";
 import { recordAuditLog } from "@/lib/audit";
-import { checkRateLimit, clearRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitPersistent, clearRateLimitPersistent } from "@/lib/rate-limit";
 
 export async function loginAction(formData: { email: string; password: string }) {
   try {
@@ -17,8 +17,8 @@ export async function loginAction(formData: { email: string; password: string })
     const normalizedEmail = (formData.email || "").toLowerCase().trim();
     const failKey = `login_fail:${rawIp}:${normalizedEmail}`;
 
-    // Cek batas percobaan gagal (maksimal 5 kali dalam 10 menit)
-    const rateCheck = checkRateLimit(failKey, { limit: 6, windowMs: 10 * 60 * 1000 });
+    // Cek batas percobaan gagal secara persisten (maksimal 5 kali dalam 10 menit)
+    const rateCheck = await checkRateLimitPersistent(failKey, { limit: 6, windowMs: 10 * 60 * 1000 });
     if (!rateCheck.success) {
       const waitMinutes = Math.max(1, Math.ceil((rateCheck.resetAt - Date.now()) / 60000));
 
@@ -55,7 +55,7 @@ export async function loginAction(formData: { email: string; password: string })
     }
 
     // Login berhasil: reset counter kegagalan
-    clearRateLimit(failKey);
+    await clearRateLimitPersistent(failKey);
 
     let redirectUrl = "/";
     try {

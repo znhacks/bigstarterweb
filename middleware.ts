@@ -4,9 +4,31 @@ import { NextResponse, type NextRequest } from "next/server";
 import { profileRepository } from "@/supabase/repositories/profiles";
 
 export async function middleware(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers);
+
+  // Forward cookie device ID & GPS geolokasi ke Request Headers
+  const deviceId = request.cookies.get("jm_device_id")?.value;
+  if (deviceId) {
+    requestHeaders.set("x-device-id", deviceId);
+  }
+
+  const geoLat = request.cookies.get("jm_geo_lat")?.value;
+  const geoLng = request.cookies.get("jm_geo_lng")?.value;
+  if (geoLat && geoLng) {
+    requestHeaders.set("x-geo-lat", geoLat);
+    requestHeaders.set("x-geo-lng", geoLng);
+  }
+
+  const geoCity = request.cookies.get("jm_geo_city")?.value;
+  const geoRegion = request.cookies.get("jm_geo_region")?.value;
+  if (geoCity) requestHeaders.set("x-geo-city", geoCity);
+  if (geoRegion) requestHeaders.set("x-geo-region", geoRegion);
+
+  requestHeaders.set("x-current-path", request.nextUrl.pathname);
+
   let response = NextResponse.next({
     request: {
-      headers: request.headers
+      headers: requestHeaders
     }
   });
 
@@ -34,7 +56,9 @@ export async function middleware(request: NextRequest) {
         ) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({
-            request
+            request: {
+              headers: requestHeaders
+            }
           });
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options)
@@ -59,6 +83,7 @@ export async function middleware(request: NextRequest) {
     const isRestorePage = path.startsWith("/restore");
     const isJoinPage = path.startsWith("/join");
     const isAuthCallback = path.startsWith("/auth/callback");
+    const isVerifySecurityPage = path.startsWith("/verify-security");
 
     // Rute default tujuan setelah login
     const DEFAULT_REDIRECT_ROUTE = "/";
@@ -149,6 +174,30 @@ export async function middleware(request: NextRequest) {
     // (c) ACTIVE — alur normal.
     if (isAuthPage) {
       url.pathname = isSuperadmin ? "/superadmin/dashboard" : DEFAULT_REDIRECT_ROUTE;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+
+    // LOCATION & DEVICE VERIFICATION GATE (Server-Side Zero-Trust Enforcement)
+    const hasGeoVerification = request.cookies.has("jm_geo_lat");
+    const isProtectedDashboard =
+      !isVerifySecurityPage &&
+      !isRestorePage &&
+      !isJoinPage &&
+      !isAuthPage &&
+      !isAuthCallback &&
+      path !== "/";
+
+    if (!hasGeoVerification && isProtectedDashboard) {
+      const nextTarget = encodeURIComponent(`${url.pathname}${url.search}`);
+      url.pathname = "/verify-security";
+      url.search = `?next=${nextTarget}`;
+      return NextResponse.redirect(url);
+    }
+
+    if (hasGeoVerification && isVerifySecurityPage) {
+      const nextParam = url.searchParams.get("next");
+      url.pathname = nextParam ? decodeURIComponent(nextParam) : (isSuperadmin ? "/superadmin/dashboard" : "/");
       url.search = "";
       return NextResponse.redirect(url);
     }

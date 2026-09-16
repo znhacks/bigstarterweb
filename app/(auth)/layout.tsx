@@ -1,5 +1,5 @@
 import React from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/sidebar/app-sidebar";
@@ -13,6 +13,14 @@ export default async function AuthLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headersList = await headers();
+  const currentPath = headersList.get("x-current-path") || "";
+
+  // Halaman verifikasi keamanan wajib ditampilkan fullscreen tanpa sidebar/navigasi
+  if (currentPath.startsWith("/verify-security")) {
+    return <>{children}</>;
+  }
+
   const cookieStore = await cookies();
   const defaultOpen =
     cookieStore.get("sidebar_state")?.value === "true" ||

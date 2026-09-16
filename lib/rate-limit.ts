@@ -1,7 +1,10 @@
 // lib/rate-limit.ts
 //
-// In-memory sliding window rate limiter.
-// Efisien, tanpa dependensi eksternal (tidak butuh Redis), dan aman dari kebocoran memori (auto cleanup).
+// Dual-layer rate limiter:
+// 1. Persistent Atomic Postgres (Supabase) untuk lingkungan multi-instance serverless (Vercel cold start safe).
+// 2. In-memory sliding window fallback jika koneksi database sedang offline/tidak tersedia.
+
+import { supabaseAdmin } from "@/lib/api/supabase-server";
 
 interface RateLimitRecord {
   count: number;
@@ -45,11 +48,7 @@ export interface RateLimitResult {
 }
 
 /**
- * Memeriksa apakah suatu identifier (misalnya IP address atau user ID) telah melebihi batas request.
- *
- * @param identifier Kunci unik (contoh: `ip:127.0.0.1:login` atau `user:123:otp`)
- * @param options Opsi limit dan durasi jendela
- * @returns RateLimitResult { success, limit, remaining, resetAt }
+ * Memeriksa rate limit secara synchronous via in-memory Map (fallback mode).
  */
 export function checkRateLimit(
   identifier: string,
@@ -64,7 +63,6 @@ export function checkRateLimit(
   const existing = memoryStore.get(identifier);
 
   if (!existing || existing.resetAt <= now) {
-    // Window baru
     const record: RateLimitRecord = {
       count: 1,
       resetAt: now + windowMs
@@ -78,7 +76,6 @@ export function checkRateLimit(
     };
   }
 
-  // Window aktif
   if (existing.count >= limit) {
     return {
       success: false,
@@ -98,10 +95,59 @@ export function checkRateLimit(
 }
 
 /**
- * Mereset limit untuk identifier tertentu (misal saat login berhasil).
+ * Memeriksa rate limit secara PERSISTEN menggunakan atomic Postgres counter di Supabase.
+ * Tahan terhadap cold start Vercel, multi-instance, dan serangan brute-force terdistribusi.
+ * Otomatis fallback ke in-memory jika database tidak dapat dijangkau.
+ */
+export async function checkRateLimitPersistent(
+  identifier: string,
+  options: RateLimitOptions = {}
+): Promise<RateLimitResult> {
+  const limit = options.limit ?? 10;
+  const windowMs = options.windowMs ?? 60_000;
+
+  try {
+    const { data, error } = await supabaseAdmin.rpc("check_rate_limit", {
+      p_key: identifier,
+      p_limit: limit,
+      p_window_ms: windowMs
+    });
+
+    if (error || !data) {
+      console.warn("[RateLimit] Supabase RPC failed, using in-memory fallback:", error?.message);
+      return checkRateLimit(identifier, options);
+    }
+
+    const res = data as any;
+    return {
+      success: !!res.success,
+      limit: typeof res.limit === "number" ? res.limit : limit,
+      remaining: typeof res.remaining === "number" ? res.remaining : 0,
+      resetAt: typeof res.reset_at === "number" ? res.reset_at : Date.now() + windowMs
+    };
+  } catch (err) {
+    console.warn("[RateLimit] Error invoking rate limit RPC, falling back to memory:", err);
+    return checkRateLimit(identifier, options);
+  }
+}
+
+/**
+ * Mereset limit untuk identifier tertentu (in-memory).
  */
 export function clearRateLimit(identifier: string): void {
   memoryStore.delete(identifier);
+}
+
+/**
+ * Mereset limit untuk identifier tertentu secara persisten di database Supabase dan in-memory.
+ */
+export async function clearRateLimitPersistent(identifier: string): Promise<void> {
+  clearRateLimit(identifier);
+  try {
+    await supabaseAdmin.from("rate_limits").delete().eq("key", identifier);
+  } catch (err) {
+    console.warn("[RateLimit] Failed to clear persistent rate limit:", err);
+  }
 }
 
 /**
@@ -118,3 +164,4 @@ export function getClientIp(req: Request): string {
   }
   return "127.0.0.1";
 }
+

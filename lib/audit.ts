@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { headers, cookies } from "next/headers";
+import crypto from "crypto";
 
 export interface SecurityContext {
   ip: string;
@@ -78,11 +79,22 @@ export async function extractSecurityContext(): Promise<SecurityContext> {
 
     const userAgent = headersList.get("user-agent") || "Web Client";
 
-    // 2. Device Fingerprint (dari header custom atau cookie)
-    const deviceId =
+    // 2. Device Fingerprint (Client FingerprintJS dengan fallback Server-Side Heuristic)
+    const clientDeviceId =
       headersList.get("x-device-id") ||
-      cookieStore.get("jm_device_id")?.value ||
-      "UNKNOWN_DEVICE";
+      cookieStore.get("jm_device_id")?.value;
+
+    let deviceId = clientDeviceId;
+    if (!deviceId || deviceId === "UNKNOWN" || deviceId === "UNKNOWN_DEVICE") {
+      // Fallback: Hash deterministik dari atribut request agar perangkat konsisten terlacak
+      // meskipun user berada di mode Incognito atau memblokir script FingerprintJS
+      const acceptLang = headersList.get("accept-language") || "";
+      const secChUa = headersList.get("sec-ch-ua") || "";
+      const secPlatform = headersList.get("sec-ch-ua-platform") || "";
+      const rawSeed = `${rawIp}|${userAgent}|${acceptLang}|${secChUa}|${secPlatform}`;
+      const serverHash = crypto.createHash("sha256").update(rawSeed).digest("hex").slice(0, 16);
+      deviceId = `srv_${serverHash}`;
+    }
 
     // 3. Geolocation Presisi (dari GPS browser via cookie/header)
     const latHeader = headersList.get("x-geo-lat") || cookieStore.get("jm_geo_lat")?.value;
