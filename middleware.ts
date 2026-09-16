@@ -88,6 +88,13 @@ export async function middleware(request: NextRequest) {
     // Rute default tujuan setelah login
     const DEFAULT_REDIRECT_ROUTE = "/";
 
+    const isPublicPage =
+      path === "/" ||
+      path.startsWith("/privacy-policy") ||
+      path.startsWith("/terms-of-service") ||
+      path.startsWith("/about") ||
+      path.startsWith("/contact");
+
     // ALUR 1: JIKA USER BELUM LOGIN
     if (!user) {
       if (isJoinPage) {
@@ -97,7 +104,6 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(url);
       }
 
-      const isPublicPage = path === "/";
       if (!isAuthPage && !isAuthCallback && !isPublicPage) {
         const nextTarget = encodeURIComponent(`${url.pathname}${url.search}`);
         url.pathname = "/login";
@@ -186,7 +192,7 @@ export async function middleware(request: NextRequest) {
       !isJoinPage &&
       !isAuthPage &&
       !isAuthCallback &&
-      path !== "/";
+      !isPublicPage;
 
     if (!hasGeoVerification && isProtectedDashboard) {
       const nextTarget = encodeURIComponent(`${url.pathname}${url.search}`);
