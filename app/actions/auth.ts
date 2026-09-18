@@ -4,15 +4,12 @@ import { createClient as createServerClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { headers } from "next/headers";
 import { recordAuditLog } from "@/lib/audit";
-import { checkRateLimitPersistent, clearRateLimitPersistent } from "@/lib/rate-limit";
+import { checkRateLimitPersistent, clearRateLimitPersistent, getClientIp } from "@/lib/rate-limit";
 
 export async function loginAction(formData: { email: string; password: string }) {
   try {
     const headersList = await headers();
-    const rawIp =
-      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      headersList.get("x-real-ip") ||
-      "127.0.0.1";
+    const rawIp = getClientIp(headersList);
 
     const normalizedEmail = (formData.email || "").toLowerCase().trim();
     const failKey = `login_fail:${rawIp}:${normalizedEmail}`;

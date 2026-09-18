@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import {
   PaymentProvider,
   CreateCheckoutSessionParams,
@@ -100,7 +101,9 @@ export class XenditAdapter implements PaymentProvider {
     if (!callbackToken) {
       throw new Error("[xendit] XENDIT_CALLBACK_TOKEN belum diset — verifikasi webhook WAJIB.");
     }
-    if (token !== callbackToken) {
+    const tokenBuf = Buffer.from(token || "");
+    const callbackBuf = Buffer.from(callbackToken);
+    if (tokenBuf.length !== callbackBuf.length || !crypto.timingSafeEqual(tokenBuf, callbackBuf)) {
       throw new Error("Unauthorized Xendit callback token");
     }
 

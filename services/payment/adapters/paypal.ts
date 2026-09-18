@@ -184,9 +184,10 @@ export class PayPalAdapter implements PaymentProvider {
     headers: Headers,
     token: string
   ): Promise<boolean> {
-    if (this.mode !== "live") {
+    const isDevelopment = process.env.NODE_ENV === "development";
+    if (this.mode !== "live" && isDevelopment && !this.webhookId) {
       console.warn(
-        "[paypal] Sandbox mode detected. Webhook signature verification bypassed for ease of local testing."
+        "[paypal] Local development & no PAYPAL_WEBHOOK_ID. Webhook signature verification bypassed for local testing only."
       );
       return true;
     }

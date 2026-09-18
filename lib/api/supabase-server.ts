@@ -4,13 +4,16 @@ let _client: SupabaseClient | null = null;
 
 function buildClient(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY.includes("YOUR_")
-      ? process.env.SUPABASE_SERVICE_ROLE_KEY
-      : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!url || !serviceKey) {
-    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or Supabase Key in environment variables");
+  if (!url) {
+    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL in environment variables");
+  }
+
+  if (!serviceKey || serviceKey.includes("YOUR_")) {
+    throw new Error(
+      "Missing or invalid SUPABASE_SERVICE_ROLE_KEY in environment variables. Admin operations cannot proceed without service role key."
+    );
   }
 
   return createClient(url, serviceKey, {

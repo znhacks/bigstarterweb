@@ -14,7 +14,7 @@ const hashCode = (code: string, salt: string) =>
   crypto.createHash("sha256").update(`${code}:${salt}`).digest("hex");
 
 const genCode = (len: number) =>
-  String(Math.floor(Math.random() * Math.pow(10, len))).padStart(len, "0");
+  String(crypto.randomInt(0, Math.pow(10, len))).padStart(len, "0");
 
 const genSalt = () => crypto.randomBytes(16).toString("hex");
 

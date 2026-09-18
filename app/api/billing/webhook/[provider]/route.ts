@@ -287,11 +287,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
       }
 
       if (finalPlanId) {
-        const isRecurringProvider =
-          (providerName === "paypal" && providerSubscriptionId?.startsWith("I-")) ||
-          (providerName === "stripe" && providerSubscriptionId?.startsWith("sub_")) ||
-          (providerName === "paddle" && providerSubscriptionId?.startsWith("sub_"));
-
         const { data: existingSub } = await subscriptionRepo.query()
           .select("id")
           .eq(billCol, billId)

@@ -31,7 +31,9 @@ import { AUTH_FEATURES, hasSocialAuth } from "@/config/auth";
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextTarget = searchParams.get("next");
+  const rawNext = searchParams.get("next");
+  const nextTarget =
+    rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : null;
   const reason = searchParams.get("reason");
 
   const defaultTab = AUTH_FEATURES.enablePassword

@@ -21,12 +21,30 @@ const securityHeaders = [
   },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=()"
+    value: "camera=(), microphone=(), geolocation=(self)"
   }
 ];
 
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? (() => {
+      try {
+        return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname;
+      } catch {
+        return null;
+      }
+    })()
+  : null;
+
 const nextConfig: NextConfig = {
   compress: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders
+      }
+    ];
+  },
   experimental: {
     optimizePackageImports: [
       "lucide-react",
@@ -53,9 +71,33 @@ const nextConfig: NextConfig = {
         protocol: "http",
         hostname: "localhost"
       },
+      ...(supabaseHost
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: supabaseHost
+            }
+          ]
+        : []),
       {
         protocol: "https",
-        hostname: "**"
+        hostname: "*.supabase.co"
+      },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com"
+      },
+      {
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com"
+      },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com"
+      },
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com"
       }
     ]
   }

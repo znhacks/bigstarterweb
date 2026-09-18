@@ -153,15 +153,31 @@ export async function clearRateLimitPersistent(identifier: string): Promise<void
 /**
  * Ekstraksi IP Client dari request headers Next.js (aman di balik proxy / Vercel / Cloudflare).
  */
-export function getClientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
+export function getClientIp(req: Request | Headers | { get(name: string): string | null }): string {
+  const getHeader = (name: string): string | null => {
+    if ("headers" in req && req.headers && typeof (req.headers as any).get === "function") {
+      return (req.headers as Headers).get(name);
+    }
+    if (typeof (req as any).get === "function") {
+      return (req as any).get(name);
+    }
+    return null;
+  };
+
+  const cfConnectingIp = getHeader("cf-connecting-ip");
+  if (cfConnectingIp) return cfConnectingIp.trim();
+
+  const vercelForwardedFor = getHeader("x-vercel-forwarded-for");
+  if (vercelForwardedFor) return vercelForwardedFor.split(",")[0].trim();
+
+  const realIp = getHeader("x-real-ip");
+  if (realIp) return realIp.trim();
+
+  const forwarded = getHeader("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0].trim();
   }
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) {
-    return realIp.trim();
-  }
+
   return "127.0.0.1";
 }
 

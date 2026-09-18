@@ -85,7 +85,8 @@ export function JoinOrganization() {
 
     localStorage.setItem("active_org_id", res.id);
     const maxAge = 60 * 60 * 24 * 30;
-    document.cookie = `active_tenant_id=${res.id}; path=/; max-age=${maxAge}; SameSite=Lax; Secure`;
+    const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
+    document.cookie = `active_tenant_id=${res.id}; path=/; max-age=${maxAge}; SameSite=Lax${isSecure ? "; Secure" : ""}`;
 
     setIsSuccess(true);
 

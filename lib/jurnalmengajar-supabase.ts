@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const JURNALMENGAJAR_URL =
   process.env.NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_URL ||
@@ -18,6 +18,18 @@ export const jurnalMengajarSupabase = createClient(
 const JURNALMENGAJAR_SERVICE_ROLE_KEY =
   process.env.JURNALMENGAJAR_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
-export const jurnalMengajarSupabaseAdmin = JURNALMENGAJAR_SERVICE_ROLE_KEY
-  ? createClient(JURNALMENGAJAR_URL, JURNALMENGAJAR_SERVICE_ROLE_KEY)
-  : jurnalMengajarSupabase;
+let _adminClient: SupabaseClient | null = null;
+
+export const jurnalMengajarSupabaseAdmin = new Proxy({} as SupabaseClient, {
+  get(_target, prop) {
+    if (!JURNALMENGAJAR_SERVICE_ROLE_KEY || JURNALMENGAJAR_SERVICE_ROLE_KEY.includes("YOUR_")) {
+      throw new Error(
+        "JURNALMENGAJAR_SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SERVICE_ROLE_KEY is required for admin operations."
+      );
+    }
+    _adminClient ??= createClient(JURNALMENGAJAR_URL, JURNALMENGAJAR_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    return Reflect.get(_adminClient as object, prop);
+  }
+});

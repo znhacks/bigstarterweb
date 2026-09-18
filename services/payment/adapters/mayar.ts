@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import {
   PaymentProvider,
   CreateCheckoutSessionParams,
@@ -67,9 +68,12 @@ export class MayarAdapter implements PaymentProvider {
       );
     }
 
-    const token = req.headers.get("x-mayar-token");
+    const token = req.headers.get("x-mayar-token") || "";
+    const expectedToken = process.env.MAYAR_WEBHOOK_TOKEN;
 
-    if (token !== process.env.MAYAR_WEBHOOK_TOKEN) {
+    const tokenBuf = Buffer.from(token);
+    const expectedBuf = Buffer.from(expectedToken);
+    if (tokenBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(tokenBuf, expectedBuf)) {
       throw new Error("Unauthorized Mayar Webhook Token");
     }
 
