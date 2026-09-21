@@ -201,19 +201,27 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
       const grossAmount = amount || 0;
       const activeCurrency = currency || "IDR";
 
-      const calculatedTax =
-        taxAmount !== undefined
-          ? taxAmount
-          : providerName === "midtrans" || providerName === "xendit" || providerName === "mayar"
-            ? grossAmount * 0.11
-            : 0;
-
       const calculatedFee =
         feeAmount !== undefined
           ? feeAmount
           : calculateGatewayFee(grossAmount, providerName, activeCurrency);
 
-      const calculatedNet = Math.max(0, grossAmount - calculatedTax - calculatedFee);
+      let calculatedNet = grossAmount;
+      let calculatedTax = 0;
+
+      if (paymentOrder?.plan_amount) {
+        calculatedNet = Number(paymentOrder.plan_amount);
+        calculatedTax = Math.max(0, parseFloat((grossAmount - calculatedNet - calculatedFee).toFixed(2)));
+      } else {
+        if (providerName === "midtrans" || providerName === "xendit" || providerName === "mayar") {
+          const dpp = Math.round((grossAmount - calculatedFee) / 1.11);
+          calculatedTax = Math.max(0, parseFloat((grossAmount - calculatedFee - dpp).toFixed(2)));
+          calculatedNet = dpp;
+        } else {
+          calculatedTax = taxAmount !== undefined ? taxAmount : 0;
+          calculatedNet = Math.max(0, parseFloat((grossAmount - calculatedTax - calculatedFee).toFixed(2)));
+        }
+      }
 
       let amountInIdr: number | null = grossAmount;
       let exchangeRate: number | null = 1;

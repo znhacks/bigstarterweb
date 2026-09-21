@@ -44,3 +44,65 @@ export function calculateGatewayFee(
   const fixed = fee.fixed[currency] ?? fee.fixed["IDR"] ?? 0;
   return amount * fee.pct + fixed;
 }
+
+export interface BillingBreakdown {
+  baseAmount: number;
+  taxRate: number;
+  taxAmount: number;
+  feeAmount: number;
+  totalBuyerPays: number;
+  netAmount: number;
+  platformProfit: number;
+  tenantRevenue: number;
+}
+
+export const PLATFORM_PROFIT_SHARE_PCT = 0.20;
+
+export function calculateProfitShare(
+  netAmount: number,
+  profitPct: number = PLATFORM_PROFIT_SHARE_PCT
+) {
+  const platformProfit = Math.round(netAmount * profitPct * 100) / 100;
+  const tenantRevenue = Math.max(0, Math.round((netAmount - platformProfit) * 100) / 100);
+  return { platformProfit, tenantRevenue };
+}
+
+export function calculateCheckoutBreakdown(
+  baseAmount: number,
+  provider?: string | null,
+  currency: string = "IDR",
+  countryCode: string = "ID",
+  profitPct: number = PLATFORM_PROFIT_SHARE_PCT
+): BillingBreakdown {
+  const safeBase = Math.max(0, baseAmount);
+  const taxRate = getTaxRate(countryCode);
+  const taxAmount = Math.round(safeBase * taxRate);
+
+  const prov = (provider || "midtrans").toLowerCase().trim();
+  const feeRule = GATEWAY_FEES[prov] || { pct: 0, fixed: { IDR: 4000 } };
+  const fixedFee = feeRule.fixed[currency] ?? feeRule.fixed["IDR"] ?? 0;
+  const pctFee = feeRule.pct || 0;
+
+  let totalBuyerPays: number;
+  if (pctFee > 0 && pctFee < 1) {
+    totalBuyerPays = Math.ceil((safeBase + taxAmount + fixedFee) / (1 - pctFee));
+  } else {
+    totalBuyerPays = safeBase + taxAmount + fixedFee;
+  }
+
+  const feeAmount = Math.max(0, totalBuyerPays - safeBase - taxAmount);
+  const netAmount = safeBase;
+
+  const { platformProfit, tenantRevenue } = calculateProfitShare(netAmount, profitPct);
+
+  return {
+    baseAmount: safeBase,
+    taxRate,
+    taxAmount,
+    feeAmount,
+    totalBuyerPays,
+    netAmount,
+    platformProfit,
+    tenantRevenue
+  };
+}

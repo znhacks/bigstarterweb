@@ -9,6 +9,7 @@ import { couponRepository } from "@/supabase/repositories/coupons";
 import { paymentOrderRepository } from "@/supabase/repositories/payment-orders";
 import { convertToIdr } from "@/services/exchange-rate";
 import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
+import { calculateCheckoutBreakdown } from "@/config/billing-rates";
 
 async function convertToIdrSafe(amount: number, fromCurrency: string): Promise<number> {
   try {
@@ -166,6 +167,7 @@ export async function POST(req: Request) {
     }
 
     const secureFinalPrice = Math.max(1, parseFloat(finalChargeIdr.toFixed(2)));
+    const breakdown = calculateCheckoutBreakdown(secureFinalPrice, provider, "IDR", "ID");
 
     const paymentProvider = PaymentFactory.getProvider(provider);
 
@@ -191,9 +193,9 @@ export async function POST(req: Request) {
       planId,
       planName,
       interval,
-      baseAmount: chargeAmountIdr,
+      baseAmount: breakdown.baseAmount,
       currency: "IDR",
-      customPrice: secureFinalPrice,
+      customPrice: breakdown.totalBuyerPays,
       providerPriceId: providerPriceId || undefined,
       couponCode: couponCode ? couponCode.trim() : undefined,
       successUrl: successUrl || `${req.headers.get("origin")}/dashboard/pricing?success=true`,
@@ -218,11 +220,11 @@ export async function POST(req: Request) {
         interval,
         provider,
         provider_order_id: session.sessionId || null,
-        amount: secureFinalPrice,
+        amount: breakdown.totalBuyerPays,
         charge_currency: "IDR",
-        plan_amount: targetPrice,
+        plan_amount: breakdown.baseAmount,
         plan_currency: planCurrency,
-        amount_in_idr: secureFinalPrice,
+        amount_in_idr: breakdown.totalBuyerPays,
         coupon_code: couponCode ? couponCode.trim() : null,
         status: "pending"
       });

@@ -25,6 +25,7 @@ import { formatTransactionAmount } from "@/lib/i18n/currency";
 import { Input } from "@/components/ui/input";
 import { getLocaleMeta } from "@/config/i18n-culture";
 import { billingConfig } from "@/config/payment";
+import { calculateCheckoutBreakdown } from "@/config/billing-rates";
 
 const PROVIDER_LABELS: Record<string, { title: string; subtitle?: string; color: string }> = {
   stripe: { title: "Credit Card", subtitle: "Stripe Global Secure", color: "text-indigo-600" },
@@ -39,15 +40,26 @@ const PROVIDER_LABELS: Record<string, { title: string; subtitle?: string; color:
     title: "Midtrans",
     color: "text-sky-600"
   },
-  xendit: { title: "Xendit", color: "text-blue-600" },
-  mayar: { title: "Mayar.id", subtitle: "Instant Local QRIS/Transfer", color: "text-emerald-600" },
-  braintree: { title: "Braintree", subtitle: "PayPal Service Secure", color: "text-teal-600" }
+  xendit: {
+    title: "Xendit",
+    color: "text-blue-600"
+  },
+  mayar: {
+    title: "Mayar",
+    color: "text-emerald-600"
+  },
+  braintree: {
+    title: "Braintree",
+    subtitle: "PayPal Service Secure",
+    color: "text-teal-600"
+  }
 };
 
 export function OrganizationBilling({ initialEnabledProviders }: { initialEnabledProviders?: string[] }) {
   const tBilling = useTranslations("billing");
   const {
     locale,
+    targetCurrency,
     t,
     formatPrice,
     activeOrgId,
@@ -561,9 +573,17 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                 }
               }
 
-              const totalToPay = Math.max(
+              const basePlanPrice = Math.max(
                 1,
                 parseFloat((finalPrice - couponDiscountValue).toFixed(2))
+              );
+
+              const activeProv = selectedProvider || billingConfig.activeProvider;
+              const breakdown = calculateCheckoutBreakdown(
+                basePlanPrice,
+                activeProv,
+                targetCurrency || "IDR",
+                "ID"
               );
 
               return (
@@ -599,9 +619,23 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                       </div>
                     )}
 
+                    {breakdown.feeAmount > 0 && (
+                      <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                        <span>Biaya Transaksi & Gateway ({activeProv.toUpperCase()})</span>
+                        <span>+{formatPrice(breakdown.feeAmount)}</span>
+                      </div>
+                    )}
+
+                    {breakdown.taxAmount > 0 && (
+                      <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                        <span>Pajak (PPN {Math.round(breakdown.taxRate * 100)}%)</span>
+                        <span>+{formatPrice(breakdown.taxAmount)}</span>
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between border-t border-border pt-2 text-base font-bold text-foreground">
                       <span>{t("dialogPurchase.amountToPay")}</span>
-                      <span className="text-lg text-emerald-600">{formatPrice(totalToPay)}</span>
+                      <span className="text-lg text-emerald-600">{formatPrice(breakdown.totalBuyerPays)}</span>
                     </div>
                   </div>
 

@@ -169,9 +169,17 @@ export async function POST(req: Request) {
           await subscriptionRepo.query().insert(subPayload);
         }
 
-        const taxAmount = finalGrossAmount * 0.11;
         const feeAmount = 4000;
-        const netAmount = finalGrossAmount - taxAmount - feeAmount;
+        let netAmount = finalGrossAmount;
+        let taxAmount = 0;
+
+        if (order.plan_amount) {
+          netAmount = Number(order.plan_amount);
+          taxAmount = Math.max(0, parseFloat((finalGrossAmount - netAmount - feeAmount).toFixed(2)));
+        } else {
+          taxAmount = Math.round(finalGrossAmount * 0.11);
+          netAmount = Math.max(0, finalGrossAmount - taxAmount - feeAmount);
+        }
 
         await supabaseAdmin.from("transactions").upsert(
           {
