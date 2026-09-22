@@ -111,21 +111,21 @@ function SuperadminBillingDashboardView({
     () => [
       textCol<any>({
         key: "tenants_name",
-        header: "User",
+        header: "Tenant",
         cell: (tx) => (
           <span className="text-foreground font-semibold">
-            {tx.tenants?.name || "Unknown Tenant"}
+            {tx.tenants?.name || "Tenant Tidak Diketahui"}
           </span>
         )
       }),
       textCol<any>({
         key: "plan_name",
-        header: "Plan",
+        header: "Paket",
         cell: (tx) => tx.plan_name
       }),
       textCol<any>({
         key: "amount",
-        header: "Amount",
+        header: "Jumlah",
         cell: (tx) => (
           <span
             className={
@@ -161,7 +161,7 @@ function SuperadminBillingDashboardView({
         }
       }),
       actionCol<any>({
-        header: "Action",
+        header: "Aksi",
         enableSorting: false,
         cell: () => (
           <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" title="Lihat Invoice">
@@ -177,28 +177,28 @@ function SuperadminBillingDashboardView({
     () => [
       textCol<any>({
         key: "tenants_name",
-        header: "User",
+        header: "Tenant",
         cell: (sub) => (
           <span className="text-foreground font-semibold">
-            {sub.tenants?.name || "Unknown Tenant"}
+            {sub.tenants?.name || "Tenant Tidak Diketahui"}
           </span>
         )
       }),
       textCol<any>({
         key: "plan_id",
-        header: "Plan",
-        cell: (sub) => <span className="capitalize">{sub.plan_id || "Free"}</span>
+        header: "Paket",
+        cell: (sub) => <span className="capitalize">{sub.plan_id || "Gratis"}</span>
       }),
       textCol<any>({
         key: "type",
-        header: "Type",
+        header: "Tipe",
         cell: (sub) => {
           return sub.cancel_at_period_end ? (
-            <span className="font-medium text-red-500">Cancel</span>
+            <span className="font-medium text-red-500">Batal</span>
           ) : sub.interval === "year" ? (
-            <span className="font-medium text-purple-600">Yearly Renewal</span>
+            <span className="font-medium text-purple-600">Perpanjangan Tahunan</span>
           ) : (
-            <span className="font-medium text-emerald-600">New / Monthly</span>
+            <span className="font-medium text-emerald-600">Baru / Bulanan</span>
           );
         }
       }),
@@ -218,7 +218,7 @@ function SuperadminBillingDashboardView({
       }),
       textCol<any>({
         key: "starts_at",
-        header: "Date",
+        header: "Tanggal",
         cell: (sub) => {
           return new Date(sub.starts_at).toLocaleDateString(locale === "id" ? "id-ID" : "en-US");
         }
@@ -248,7 +248,7 @@ function SuperadminBillingDashboardView({
   return (
     <div className="mx-auto w-full space-y-3">
       <div className="flex flex-col gap-4 border-b border-dashed pb-6 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dashboard Billing</h1>
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dasbor Pembayaran & Langganan</h1>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <CalendarDateRangePicker date={date} setDate={setDate} className="w-full sm:w-[260px]" />
@@ -266,7 +266,7 @@ function SuperadminBillingDashboardView({
           <CardContent className="flex items-center justify-between">
             <div className="space-y-1">
               <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-                Total Revenue
+                Total Pendapatan
               </span>
               <h4 className="text-foreground text-xl font-bold tracking-tight">
                 {formatPrice(metrics.totalRev)}
@@ -282,7 +282,7 @@ function SuperadminBillingDashboardView({
           <CardContent className="flex items-center justify-between">
             <div className="space-y-1">
               <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-                MRR (Monthly)
+                MRR (Bulanan)
               </span>
               <h4 className="text-foreground text-xl font-bold tracking-tight">
                 {formatPrice(metrics.mrr)}
@@ -298,7 +298,7 @@ function SuperadminBillingDashboardView({
           <CardContent className="flex items-center justify-between">
             <div className="space-y-1">
               <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-                Active Subs
+                Langganan Aktif
               </span>
               <h4 className="text-foreground text-xl font-bold tracking-tight">
                 {metrics.activeSubsCount}
@@ -314,7 +314,7 @@ function SuperadminBillingDashboardView({
           <CardContent className="flex items-center justify-between">
             <div className="space-y-1">
               <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-                Canceled Subs
+                Langganan Batal
               </span>
               <h4 className="text-foreground text-xl font-bold tracking-tight">
                 {metrics.canceledSubsCount}
@@ -330,7 +330,7 @@ function SuperadminBillingDashboardView({
           <CardContent className="flex items-center justify-between">
             <div className="space-y-1">
               <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-                Failed Payments
+                Pembayaran Gagal
               </span>
               <h4 className="text-foreground text-xl font-bold tracking-tight">
                 {metrics.failedPaymentsCount}
@@ -346,7 +346,7 @@ function SuperadminBillingDashboardView({
       <Card className="">
         <CardHeader className="flex flex-col items-start justify-between gap-4 border-b border-dashed pb-4 md:flex-row md:items-center">
           <div className="space-y-0.5">
-            <CardTitle className="text-base font-bold">Revenue Analytics</CardTitle>
+            <CardTitle className="text-base font-bold">Analitik Pendapatan</CardTitle>
           </div>
           <div className="bg-muted/20 flex rounded-lg border p-1">
             <button
@@ -429,7 +429,7 @@ function SuperadminBillingDashboardView({
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <Card className="col-span-1 lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Subscription Activity Analytics</CardTitle>
+            <CardTitle className="text-base font-bold">Analitik Aktivitas Langganan</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-70 w-full">
@@ -466,7 +466,7 @@ function SuperadminBillingDashboardView({
 
         <Card className="">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Payment Gateway</CardTitle>
+            <CardTitle className="text-base font-bold">Metode Pembayaran</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center">
             <div className="h-55 w-full">
@@ -515,7 +515,7 @@ function SuperadminBillingDashboardView({
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Card className="">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Revenue by Plan</CardTitle>
+            <CardTitle className="text-base font-bold">Pendapatan per Paket</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-65 w-full">
@@ -557,7 +557,7 @@ function SuperadminBillingDashboardView({
 
         <Card className="">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Subscription Status Dist.</CardTitle>
+            <CardTitle className="text-base font-bold">Distribusi Status Langganan</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center">
             <div className="h-55 w-full">
@@ -602,13 +602,13 @@ function SuperadminBillingDashboardView({
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Recent Transactions</CardTitle>
+            <CardTitle className="text-base font-bold">Transaksi Terbaru</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <DataGrid
               table={txTable}
               columns={transactionColumns}
-              noResultsText="No transactions found.">
+              noResultsText="Tidak ada transaksi ditemukan.">
               <DataGridContent>
                 <DataGridTable />
               </DataGridContent>
@@ -618,13 +618,13 @@ function SuperadminBillingDashboardView({
 
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Recent Subscriptions</CardTitle>
+            <CardTitle className="text-base font-bold">Langganan Terbaru</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <DataGrid
               table={subTable}
               columns={subscriptionColumns}
-              noResultsText="No subscriptions found.">
+              noResultsText="Tidak ada data langganan ditemukan.">
               <DataGridContent>
                 <DataGridTable />
               </DataGridContent>

@@ -63,18 +63,26 @@ export function useSuperadminBilling() {
 
   // --- LOGIK FILTER DATA ---
   const filteredData = useMemo(() => {
-    const txs = transactions.filter((tx) => {
-      const txDate = new Date(tx.created_at);
-      let matchDate = true;
+    const tenantMap = new Map(subscriptions.map((s) => [s.tenant_id, s.tenants?.name]));
+    const txs = transactions
+      .filter((tx) => {
+        const txDate = new Date(tx.created_at);
+        let matchDate = true;
 
-      if (date?.from) {
-        const start = startOfDay(date.from);
-        const end = endOfDay(date.to ?? date.from);
-        matchDate = txDate >= start && txDate <= end;
-      }
+        if (date?.from) {
+          const start = startOfDay(date.from);
+          const end = endOfDay(date.to ?? date.from);
+          matchDate = txDate >= start && txDate <= end;
+        }
 
-      return matchDate;
-    });
+        return matchDate;
+      })
+      .map((tx) => ({
+        ...tx,
+        tenants: {
+          name: tenantMap.get(tx.tenant_id) || tx.tenants?.name || "Unknown Tenant"
+        }
+      }));
 
     return { txs, subs: subscriptions };
   }, [transactions, subscriptions, date]);

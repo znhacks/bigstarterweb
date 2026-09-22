@@ -22,7 +22,7 @@ import {
   ShieldAlert,
   CheckCircle2
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -85,13 +85,10 @@ function SuperadminMainDashboardView({
   subscriptionStatusData,
   tenantGrowthData,
   revenueByProviderData,
-  popularPlansData,
   recentTransactions,
   latestTenants,
-  expiringSubscriptions,
   couponStats,
   dbModelDistribution,
-  tenantStatusData,
   userStatusData,
   currencyDistribution,
   topPayingTenants,
@@ -111,18 +108,18 @@ function SuperadminMainDashboardView({
         header: ({ column }) => <DataGridColumnHeader column={column} title="Tenant" />,
         cell: ({ row }) => (
           <span className="text-foreground font-semibold">
-            {row.original.tenants?.name || "Unknown Tenant"}
+            {row.original.tenants?.name || "Tenant Tidak Diketahui"}
           </span>
         )
       },
       {
         accessorKey: "plan_name",
-        header: ({ column }) => <DataGridColumnHeader column={column} title="Plan" />,
+        header: ({ column }) => <DataGridColumnHeader column={column} title="Paket" />,
         cell: ({ row }) => <span className="text-muted-foreground">{row.original.plan_name}</span>
       },
       {
         accessorKey: "amount",
-        header: ({ column }) => <DataGridColumnHeader column={column} title="Amount" />,
+        header: ({ column }) => <DataGridColumnHeader column={column} title="Jumlah" />,
         cell: ({ row }) => {
           const tx = row.original;
           return (
@@ -137,7 +134,7 @@ function SuperadminMainDashboardView({
       },
       {
         accessorKey: "provider",
-        header: ({ column }) => <DataGridColumnHeader column={column} title="Provider" />,
+        header: ({ column }) => <DataGridColumnHeader column={column} title="Penyedia" />,
         cell: ({ row }) => (
           <span className="font-mono text-[10px] uppercase">
             {row.original.provider || "Manual"}
@@ -165,7 +162,7 @@ function SuperadminMainDashboardView({
       },
       {
         accessorKey: "created_at",
-        header: ({ column }) => <DataGridColumnHeader column={column} title="Date" />,
+        header: ({ column }) => <DataGridColumnHeader column={column} title="Tanggal" />,
         cell: ({ row }) => (
           <span className="text-muted-foreground">
             {new Date(row.original.created_at).toLocaleDateString(
@@ -200,89 +197,52 @@ function SuperadminMainDashboardView({
         <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dasbor Utama</h1>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* Active Subs */}
-        <Card className="sm:col-span-1 lg:col-span-2">
-          <CardContent className="flex items-center justify-between py-4">
-            <div className="space-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Langganan Aktif
-              </span>
-              <h4 className="text-foreground text-2xl font-extrabold">{metrics.activeSubs}</h4>
-              <p className="text-muted-foreground text-[9px]">Berlangganan aktif</p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600">
-              <CreditCard className="h-5 w-5" />
-            </div>
+        <Card className="py-2.5 gap-0">
+          <CardContent className="px-4 py-0">
+            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+              Langganan Aktif
+            </span>
+            <h4 className="text-foreground text-xl font-extrabold mt-1">{metrics.activeSubs}</h4>
           </CardContent>
         </Card>
 
         {/* Total Revenue */}
-        <Card className="sm:col-span-1 lg:col-span-2">
-          <CardContent className="flex items-center justify-between py-4">
-            <div className="space-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Total Pendapatan
-              </span>
-              <h4 className="text-2xl font-extrabold text-emerald-600">
-                {formatPrice(metrics.totalRevenue)}
-              </h4>
-              <p className="text-muted-foreground text-[9px]">Sistem penagihan bersih</p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
-              <DollarSign className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Plans */}
-        <Card className="sm:col-span-1 lg:col-span-2">
-          <CardContent className="flex items-center justify-between py-4">
-            <div className="space-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Paket Aktif
-              </span>
-              <h4 className="text-foreground text-xl font-bold">{metrics.activePlans} Paket</h4>
-              <p className="text-muted-foreground text-[9px]">Layanan aktif sistem</p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
-              <Database className="h-5 w-5" />
-            </div>
+        <Card className="py-2.5 gap-0">
+          <CardContent className="px-4 py-0">
+            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+              Total Pendapatan
+            </span>
+            <h4 className="text-xl font-extrabold text-emerald-600 mt-1">
+              {formatPrice(metrics.totalRevenue)}
+            </h4>
           </CardContent>
         </Card>
 
         {/* Transactions */}
-        <Card className="sm:col-span-1 lg:col-span-3">
-          <CardContent className="flex items-center justify-between py-4">
-            <div className="space-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Total Transaksi
-              </span>
-              <h4 className="text-foreground text-xl font-bold">{metrics.totalTransactions} Tx</h4>
-              <p className="text-muted-foreground text-[9px]">Transaksi keseluruhan</p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600">
-              <Activity className="h-5 w-5" />
-            </div>
+        <Card className="py-2.5 gap-0">
+          <CardContent className="px-4 py-0">
+            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+              Total Transaksi
+            </span>
+            <h4 className="text-foreground text-xl font-extrabold mt-1">
+              {metrics.totalTransactions} Tx
+            </h4>
           </CardContent>
         </Card>
 
         {/* Coupons */}
-        <Card className="sm:col-span-2 lg:col-span-3">
-          <CardContent className="flex items-center justify-between py-4">
-            <div className="space-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-                Kupon Aktif
-              </span>
-              <h4 className="text-foreground text-xl font-bold">{metrics.activeCoupons} Promo</h4>
-              <p className="text-muted-foreground text-[9px]">Kupon berlaku</p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-pink-500/10 text-pink-600">
-              <Ticket className="h-5 w-5" />
-            </div>
+        <Card className="py-2.5 gap-0">
+          <CardContent className="px-4 py-0">
+            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+              Kupon Aktif
+            </span>
+            <h4 className="text-foreground text-xl font-extrabold mt-1">
+              {metrics.activeCoupons} Promo
+            </h4>
           </CardContent>
         </Card>
-
       </div>
 
       {/* REVENUE CHART & SUBSCRIPTION STATUS ROW */}
@@ -290,12 +250,7 @@ function SuperadminMainDashboardView({
         {/* 2. Revenue Chart */}
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-col items-start justify-between gap-4 border-b pb-4 sm:flex-row sm:items-center">
-            <div>
-              <CardTitle className="text-base font-bold">Revenue Analytics</CardTitle>
-              <CardDescription>
-                Grafik pendapatan dari subscription.
-              </CardDescription>
-            </div>
+            <CardTitle className="text-base font-bold">Analitik Pendapatan</CardTitle>
             <div className="bg-muted/30 flex rounded-lg border p-0.5">
               {(["7d", "30d", "12m"] as const).map((filter) => (
                 <button
@@ -336,7 +291,7 @@ function SuperadminMainDashboardView({
                     tickFormatter={(val) => `${(val / 1000).toFixed(0)}k`}
                   />
                   <Tooltip
-                    formatter={(value: any) => [formatPrice(value), "Revenue"]}
+                    formatter={(value: any) => [formatPrice(value), "Pendapatan"]}
                     contentStyle={{
                       backgroundColor: "var(--background)",
                       borderColor: "var(--border)"
@@ -358,8 +313,7 @@ function SuperadminMainDashboardView({
         {/* 3. Subscription Overview (Pie Status) */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Subscription Status</CardTitle>
-            <CardDescription>Pembagian proporsi siklus langganan aktif.</CardDescription>
+            <CardTitle className="text-base font-bold">Status Langganan</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center pb-6">
             <div className="h-44 w-full">
@@ -377,7 +331,7 @@ function SuperadminMainDashboardView({
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(val: any) => [`${val} Subs`]} />
+                  <Tooltip formatter={(val: any) => [`${val} Langganan`]} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -399,13 +353,12 @@ function SuperadminMainDashboardView({
         </Card>
       </div>
 
-      {/* REVENUE BY PROVIDER */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-1">
+      {/* REVENUE BY PROVIDER & LATEST TENANTS */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* 4. Revenue by Provider */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Revenue by Provider</CardTitle>
-            <CardDescription>Akumulasi pendapatan bersih pintu pembayaran.</CardDescription>
+            <CardTitle className="text-base font-bold">Pendapatan per Penyedia</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center pb-6">
             <div className="h-44 w-full">
@@ -447,104 +400,54 @@ function SuperadminMainDashboardView({
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      {/* POPULAR PLANS & TENANT STATUS DISTRIBUTION */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {/* 6. Popular Plans */}
-        <Card className="lg:col-span-2">
+        {/* 8. LATEST TENANTS (List layout) */}
+        <Card>
           <CardHeader>
-            <CardTitle className="text-base font-bold">Popular Plans</CardTitle>
-            <CardDescription>
-              Rincian alokasi dan popularitas plan yang dipilih oleh tenant.
-            </CardDescription>
+            <CardTitle className="text-base font-bold">Tenant / Sekolah Terbaru</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64 w-full">
-              {popularPlansData.length === 0 ? (
-                <div className="text-muted-foreground flex h-full items-center justify-center text-xs">
-                  Tidak ada pendaftaran paket aktif
-                </div>
+            <div className="grid gap-3">
+              {latestTenants.length === 0 ? (
+                <p className="text-muted-foreground py-2 text-center text-xs">
+                  Belum ada tenant baru
+                </p>
               ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={popularPlansData} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-border/40" />
-                    <XAxis
-                      type="number"
-                      stroke="#888888"
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis
-                      dataKey="name"
-                      type="category"
-                      stroke="#888888"
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--background)",
-                        borderColor: "var(--border)"
-                      }}
-                    />
-                    <Bar dataKey="Count" name="Total Tenant" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                latestTenants.map((tenant) => (
+                  <div
+                    key={tenant.id}
+                    className="flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-secondary text-foreground flex h-9 w-9 items-center justify-center rounded-full font-bold">
+                        {tenant.name.substring(0, 2).toUpperCase()}
+                      </div>
+                      <div>
+                        <h4 className="text-foreground text-xs font-bold">{tenant.name}</h4>
+                        <p className="text-muted-foreground flex items-center gap-1 text-[10px]">
+                          <Clock className="h-3 w-3" /> {tenant.relativeTime}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-mono text-[9px] uppercase">
+                        {tenant.db_model}
+                      </Badge>
+                      <Badge className="bg-emerald-500/10 text-[9px] text-emerald-600 uppercase hover:bg-emerald-500/10">
+                        {tenant.status}
+                      </Badge>
+                    </div>
+                  </div>
+                ))
               )}
             </div>
           </CardContent>
         </Card>
-
-        {/* 12. Tenant Status Distribution */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader>
-            <CardTitle className="text-base font-bold">Tenant Status</CardTitle>
-            <CardDescription>Distribusi status hukum instansi organisasi.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center pb-6">
-            <div className="h-44 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={tenantStatusData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={45}
-                    outerRadius={65}
-                    paddingAngle={3}
-                    dataKey="value">
-                    {tenantStatusData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[10px]">
-              {tenantStatusData.map((entry, index) => (
-                <div key={entry.name} className="flex items-center gap-1">
-                  <div
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: COLORS[index % COLORS.length] }}
-                  />
-                  <span className="text-foreground font-semibold uppercase">{entry.name}</span>
-                  <span className="text-muted-foreground">({entry.value})</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
-      {/* 7. RECENT TRANSACTIONS — now the reusable DataGrid instead of a raw <table> */}
+      {/* 7. RECENT TRANSACTIONS */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-bold">Recent Transactions</CardTitle>
-          <CardDescription>Catatan aliran dana terverifikasi pada sistem.</CardDescription>
+          <CardTitle className="text-base font-bold">Transaksi Terbaru</CardTitle>
         </CardHeader>
         <CardContent>
           <DataGrid
@@ -558,106 +461,12 @@ function SuperadminMainDashboardView({
         </CardContent>
       </Card>
 
-      {/* 8. LATEST TENANTS (List layout) */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-bold">Latest Tenants</CardTitle>
-          <CardDescription>Organisasi instansi yang baru terdaftar.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3">
-            {latestTenants.length === 0 ? (
-              <p className="text-muted-foreground py-2 text-center text-xs">
-                Belum ada tenant baru
-              </p>
-            ) : (
-              latestTenants.map((tenant) => (
-                <div
-                  key={tenant.id}
-                  className="flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-secondary text-foreground flex h-9 w-9 items-center justify-center rounded-full font-bold">
-                      {tenant.name.substring(0, 2).toUpperCase()}
-                    </div>
-                    <div>
-                      <h4 className="text-foreground text-xs font-bold">{tenant.name}</h4>
-                      <p className="text-muted-foreground flex items-center gap-1 text-[10px]">
-                        <Clock className="h-3 w-3" /> {tenant.relativeTime}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="font-mono text-[9px] uppercase">
-                      {tenant.db_model}
-                    </Badge>
-                    <Badge className="bg-emerald-500/10 text-[9px] text-emerald-600 uppercase hover:bg-emerald-500/10">
-                      {tenant.status}
-                    </Badge>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 9. EXPIRING SUBSCRIPTIONS */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-bold">
-            Expiring Subscriptions (Next 7 Days)
-          </CardTitle>
-          <CardDescription>Siklus langganan yang akan segera berakhir.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="text-muted-foreground border-b font-semibold">
-                  <th className="py-2">Tenant</th>
-                  <th className="py-2">Plan</th>
-                  <th className="py-2">Expired At</th>
-                  <th className="py-2">Time Left</th>
-                </tr>
-              </thead>
-              <tbody>
-                {expiringSubscriptions.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="text-muted-foreground py-6 text-center">
-                      Tidak ada subscription yang kedaluwarsa dalam 7 hari kedepan.
-                    </td>
-                  </tr>
-                ) : (
-                  expiringSubscriptions.map((sub) => (
-                    <tr key={sub.id} className="border-b last:border-0">
-                      <td className="text-foreground py-2.5 font-bold">{sub.tenantName}</td>
-                      <td className="py-2.5 font-mono">{sub.planId}</td>
-                      <td className="text-muted-foreground py-2.5">
-                        {new Date(sub.endsAt).toLocaleDateString(
-                          locale === "id" ? "id-ID" : "en-US"
-                        )}
-                      </td>
-                      <td className="py-2.5">
-                        <Badge variant="destructive" className="text-[9px] font-bold uppercase">
-                          {sub.daysLeft} days left
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* TOP PAYING TENANTS & COUPON STATS ROW */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* 15. Top Paying Tenant */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-bold">Top Customers</CardTitle>
-            <CardDescription>Tenant penyumbang pendapatan terbesar.</CardDescription>
+            <CardTitle className="text-base font-bold">Pelanggan Teratas</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {topPayingTenants.length === 0 ? (
@@ -687,13 +496,12 @@ function SuperadminMainDashboardView({
         {/* 10. Coupon Usage */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-bold">Coupon Usage & Analytics</CardTitle>
-            <CardDescription>Statistik kode promo diskon aktif.</CardDescription>
+            <CardTitle className="text-base font-bold">Penggunaan & Analitik Kupon</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-4">
             <div className="rounded-lg border p-3 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
-                SUM Redeemed
+                Total Digunakan
               </span>
               <h5 className="text-foreground mt-1 text-xl font-extrabold">
                 {couponStats.totalRedeemed}x
@@ -701,7 +509,7 @@ function SuperadminMainDashboardView({
             </div>
             <div className="rounded-lg border p-3 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
-                Most Used Coupon
+                Kupon Terpopuler
               </span>
               <h5 className="text-foreground mt-1 truncate text-xs font-extrabold">
                 {couponStats.mostUsed}
@@ -709,7 +517,7 @@ function SuperadminMainDashboardView({
             </div>
             <div className="rounded-lg border p-3 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
-                Unused Coupons
+                Kupon Belum Dipakai
               </span>
               <h5 className="text-foreground mt-1 text-xl font-extrabold">
                 {couponStats.unusedCount}
@@ -717,7 +525,7 @@ function SuperadminMainDashboardView({
             </div>
             <div className="rounded-lg border p-3 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
-                Expired Coupons
+                Kupon Kedaluwarsa
               </span>
               <h5 className="mt-1 text-xl font-extrabold text-red-500">
                 {couponStats.expiredCount}
@@ -731,7 +539,7 @@ function SuperadminMainDashboardView({
         {/* 11. Database Model Distribution */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-bold">Database Distribution</CardTitle>
+            <CardTitle className="text-base font-bold">Distribusi Database</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {dbModelDistribution.map((item, index) => (
@@ -759,24 +567,24 @@ function SuperadminMainDashboardView({
         {/* 13. User Status */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
-            <CardTitle className="text-base font-bold">User Status Metrics</CardTitle>
+            <CardTitle className="text-base font-bold">Metrik Status Pengguna</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 pb-6">
             <div className="rounded-lg border p-2.5 text-center">
-              <span className="text-muted-foreground text-[9px] font-bold uppercase">Active</span>
+              <span className="text-muted-foreground text-[9px] font-bold uppercase">Aktif</span>
               <h6 className="text-foreground mt-0.5 text-lg font-bold">{userStatusData.active}</h6>
             </div>
             <div className="rounded-lg border p-2.5 text-center">
-              <span className="text-muted-foreground text-[9px] font-bold uppercase">Deleted</span>
+              <span className="text-muted-foreground text-[9px] font-bold uppercase">Dihapus</span>
               <h6 className="text-foreground mt-0.5 text-lg font-bold">{userStatusData.deleted}</h6>
             </div>
             <div className="rounded-lg border p-2.5 text-center">
-              <span className="text-muted-foreground text-[9px] font-bold uppercase">Banned</span>
+              <span className="text-muted-foreground text-[9px] font-bold uppercase">Diblokir</span>
               <h6 className="mt-0.5 text-lg font-bold text-red-500">{userStatusData.banned}</h6>
             </div>
             <div className="rounded-lg border p-2.5 text-center">
               <span className="text-muted-foreground text-[9px] font-bold uppercase">
-                Banned Current
+                Sedang Diblokir
               </span>
               <h6 className="mt-0.5 text-lg font-bold text-red-600">
                 {userStatusData.currentlyBanned}

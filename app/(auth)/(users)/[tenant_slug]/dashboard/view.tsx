@@ -44,10 +44,10 @@ function UserWorkspaceDashboardView({
   getRelativeTime,
   reloadWorkspaceData
 }: ReturnType<typeof useUserWorkspaceDashboard>) {
-  const isId = locale === "id";
+  const isId = true; // Always Indonesian
 
   const formatPrice = (amount: number, currency?: string) =>
-    formatCurrency(amount, locale, { currencyCode: currency ?? activeTenant?.currency ?? "USD" });
+    formatCurrency(amount, "id", { currencyCode: currency ?? activeTenant?.currency ?? "IDR" });
 
   if (isLoading) {
     return (
@@ -55,7 +55,7 @@ function UserWorkspaceDashboardView({
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="text-primary h-8 w-8 animate-spin" />
           <p className="text-muted-foreground text-xs font-medium">
-            {isId ? "Memuat dasbor workspace..." : "Loading workspace dashboard..."}
+            Memuat dasbor workspace...
           </p>
         </div>
       </div>
@@ -64,7 +64,7 @@ function UserWorkspaceDashboardView({
 
   const tenantSlug = activeTenant?.slug || "";
   const activeMembership = memberships.find((m) => m.tenant_id === activeTenant?.id);
-  const userRole = activeMembership?.roles?.name || (isId ? "Anggota" : "Member");
+  const userRole = activeMembership?.roles?.name || "Anggota";
 
 
   return (
@@ -77,7 +77,7 @@ function UserWorkspaceDashboardView({
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
-                {isId ? "Selamat datang," : "Welcome,"} {profile?.full_name || (isId ? "Anggota Workspace" : "Workspace Member")}
+                Selamat datang, {profile?.full_name || "Anggota Workspace"}
               </h1>
             </div>
 
@@ -100,13 +100,13 @@ function UserWorkspaceDashboardView({
             <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
                 <CardTitle className="text-base font-bold">
-                  {isId ? "Riwayat transaksi" : "Recent Invoices & Transactions"}
+                  Riwayat Transaksi
                 </CardTitle>
               </div>
               {tenantSlug && (
                 <Button asChild variant="ghost" size="sm" className="gap-1 text-xs">
                   <Link href={`/${tenantSlug}/organization/history-billing`}>
-                    {isId ? "Lihat Semua" : "View All"} <ArrowUpRight className="h-3.5 w-3.5" />
+                    Lihat Semua <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </Button>
               )}
@@ -116,10 +116,10 @@ function UserWorkspaceDashboardView({
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="text-muted-foreground border-b font-semibold">
-                      <th className="py-2.5">{isId ? "Tanggal" : "Date"}</th>
-                      <th className="py-2.5">{isId ? "Deskripsi" : "Description"}</th>
-                      <th className="py-2.5">{isId ? "Jumlah" : "Amount"}</th>
-                      <th className="py-2.5">{isId ? "Status" : "Status"}</th>
+                      <th className="py-2.5">Tanggal</th>
+                      <th className="py-2.5">Deskripsi</th>
+                      <th className="py-2.5">Jumlah</th>
+                      <th className="py-2.5">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -128,7 +128,7 @@ function UserWorkspaceDashboardView({
                         <td colSpan={4} className="py-8 text-center text-muted-foreground">
                           <div className="flex flex-col items-center gap-1.5">
                             <Receipt className="h-6 w-6 text-muted-foreground/60" />
-                            <span>{isId ? "Belum ada riwayat transaksi." : "No transaction records registered yet."}</span>
+                            <span>Belum ada riwayat transaksi.</span>
                           </div>
                         </td>
                       </tr>
@@ -142,9 +142,7 @@ function UserWorkspaceDashboardView({
                             key={tx.id}
                             className="hover:bg-muted/20 border-b transition last:border-0">
                             <td className="text-muted-foreground py-3 font-mono">
-                              {new Date(tx.created_at).toLocaleDateString(
-                                locale === "id" ? "id-ID" : "en-US"
-                              )}
+                              {new Date(tx.created_at).toLocaleDateString("id-ID")}
                             </td>
                             <td className="text-foreground py-3 font-semibold">{tx.plan_name}</td>
                             <td className="text-foreground py-3 font-bold font-mono">
@@ -173,11 +171,11 @@ function UserWorkspaceDashboardView({
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
-                <CardTitle className="text-base font-bold">{isId ? "Tim pengelola" : "Workspace Team Members"}</CardTitle>
+                <CardTitle className="text-base font-bold">Tim Pengelola Workspace</CardTitle>
               </div>
               {tenantSlug && (
                 <Button asChild variant="ghost" size="sm" className="h-8 text-xs px-2">
-                  <Link href={`/${tenantSlug}/organization/member`}>{isId ? "Kelola Anggota" : "Manage Members"}</Link>
+                  <Link href={`/${tenantSlug}/organization/member`}>Kelola Anggota</Link>
                 </Button>
               )}
             </CardHeader>
@@ -185,7 +183,7 @@ function UserWorkspaceDashboardView({
               <div className="max-h-[280px] space-y-3 overflow-y-auto pr-1">
                 {tenantMembers.length === 0 ? (
                   <p className="py-4 text-center text-muted-foreground text-xs">
-                    {isId ? "Tidak ada anggota tim ditemukan" : "No team members found"}
+                    Tidak ada anggota tim ditemukan
                   </p>
                 ) : (
                   tenantMembers.map((member) => {
@@ -193,7 +191,7 @@ function UserWorkspaceDashboardView({
                       member.profiles?.full_name ||
                       member.profiles?.name ||
                       (member.user_id === profile?.id ? profile?.full_name : null) ||
-                      (isId ? "Anggota Workspace" : "Workspace Member");
+                      "Anggota Workspace";
                     const initials = memberName
                       .split(" ")
                       .map((n: string) => n[0])
@@ -221,7 +219,7 @@ function UserWorkspaceDashboardView({
                           </div>
                         </div>
                         <Badge variant="outline" className="text-[10px] uppercase font-semibold shrink-0">
-                          {member.roles?.name || (isId ? "Anggota" : "Member")}
+                          {member.roles?.name || "Anggota"}
                         </Badge>
                       </div>
                     );
@@ -233,7 +231,7 @@ function UserWorkspaceDashboardView({
           {/* Recent Activity Feed */}
           <Card>
             <CardHeader className="border-b pb-4">
-              <CardTitle className="text-base font-bold">{isId ? "Aktivitas Terbaru" : "Recent Activities"}</CardTitle>
+              <CardTitle className="text-base font-bold">Aktivitas Terbaru</CardTitle>
             </CardHeader>
             <CardContent className="pt-4">
               <div className="space-y-3.5">
@@ -263,16 +261,16 @@ function UserWorkspaceDashboardView({
           <Card>
             <CardHeader className="border-b pb-4">
               <CardTitle className="text-base font-bold">
-                {isId ? "Rincian Langganan" : "Subscription Details"}
+                Rincian Langganan
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               {tenantSubscription ? (
                 <div className="space-y-3 text-xs">
                   <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">{isId ? "Paket" : "Plan"}</span>
+                    <span className="text-muted-foreground">Paket</span>
                     <Badge variant="outline" className="font-bold uppercase">
-                      {tenantSubscription.plan_id || (isId ? "Gratis" : "Free")}
+                      {tenantSubscription.plan_id || "Gratis"}
                     </Badge>
                   </div>
 
@@ -288,40 +286,36 @@ function UserWorkspaceDashboardView({
                   </div>
 
                   <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">{isId ? "Tanggal Berlangganan" : "Subscription Date"}</span>
+                    <span className="text-muted-foreground">Tanggal Berlangganan</span>
                     <span className="text-foreground font-medium">
                       {tenantSubscription.created_at
-                        ? new Date(tenantSubscription.created_at).toLocaleDateString(
-                          locale === "id" ? "id-ID" : "en-US"
-                        )
+                        ? new Date(tenantSubscription.created_at).toLocaleDateString("id-ID")
                         : "-"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">{isId ? "Tanggal Berakhir" : "End Date"}</span>
+                    <span className="text-muted-foreground">Tanggal Berakhir</span>
                     <span className="text-foreground font-medium">
                       {tenantSubscription.ends_at
-                        ? new Date(tenantSubscription.ends_at).toLocaleDateString(
-                          locale === "id" ? "id-ID" : "en-US"
-                        )
-                        : (isId ? "Seumur Hidup / Tanpa Batas" : "Lifetime / Unlimited")}
+                        ? new Date(tenantSubscription.ends_at).toLocaleDateString("id-ID")
+                        : "Seumur Hidup / Tanpa Batas"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between pb-1">
-                    <span className="text-muted-foreground">{isId ? "Perpanjang Otomatis" : "Auto-Renew"}</span>
+                    <span className="text-muted-foreground">Perpanjang Otomatis</span>
                     <Badge
                       variant={tenantSubscription.cancel_at_period_end ? "destructive" : "secondary"}
                       className="text-[10px]">
-                      {tenantSubscription.cancel_at_period_end ? (isId ? "Nonaktif" : "Disabled") : (isId ? "Aktif" : "Enabled")}
+                      {tenantSubscription.cancel_at_period_end ? "Nonaktif" : "Aktif"}
                     </Badge>
                   </div>
 
                   {tenantSlug && (
                     <Button asChild className="w-full text-xs font-semibold gap-1 mt-2" size="sm">
                       <Link href={`/${tenantSlug}/pricing`}>
-                        <Zap className="h-3.5 w-3.5" /> {isId ? "Kelola / Tingkatkan Paket" : "Manage / Upgrade Plan"}
+                        <Zap className="h-3.5 w-3.5" /> Kelola / Tingkatkan Paket
                       </Link>
                     </Button>
                   )}
@@ -329,12 +323,12 @@ function UserWorkspaceDashboardView({
               ) : (
                 <div className="space-y-3 py-4 text-center">
                   <p className="text-muted-foreground text-xs">
-                    {isId ? "Tidak ada langganan berbayar yang aktif." : "No paid subscription currently active."}
+                    Tidak ada langganan berbayar yang aktif.
                   </p>
                   {tenantSlug && (
                     <Button asChild size="sm" className="w-full text-xs font-semibold gap-1">
                       <Link href={`/${tenantSlug}/pricing`}>
-                        <Zap className="h-3.5 w-3.5" /> {isId ? "Tingkatkan Paket" : "Upgrade Plan"}
+                        <Zap className="h-3.5 w-3.5" /> Tingkatkan Paket
                       </Link>
                     </Button>
                   )}
@@ -346,7 +340,7 @@ function UserWorkspaceDashboardView({
           {/* Memberships / Workspaces list */}
           <Card>
             <CardHeader className="border-b pb-4">
-              <CardTitle className="text-base font-bold">{isId ? "Sekolah Anda" : "Your Workspaces"}</CardTitle>
+              <CardTitle className="text-base font-bold">Sekolah Anda</CardTitle>
             </CardHeader>
             <CardContent className="pt-4">
               <div className="space-y-2.5">
@@ -364,17 +358,17 @@ function UserWorkspaceDashboardView({
                           </span>
                           {isActive && (
                             <Badge className="text-[9px] py-0 px-1 bg-primary text-primary-foreground">
-                              {isId ? "Aktif" : "Active"}
+                              Aktif
                             </Badge>
                           )}
                         </div>
                         <p className="text-muted-foreground text-[10px]">
-                          Role: <span className="font-semibold">{m.roles?.name || (isId ? "Anggota" : "Member")}</span>
+                          Role: <span className="font-semibold">{m.roles?.name || "Anggota"}</span>
                         </p>
                       </div>
                       {m.tenants?.slug && !isActive && (
                         <Button asChild variant="ghost" size="sm" className="h-7 text-[11px] px-2">
-                          <Link href={`/${m.tenants.slug}/dashboard`}>{isId ? "Pindah" : "Switch"}</Link>
+                          <Link href={`/${m.tenants.slug}/dashboard`}>Pindah</Link>
                         </Button>
                       )}
                     </div>

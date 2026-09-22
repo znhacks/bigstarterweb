@@ -311,11 +311,20 @@ export function useSuperadminMainDashboard() {
   }, [subscriptions]);
 
   // ==========================================
-  // 7. RECENT TRANSACTIONS (LIMIT 20)
+  // 7. RECENT TRANSACTIONS (LIMIT 10)
   // ==========================================
   const recentTransactions = useMemo(() => {
-    return transactions.slice(0, 10);
-  }, [transactions]);
+    const tenantMap = new Map(tenants.map((t) => [t.id, t.name]));
+    return transactions.slice(0, 10).map((tx) => ({
+      ...tx,
+      tenants: {
+        name:
+          tenantMap.get(tx.tenant_id) ||
+          (typeof tx.tenants === "object" && tx.tenants?.name) ||
+          "Unknown Tenant"
+      }
+    }));
+  }, [transactions, tenants]);
 
   // ==========================================
   // 8. LATEST TENANTS
@@ -441,6 +450,7 @@ export function useSuperadminMainDashboard() {
   // 15. TOP PAYING TENANTS
   // ==========================================
   const topPayingTenants = useMemo(() => {
+    const tenantMap = new Map(tenants.map((t) => [t.id, t.name]));
     const map: { [key: string]: { name: string; totalPaid: number } } = {};
     transactions
       .filter((tx) =>
@@ -448,7 +458,10 @@ export function useSuperadminMainDashboard() {
       )
       .forEach((tx) => {
         const tId = tx.tenant_id;
-        const tenantName = tx.tenants?.name || "Unknown Tenant";
+        const tenantName =
+          tenantMap.get(tId) ||
+          (typeof tx.tenants === "object" && tx.tenants?.name) ||
+          "Unknown Tenant";
         const amt = Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
 
         if (!map[tId]) {
@@ -460,7 +473,7 @@ export function useSuperadminMainDashboard() {
     return Object.values(map)
       .sort((a, b) => b.totalPaid - a.totalPaid)
       .slice(0, 5);
-  }, [transactions]);
+  }, [transactions, tenants]);
 
   // ==========================================
   // 17. NOTIFICATION PANEL DATA
