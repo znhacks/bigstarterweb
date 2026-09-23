@@ -404,7 +404,7 @@ function SuperadminMainDashboardView({
         {/* 8. LATEST TENANTS (List layout) */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-bold">Tenant / Sekolah Terbaru</CardTitle>
+            <CardTitle className="text-base font-bold">Sekolah Terbaru</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-3">

@@ -244,20 +244,24 @@ export function createSelectColumn<TData>(): ColumnDef<TData, unknown> {
   return {
     id: "select",
     header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-      />
+      <div onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      </div>
     ),
     cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
+      <div onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      </div>
     ),
     enableSorting: false,
     enableHiding: false
@@ -600,27 +604,33 @@ export function selectCol<T>(opts?: SelectColOpts<T>): ColumnDef<T> {
     header: opts?.header
       ? ({ column }) => <DataGridColumnHeader column={column} title={opts.header!} />
       : ({ table }) => (
-          <Checkbox
-            checked={
-              table.getIsAllPageRowsSelected() ||
-              (table.getIsSomePageRowsSelected() && "indeterminate")
-            }
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label="Select all"
-          />
+          <div onClick={(e) => e.stopPropagation()}>
+            <Checkbox
+              checked={
+                table.getIsAllPageRowsSelected() ||
+                (table.getIsSomePageRowsSelected() && "indeterminate")
+              }
+              onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+              aria-label="Select all"
+            />
+          </div>
         ),
     meta: { width: opts?.width, label: opts?.header || "Select" },
     enableSorting: opts?.enableSorting ?? false,
     enableHiding: opts?.enableHiding ?? false,
     enableGlobalFilter: false,
     cell: opts?.cell
-      ? ({ row }) => opts.cell!(row.original as T)
+      ? ({ row }) => (
+          <div onClick={(e) => e.stopPropagation()}>{opts.cell!(row.original as T)}</div>
+        )
       : ({ row }) => (
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
-          />
+          <div onClick={(e) => e.stopPropagation()}>
+            <Checkbox
+              checked={row.getIsSelected()}
+              onCheckedChange={(value) => row.toggleSelected(!!value)}
+              aria-label="Select row"
+            />
+          </div>
         )
   };
 }
@@ -728,7 +738,11 @@ export function actionCol<T>(opts: ActionColOpts<T>): ColumnDef<T> {
     enableSorting: false,
     enableHiding: false,
     enableGlobalFilter: false,
-    cell: ({ row }) => <div className="text-end">{opts.cell(row.original as T)}</div>
+    cell: ({ row }) => (
+      <div className="text-end" onClick={(e) => e.stopPropagation()}>
+        {opts.cell(row.original as T)}
+      </div>
+    )
   };
 }
 

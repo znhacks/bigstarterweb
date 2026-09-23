@@ -95,7 +95,7 @@
         "description": "Lacak pendapatan, langganan, dan aktivitas tim dengan antarmuka modern."
       },
       "users": {
-        "title": "Pengguna Superadmin",
+        "title": "Pengguna JM-Panel",
         "description": "Kelola, lihat, dan awasi semua profil pengguna terdaftar dan keanggotaan organisasi."
       },
       "organizations": {
@@ -781,7 +781,7 @@
   },
   "superadmin": {
     "users": {
-      "title": "Pengguna Superadmin",
+      "title": "Pengguna JM-Panel",
       "desc": "Kelola, lihat, dan awasi semua profil pengguna terdaftar dan keanggotaan organisasi.",
       "roles": {
         "superadmin": "Superadmin",

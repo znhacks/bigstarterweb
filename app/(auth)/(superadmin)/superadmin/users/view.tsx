@@ -147,24 +147,9 @@ export default function UsersDataTable({ data: initialData }: { data?: User[] })
   } = useUsersDataTableLogic(initialData);
 
   const [activeUserDetail, setActiveUserDetail] = React.useState<User | null>(null);
-  const selectColumn = React.useMemo(() => {
-    const baseCol = createSelectColumn<User>();
-    return {
-      ...baseCol,
-      cell: (props: any) => {
-        const originalCell = baseCol.cell;
-        return (
-          <div onClick={(e) => e.stopPropagation()}>
-            {typeof originalCell === "function" ? originalCell(props) : null}
-          </div>
-        );
-      }
-    };
-  }, []);
-
   const columns = React.useMemo<ColumnDef<User, unknown>[]>(
     () => [
-      selectColumn,
+      createSelectColumn<User>(),
       textCol<User>({
         key: "name",
         header: t("headers.name"),
@@ -254,25 +239,48 @@ export default function UsersDataTable({ data: initialData }: { data?: User[] })
         cell: (row) => (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => e.stopPropagation()}>
                 <MoreVertical />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem className="cursor-pointer" onClick={() => setActiveUserDetail(row)}>
+            <DropdownMenuContent
+              align="end"
+              onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveUserDetail(row);
+                }}>
                 {t("actions.view")}
               </DropdownMenuItem>
               {row.accountStatus === "banned" ? (
-                <DropdownMenuItem className="cursor-pointer" onClick={() => handleUnban(row.dbId)}>
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleUnban(row.dbId);
+                  }}>
                   {t("actions.unban")}
                 </DropdownMenuItem>
               ) : (
-                <DropdownMenuItem className="cursor-pointer" onClick={() => handleBan(row)}>
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleBan(row);
+                  }}>
                   {t("actions.ban")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
-                onClick={() => handleDeleteRow(row)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteRow(row);
+                }}
                 className="text-destructive focus:text-destructive cursor-pointer">
                 {t("actions.delete")}
               </DropdownMenuItem>
