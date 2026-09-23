@@ -358,7 +358,7 @@ function SuperadminMainDashboardView({
         {/* 4. Revenue by Provider */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Pendapatan per Penyedia</CardTitle>
+            <CardTitle className="text-base font-bold">Pendapatan per provider</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center pb-6">
             <div className="h-44 w-full">
@@ -496,7 +496,7 @@ function SuperadminMainDashboardView({
         {/* 10. Coupon Usage */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-bold">Penggunaan & Analitik Kupon</CardTitle>
+            <CardTitle className="text-base font-bold">Status Kupon</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-4">
             <div className="rounded-lg border p-3 text-center">
@@ -567,7 +567,7 @@ function SuperadminMainDashboardView({
         {/* 13. User Status */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Metrik Status Pengguna</CardTitle>
+            <CardTitle className="text-base font-bold">Status Pengguna</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 pb-6">
             <div className="rounded-lg border p-2.5 text-center">
@@ -579,14 +579,16 @@ function SuperadminMainDashboardView({
               <h6 className="text-foreground mt-0.5 text-lg font-bold">{userStatusData.deleted}</h6>
             </div>
             <div className="rounded-lg border p-2.5 text-center">
-              <span className="text-muted-foreground text-[9px] font-bold uppercase">Diblokir</span>
+              <span className="text-muted-foreground text-[9px] font-bold uppercase">
+                Blokir Permanen
+              </span>
               <h6 className="mt-0.5 text-lg font-bold text-red-500">{userStatusData.banned}</h6>
             </div>
             <div className="rounded-lg border p-2.5 text-center">
               <span className="text-muted-foreground text-[9px] font-bold uppercase">
-                Sedang Diblokir
+                Blokir Sementara
               </span>
-              <h6 className="mt-0.5 text-lg font-bold text-red-600">
+              <h6 className="mt-0.5 text-lg font-bold text-amber-500">
                 {userStatusData.currentlyBanned}
               </h6>
             </div>

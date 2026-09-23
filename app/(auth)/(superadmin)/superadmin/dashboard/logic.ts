@@ -416,15 +416,15 @@ export function useSuperadminMainDashboard() {
     return Object.entries(counts).map(([name, value]) => ({ name: name.toUpperCase(), value }));
   }, [tenants]);
 
-  // ==========================================
-  // 13. USER STATUS
-  // ==========================================
   const userStatusData = useMemo(() => {
     const active = profiles.filter((p) => p.status === "active" && !p.deleted_at).length;
     const deleted = profiles.filter((p) => p.status === "deleted" || p.deleted_at).length;
-    const banned = profiles.filter((p) => p.status === "banned").length;
-
+    
     const now = new Date();
+    // Blokir Permanen: berstatus banned tanpa batasan waktu (banned_until null)
+    const banned = profiles.filter((p) => p.status === "banned" && !p.banned_until).length;
+
+    // Blokir Sementara: memiliki tanggal banned_until yang masih aktif
     const currentlyBanned = profiles.filter(
       (p) => p.banned_until && isAfter(new Date(p.banned_until), now)
     ).length;
