@@ -257,9 +257,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
 
       const txRepo = await transactionRepository(supabaseAdmin);
       const { data: existingTx } = await txRepo.query()
-        .select("id")
+        .select("id, status")
         .eq("order_id", resolvedOrderId)
         .maybeSingle();
+
+      // [IDEMPOTENCY] Jika order ini sudah berstatus paid, cegah pemrosesan ulang/double charge
+      if (paymentOrder?.status === "paid" || existingTx?.status === "paid") {
+        console.log(`[webhook] Idempotency: Order ${resolvedOrderId} sudah pernah diproses (status: paid). Melewati proses ulang.`);
+        return NextResponse.json({ received: true, already_processed: true });
+      }
 
       const txPayload = {
         tenant_id: tenantId,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Check, Building2 } from "lucide-react";
 
@@ -42,7 +42,7 @@ function formatPrice(amount: string, currency: string) {
 
 export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUrl }: Props) {
   const t = useTranslations("landing");
-  const locale = "id";
+  const locale = useLocale() || "id";
   const [category, setCategory] = useState<"standard" | "enterprise">("standard");
   const [isYearly, setIsYearly] = useState(false);
   const interval = isYearly ? "yearly" : "monthly";

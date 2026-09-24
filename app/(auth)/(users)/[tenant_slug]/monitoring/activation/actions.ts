@@ -8,6 +8,15 @@ import crypto from "crypto";
 
 export type CodeTier = "free" | "pro" | "ultra";
 
+export function resolveTier(planId?: string | null): CodeTier | "enterprise" {
+  if (!planId) return "free";
+  const normalized = planId.toLowerCase().trim();
+  if (normalized === "enterprise" || normalized.startsWith("enterprise")) return "enterprise";
+  if (normalized === "ultra" || normalized.startsWith("ultra")) return "ultra";
+  if (normalized === "pro" || normalized.startsWith("pro")) return "pro";
+  return "free";
+}
+
 export async function generateJurnalActivationCode(
   tenantSlug: string, 
   planType: CodeTier = "free"
@@ -45,10 +54,7 @@ export async function generateJurnalActivationCode(
       const isExpired = endsAt ? new Date() > endsAt : false;
       const isActive = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
       if (isActive) {
-        const rawPlan = (subscription.plan_id || "").toLowerCase();
-        if (rawPlan.includes("ultra")) activeTier = "ultra";
-        else if (rawPlan.includes("enterprise")) activeTier = "enterprise";
-        else activeTier = "pro";
+        activeTier = resolveTier(subscription.plan_id);
       }
     }
 
@@ -130,11 +136,8 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
       const isExpired = endsAt ? new Date() > endsAt : false;
       const isActive = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
       if (isActive) {
-        hasPaidPlan = true;
-        const rawPlan = (subscription.plan_id || "").toLowerCase();
-        if (rawPlan.includes("ultra")) tenantTier = "ultra";
-        else if (rawPlan.includes("enterprise")) tenantTier = "enterprise";
-        else tenantTier = "pro";
+        tenantTier = resolveTier(subscription.plan_id);
+        hasPaidPlan = tenantTier !== "free";
       }
     }
 
@@ -279,10 +282,7 @@ export async function updateCodeTierAction(
         const isExpired = endsAt ? new Date() > endsAt : false;
         const isActive = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
         if (isActive) {
-          const rawPlan = (subscription.plan_id || "").toLowerCase();
-          if (rawPlan.includes("ultra")) tenantTier = "ultra";
-          else if (rawPlan.includes("enterprise")) tenantTier = "enterprise";
-          else tenantTier = "pro";
+          tenantTier = resolveTier(subscription.plan_id);
         }
       }
 

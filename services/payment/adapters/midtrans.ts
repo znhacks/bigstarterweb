@@ -98,10 +98,14 @@ export class MidtransAdapter implements PaymentProvider {
 
     const payload = await req.json();
 
+    if (!payload.signature_key || typeof payload.signature_key !== "string" || !payload.signature_key.trim()) {
+      throw new Error("Missing or invalid Midtrans signature key");
+    }
+
     const signatureSource = `${payload.order_id}${payload.status_code}${payload.gross_amount}${this.serverKey}`;
     const localSignature = crypto.createHash("sha512").update(signatureSource).digest("hex");
 
-    const sigBuf = Buffer.from(payload.signature_key || "", "hex");
+    const sigBuf = Buffer.from(payload.signature_key.trim(), "hex");
     const expBuf = Buffer.from(localSignature, "hex");
     const ok =
       sigBuf.length === expBuf.length &&
