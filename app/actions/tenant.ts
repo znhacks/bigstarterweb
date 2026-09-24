@@ -66,14 +66,20 @@ export async function createTenant(formData: FormData) {
     const tenantsRepo = await tenantRepository(supabaseAdmin);
     const membershipsRepo = await membershipRepository(supabaseAdmin);
 
-    // [SECURITY] Block creation if user already has a tenant (Free tier limit = 1)
-    const { count: existingCount } = await membershipsRepo
-      .query()
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id);
+    // [SECURITY] Batasi pembuatan organisasi: 1 akun hanya boleh memiliki/membuat 1 organisasi (sebagai Owner).
+    // Pengguna tetap bisa bergabung sebagai member/admin di organisasi lain.
+    const { data: ownerRole } = await getRoleByName("Owner", "id", supabaseAdmin);
+    
+    if (ownerRole) {
+      const { count: ownedTenantCount } = await membershipsRepo
+        .query()
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("role_id", ownerRole.id);
 
-    if ((existingCount ?? 0) >= 1) {
-      return { error: "Anda telah mencapai batas maksimum (1 organisasi) untuk paket Gratis." };
+      if ((ownedTenantCount ?? 0) >= 1) {
+        return { error: "Akun Anda sudah memiliki 1 organisasi. 1 akun hanya dapat membuat 1 organisasi utama (namun Anda tetap dapat bergabung ke organisasi lain via undangan)." };
+      }
     }
 
     const { data: existingTenant } = await tenantsRepo
@@ -118,8 +124,6 @@ export async function createTenant(formData: FormData) {
     if (schoolList.length > 0) {
       await syncTenantSchools(newTenant.id, schoolList);
     }
-
-    const { data: ownerRole } = await getRoleByName("Owner", "id", supabaseAdmin);
 
     const { error: membershipError } = await membershipsRepo.insert({
       user_id: user.id,

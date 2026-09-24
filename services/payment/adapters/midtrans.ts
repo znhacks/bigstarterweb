@@ -13,7 +13,8 @@ export class MidtransAdapter implements PaymentProvider {
   }
 
   private get isProduction() {
-    return (process.env.MIDTRANS_IS_PRODUCTION || "").trim().toLowerCase() === "true";
+    const envVal = (process.env.MIDTRANS_IS_PRODUCTION || "").trim().toLowerCase();
+    return envVal === "true";
   }
 
   private get baseUrl() {
@@ -23,13 +24,41 @@ export class MidtransAdapter implements PaymentProvider {
   }
 
   async createCheckoutSession(params: CreateCheckoutSessionParams): Promise<CheckoutSessionResult> {
+    if (!this.serverKey) {
+      throw new Error("MIDTRANS_SERVER_KEY belum dikonfigurasi di file .env");
+    }
+
     const amount = params.customPrice ?? params.baseAmount ?? 0;
     if (!amount) {
       throw new Error("Midtrans: amount tidak boleh 0 (customPrice/baseAmount wajib)");
     }
 
-    const orderId = `MID-${Date.now()}-${params.tenantId.substring(0, 8)}`;
+    const orderId = `MID-${Date.now()}-${(params.tenantId || "ORG").replace(/[^a-zA-Z0-9]/g, "").substring(0, 8)}`;
     const authHeader = Buffer.from(`${this.serverKey}:`).toString("base64");
+
+    const payload: Record<string, any> = {
+      transaction_details: {
+        order_id: orderId,
+        gross_amount: Math.round(amount)
+      },
+      callbacks: {
+        finish: params.successUrl,
+        cancel: params.cancelUrl
+      },
+      custom_field1: JSON.stringify({
+        t: params.tenantId,
+        p: params.planId,
+        i: params.interval
+      }).substring(0, 255),
+      custom_field2: (params.couponCode || "").substring(0, 255)
+    };
+
+    if (params.userEmail && params.userEmail.trim().includes("@")) {
+      payload.customer_details = {
+        email: params.userEmail.trim(),
+        first_name: "Customer"
+      };
+    }
 
     const response = await fetch(`${this.baseUrl}/transactions`, {
       method: "POST",
@@ -38,31 +67,19 @@ export class MidtransAdapter implements PaymentProvider {
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({
-        transaction_details: {
-          order_id: orderId,
-          gross_amount: Math.round(amount)
-        },
-        customer_details: {
-          email: params.userEmail
-        },
-        callbacks: {
-          finish: params.successUrl,
-          cancel: params.cancelUrl
-        },
-
-        custom_field1: JSON.stringify({
-          t: params.tenantId,
-          p: params.planId,
-          i: params.interval
-        }),
-        custom_field2: params.couponCode ?? ""
-      })
+      body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
       const err = await response.json().catch(() => ({}));
-      throw new Error(`Midtrans failed: ${err.error_messages?.[0] || response.statusText}`);
+      console.error("[Midtrans Error Response]", response.status, err);
+      const errMsg =
+        Array.isArray(err.error_messages) && err.error_messages.length > 0
+          ? err.error_messages.join(", ")
+          : typeof err === "object"
+          ? JSON.stringify(err)
+          : response.statusText;
+      throw new Error(`Midtrans (${response.status}): ${errMsg}`);
     }
 
     const data = await response.json();

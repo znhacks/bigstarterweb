@@ -27,11 +27,12 @@ import { updateSchoolCodeAction } from "../../organization/general/actions";
 
 interface ActivationViewProps {
   tenantSlug: string;
-  initialCodes: { code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[];
+  initialCodes: { code: string; status: boolean; isPro?: boolean; tier?: "free" | "pro" | "ultra"; isUsed: boolean; schoolName: string | null }[];
   tenantName: string;
   tenantId: string;
   rawSchoolCode: string;
   hasPro: boolean;
+  tenantTier?: "free" | "pro" | "ultra" | "enterprise";
 }
 
 function SchoolDataForm({ code, t }: { code: string; t: any }) {
@@ -131,12 +132,21 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
   );
 }
 
-export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId, rawSchoolCode, hasPro }: ActivationViewProps) {
+export function ActivationView({ 
+  tenantSlug, 
+  initialCodes, 
+  tenantName, 
+  tenantId, 
+  rawSchoolCode, 
+  hasPro,
+  tenantTier = "free"
+}: ActivationViewProps) {
   const router = useRouter();
   const t = useTranslations("metadata.users.activation");
   const tCommon = useTranslations("common");
-  const [codes, setCodes] = useState<{ code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[]>(initialCodes);
+  const [codes, setCodes] = useState<{ code: string; status: boolean; isPro?: boolean; tier?: "free" | "pro" | "ultra"; isUsed: boolean; schoolName: string | null }[]>(initialCodes);
   const [currentHasPro, setCurrentHasPro] = useState(hasPro);
+  const [currentTenantTier, setCurrentTenantTier] = useState<"free" | "pro" | "ultra" | "enterprise">(tenantTier);
   const [currentTenantName, setCurrentTenantName] = useState(tenantName);
   const [loading, setLoading] = useState(false);
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
@@ -158,6 +168,7 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
       if (data) {
         if (data.codes) setCodes(data.codes);
         if (data.hasPro !== undefined) setCurrentHasPro(data.hasPro);
+        if (data.tenantTier) setCurrentTenantTier(data.tenantTier);
         if (data.tenantName) setCurrentTenantName(data.tenantName);
         if (data.rawSchoolCode !== undefined) {
           setManualCode(data.rawSchoolCode.split(",")[0]?.trim() || "");
@@ -176,6 +187,10 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
   React.useEffect(() => {
     setCurrentHasPro(hasPro);
   }, [hasPro]);
+
+  React.useEffect(() => {
+    if (tenantTier) setCurrentTenantTier(tenantTier);
+  }, [tenantTier]);
 
   React.useEffect(() => {
     setCurrentTenantName(tenantName);
@@ -267,12 +282,22 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
     }
   };
 
-  const handleGenerate = async (planType: "free" | "pro") => {
+  const handleGenerate = async (planType: "free" | "pro" | "ultra") => {
     setLoading(true);
     try {
       const res = await generateJurnalActivationCode(tenantSlug, planType);
       if (res.success && res.code) {
-        setCodes((prev) => [...prev, { code: res.code!, status: true, isPro: planType === "pro", isUsed: false, schoolName: null }]);
+        setCodes((prev) => [
+          ...prev, 
+          { 
+            code: res.code!, 
+            status: true, 
+            isPro: planType === "pro" || planType === "ultra", 
+            tier: planType, 
+            isUsed: false, 
+            schoolName: null 
+          }
+        ]);
         toast.success(t("successCreate"));
         router.refresh();
       } else {
@@ -322,20 +347,16 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
 
   const [updatingTierCode, setUpdatingTierCode] = useState<string | null>(null);
 
-  const handleUpdateTier = async (code: string, targetPlan: "pro" | "free" = "pro") => {
+  const handleUpdateTier = async (code: string, targetPlan: "free" | "pro" | "ultra" = "pro") => {
     setUpdatingTierCode(code);
     try {
       const res = await updateCodeTierAction(tenantSlug, code, targetPlan);
       if (res.success) {
-        toast.success(
-          targetPlan === "pro"
-            ? "Tier kode berhasil diperbarui ke Pro dan diaktifkan kembali!"
-            : "Tier kode berhasil diubah ke Free."
-        );
+        toast.success(`Tier kode berhasil diperbarui ke ${targetPlan.toUpperCase()} dan diaktifkan kembali!`);
         // Optimistic update
         setCodes((prev) =>
           prev.map((c) =>
-            c.code === code ? { ...c, isPro: targetPlan === "pro", status: true } : c
+            c.code === code ? { ...c, isPro: targetPlan !== "free", tier: targetPlan, status: true } : c
           )
         );
         window.dispatchEvent(new Event("activation-code-changed"));
@@ -369,6 +390,9 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
     }
   };
 
+  const canCreatePro = currentTenantTier === "pro" || currentTenantTier === "ultra" || currentTenantTier === "enterprise";
+  const canCreateUltra = currentTenantTier === "ultra" || currentTenantTier === "enterprise";
+
   return (
     <div className="space-y-6">
       <div>
@@ -387,18 +411,42 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
                   {loading ? t("buttonCreating") : t("buttonCreate")} <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
+              <DropdownMenuContent align="start" className="w-48">
                 <DropdownMenuItem onClick={() => handleGenerate("free")}>
-                  Free
+                  <div className="flex flex-col">
+                    <span className="font-medium">Paket Free</span>
+                    <span className="text-[10px] text-muted-foreground">Maks 30 guru</span>
+                  </div>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => {
-                  if (currentHasPro) {
+                  if (canCreatePro) {
                     handleGenerate("pro");
                   } else {
                     router.push(`/${tenantSlug}/pricing`);
                   }
                 }}>
-                  Pro
+                  <div className="flex flex-col">
+                    <span className="font-medium flex items-center justify-between">
+                      Paket Pro
+                      {!canCreatePro && <Badge variant="outline" className="text-[9px] py-0 h-4 border-primary text-primary">Upgrade</Badge>}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">Maks 50 guru</span>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  if (canCreateUltra) {
+                    handleGenerate("ultra");
+                  } else {
+                    router.push(`/${tenantSlug}/pricing`);
+                  }
+                }}>
+                  <div className="flex flex-col">
+                    <span className="font-medium flex items-center justify-between">
+                      Paket Ultra
+                      {!canCreateUltra && <Badge variant="outline" className="text-[9px] py-0 h-4 border-purple-500 text-purple-600 dark:text-purple-400">Upgrade</Badge>}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">Maks 150 guru</span>
+                  </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -423,101 +471,109 @@ export function ActivationView({ tenantSlug, initialCodes, tenantName, tenantId,
             <div className="space-y-3">
               <h3 className="text-sm font-medium">{t("yourCode")}</h3>
               <div className="grid gap-3">
-                {codes.map((codeObj) => (
-                  <div key={codeObj.code} className="flex flex-col p-4 border rounded-lg bg-card space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-primary/10 rounded-full text-primary">
-                          <KeyRound className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span 
-                              onClick={() => toggleReveal(codeObj.code)}
-                              title="Klik atau arahkan kursor untuk melihat kode"
-                              className={`font-mono font-semibold select-all text-sm tracking-wide cursor-pointer transition-all duration-200 ${
-                                revealedCodes[codeObj.code] ? "blur-none" : "blur-sm hover:blur-none"
-                              }`}
-                            >
-                              {codeObj.code}
-                            </span>
-                            {codeObj.isPro ? (
-                              <Badge variant="outline" className="border-orange-500/30 text-orange-500 bg-orange-500/10 text-[10px] px-1.5 py-0 h-5">
-                                PRO PLAN
-                              </Badge>
-                            ) : (
-                              <Badge variant="outline" className="border-muted text-muted-foreground bg-muted/40 text-[10px] px-1.5 py-0 h-5">
-                                FREE PLAN
-                              </Badge>
-                            )}
-                            {codeObj.isUsed ? (
-                              <Badge variant="outline" className="border-emerald-500/30 text-emerald-500 bg-emerald-500/10 text-[10px] px-1.5 py-0 h-5">
-                                Terhubung: {codeObj.schoolName || "Sekolah"}
-                              </Badge>
-                            ) : (
-                              <Badge variant="outline" className="border-amber-500/30 text-amber-500 bg-amber-500/10 text-[10px] px-1.5 py-0 h-5">
-                                Menunggu Diisi di Aplikasi
-                              </Badge>
-                            )}
-                            {!codeObj.status && (
-                              <Badge variant="outline" className="border-destructive/30 text-destructive bg-destructive/10 text-[10px] px-1.5 py-0 h-5">
-                                INACTIVE
-                              </Badge>
-                            )}
+                {codes.map((codeObj) => {
+                  const codeTier = codeObj.tier || (codeObj.isPro ? "pro" : "free");
+
+                  return (
+                    <div key={codeObj.code} className="flex flex-col p-4 border rounded-lg bg-card space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-primary/10 rounded-full text-primary">
+                            <KeyRound className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span 
+                                onClick={() => toggleReveal(codeObj.code)}
+                                title="Klik atau arahkan kursor untuk melihat kode"
+                                className={`font-mono font-semibold select-all text-sm tracking-wide cursor-pointer transition-all duration-200 ${
+                                  revealedCodes[codeObj.code] ? "blur-none" : "blur-sm hover:blur-none"
+                                }`}
+                              >
+                                {codeObj.code}
+                              </span>
+                              {codeTier === "ultra" ? (
+                                <Badge variant="outline" className="border-purple-500/30 text-purple-600 dark:text-purple-400 bg-purple-500/10 text-[10px] px-1.5 py-0 h-5 font-semibold">
+                                  ULTRA PLAN
+                                </Badge>
+                              ) : codeTier === "pro" ? (
+                                <Badge variant="outline" className="border-orange-500/30 text-orange-500 bg-orange-500/10 text-[10px] px-1.5 py-0 h-5 font-semibold">
+                                  PRO PLAN
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="border-muted text-muted-foreground bg-muted/40 text-[10px] px-1.5 py-0 h-5">
+                                  FREE PLAN
+                                </Badge>
+                              )}
+                              {codeObj.isUsed ? (
+                                <Badge variant="outline" className="border-emerald-500/30 text-emerald-500 bg-emerald-500/10 text-[10px] px-1.5 py-0 h-5">
+                                  Terhubung: {codeObj.schoolName || "Sekolah"}
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="border-amber-500/30 text-amber-500 bg-amber-500/10 text-[10px] px-1.5 py-0 h-5">
+                                  Menunggu Diisi di Aplikasi
+                                </Badge>
+                              )}
+                              {!codeObj.status && (
+                                <Badge variant="outline" className="border-destructive/30 text-destructive bg-destructive/10 text-[10px] px-1.5 py-0 h-5">
+                                  INACTIVE
+                                </Badge>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {currentHasPro && (!codeObj.isPro || !codeObj.status) && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-7 border-orange-500/40 text-orange-600 hover:bg-orange-500/10 hover:text-orange-700 dark:text-orange-400 text-xs gap-1.5 font-medium"
-                            onClick={() => handleUpdateTier(codeObj.code, "pro")}
-                            disabled={updatingTierCode === codeObj.code}
-                            title="Perbarui tier kode ini ke Pro dan aktifkan kembali tanpa buat kode baru"
-                          >
-                            {updatingTierCode === codeObj.code ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Sparkles className="h-3.5 w-3.5 text-orange-500" />
-                            )}
-                            {!codeObj.isPro ? "Perbarui ke Pro" : "Aktifkan Pro"}
-                          </Button>
-                        )}
-                        <Switch 
-                          checked={codeObj.status} 
-                          onCheckedChange={() => handleToggle(codeObj)} 
-                          disabled={togglingCode === codeObj.code}
-                          title={codeObj.status ? "Nonaktifkan kode" : "Aktifkan kode"}
-                        />
-                        <div className="w-px h-4 bg-border mx-1" />
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleCopy(codeObj.code)}
-                          title="Salin kode"
-                        >
-                          {copiedCode === codeObj.code ? (
-                            <Check className="h-4 w-4 text-green-500" />
-                          ) : (
-                            <Copy className="h-4 w-4" />
+                        <div className="flex items-center gap-2">
+                          {canCreatePro && (codeTier === "free" || !codeObj.status) && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 border-orange-500/40 text-orange-600 hover:bg-orange-500/10 hover:text-orange-700 dark:text-orange-400 text-xs gap-1.5 font-medium"
+                              onClick={() => handleUpdateTier(codeObj.code, canCreateUltra ? "ultra" : "pro")}
+                              disabled={updatingTierCode === codeObj.code}
+                              title="Perbarui tier kode ini sesuai paket organisasi dan aktifkan kembali tanpa buat kode baru"
+                            >
+                              {updatingTierCode === codeObj.code ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Sparkles className="h-3.5 w-3.5 text-orange-500" />
+                              )}
+                              {canCreateUltra ? "Perbarui ke Ultra" : "Perbarui ke Pro"}
+                            </Button>
                           )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                          onClick={() => handleDelete(codeObj.code)}
-                          disabled={deletingCode === codeObj.code}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                          <Switch 
+                            checked={codeObj.status} 
+                            onCheckedChange={() => handleToggle(codeObj)} 
+                            disabled={togglingCode === codeObj.code}
+                            title={codeObj.status ? "Nonaktifkan kode" : "Aktifkan kode"}
+                          />
+                          <div className="w-px h-4 bg-border mx-1" />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleCopy(codeObj.code)}
+                            title="Salin kode"
+                          >
+                            {copiedCode === codeObj.code ? (
+                              <Check className="h-4 w-4 text-green-500" />
+                            ) : (
+                              <Copy className="h-4 w-4" />
+                            )}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => handleDelete(codeObj.code)}
+                            disabled={deletingCode === codeObj.code}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
+                      {codeObj.isUsed && <SchoolDataForm code={codeObj.code} t={t} />}
                     </div>
-                    {codeObj.isUsed && <SchoolDataForm code={codeObj.code} t={t} />}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           ) : null}

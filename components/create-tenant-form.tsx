@@ -140,97 +140,95 @@ export function CreateTenantForm({ hasExistingTenant = false }: { hasExistingTen
           </Alert>
         )}
 
-      {/* Switcher Tipe Pendaftaran Organisasi */}
-      <div className="space-y-2">
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          {tReg("registrationType")}
-        </Label>
-        <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl border border-border/60">
-          <button
-            type="button"
-            disabled={hasExistingTenant}
-            onClick={() => setRegType("create")}
-            className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium rounded-lg transition-all ${
-              regType === "create"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            } ${hasExistingTenant ? "opacity-50 cursor-not-allowed" : ""}`}>
-            <Building2 className="h-3.5 w-3.5" />
-            <span>{tReg("optionCreateOrg")}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setRegType("join")}
-            className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium rounded-lg transition-all ${
-              regType === "join"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}>
-            <UserPlus className="h-3.5 w-3.5" />
-            <span>{tReg("optionJoinOrg")}</span>
-          </button>
+        {/* Switcher Tipe Pendaftaran Organisasi */}
+        <div className="space-y-2">
+          <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            {tReg("registrationType")}
+          </Label>
+          <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl border border-border/60">
+            <button
+              type="button"
+              disabled={hasExistingTenant}
+              onClick={() => setRegType("create")}
+              className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium rounded-lg transition-all ${regType === "create"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                } ${hasExistingTenant ? "opacity-50 cursor-not-allowed" : ""}`}>
+              <Building2 className="h-3.5 w-3.5" />
+              <span>{tReg("optionCreateOrg")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setRegType("join")}
+              className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium rounded-lg transition-all ${regType === "join"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                }`}>
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>{tReg("optionJoinOrg")}</span>
+            </button>
+          </div>
         </div>
-      </div>
 
-      {hasExistingTenant && regType === "join" && (
-        <Alert className="rounded-xl border-amber-500/20 bg-amber-500/10 text-amber-600 mb-4 py-2">
-          <AlertCircle className="h-4 w-4 text-amber-600" />
-          <AlertDescription className="text-xs font-medium">
-            Anda telah mencapai batas 1 organisasi untuk paket Gratis. Silakan bergabung dengan undangan.
-          </AlertDescription>
-        </Alert>
-      )}
+        {hasExistingTenant && regType === "join" && (
+          <Alert className="rounded-xl border-amber-500/20 bg-amber-500/10 text-amber-600 mb-4 py-2">
+            <AlertCircle className="h-4 w-4 text-amber-600" />
+            <AlertDescription className="text-xs font-medium">
+              Organisasi lebih dalam masa pengembangan
+            </AlertDescription>
+          </Alert>
+        )}
 
-      {regType === "create" ? (
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="name">{t("org-name")}</Label>
+        {regType === "create" ? (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="name">{t("org-name")}</Label>
+              <Input
+                id="name"
+                name="name"
+                type="text"
+                placeholder="Contoh: SMKN 11 Jakarta"
+                value={orgName}
+                onChange={(e) => setOrgName(e.target.value)}
+                required
+                disabled={isLoading}
+                className="border-border/80 h-10"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="school_code" className="text-xs text-muted-foreground font-medium">
+                Sekolah Terhubung (Multi-Sekolah Monitoring)
+              </Label>
+              <MultiSelectSchools
+                value={selectedSchools}
+                onChange={setSelectedSchools}
+                disabled={isLoading}
+                placeholder="Pilih atau cari 2+ sekolah..."
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label htmlFor="invite_code">{tReg("inviteCode")}</Label>
             <Input
-              id="name"
-              name="name"
+              id="invite_code"
+              name="invite_code"
               type="text"
-              placeholder="Contoh: SMKN 11 Jakarta"
-              value={orgName}
-              onChange={(e) => setOrgName(e.target.value)}
+              placeholder={tReg("inviteCodePlaceholder")}
+              value={inviteCode}
+              onChange={(e) => setInviteCode(e.target.value)}
               required
               disabled={isLoading}
               className="border-border/80 h-10"
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="school_code" className="text-xs text-muted-foreground font-medium">
-              Sekolah Terhubung (Multi-Sekolah Monitoring)
-            </Label>
-            <MultiSelectSchools
-              value={selectedSchools}
-              onChange={setSelectedSchools}
-              disabled={isLoading}
-              placeholder="Pilih atau cari 2+ sekolah..."
-            />
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          <Label htmlFor="invite_code">{tReg("inviteCode")}</Label>
-          <Input
-            id="invite_code"
-            name="invite_code"
-            type="text"
-            placeholder={tReg("inviteCodePlaceholder")}
-            value={inviteCode}
-            onChange={(e) => setInviteCode(e.target.value)}
-            required
-            disabled={isLoading}
-            className="border-border/80 h-10"
-          />
-        </div>
-      )}
+        )}
 
-      <Button type="submit" className="mt-2 h-10 w-full font-medium" disabled={isLoading}>
-        {isLoading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-        {regType === "create" ? t("create") : tReg("optionJoinOrg")}
-      </Button>
-    </form>
+        <Button type="submit" className="mt-2 h-10 w-full font-medium" disabled={isLoading}>
+          {isLoading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+          {regType === "create" ? t("create") : tReg("optionJoinOrg")}
+        </Button>
+      </form>
     </div>
   );
 }

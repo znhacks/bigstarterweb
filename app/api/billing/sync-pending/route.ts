@@ -61,9 +61,9 @@ export async function POST(req: Request) {
       .query()
       .select("*")
       .eq("tenant_id", tenantId)
-      .eq("status", "pending")
+      .in("status", ["pending", "expired"])
       .order("created_at", { ascending: false })
-      .limit(5);
+      .limit(10);
 
     if (!pendingOrders || pendingOrders.length === 0) {
       return NextResponse.json({ success: true, updatedCount: 0 });

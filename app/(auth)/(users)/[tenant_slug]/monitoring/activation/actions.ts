@@ -6,7 +6,12 @@ import { tenantRepository } from "@/supabase/repositories/tenants";
 import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
 import crypto from "crypto";
 
-export async function generateJurnalActivationCode(tenantSlug: string, planType: "free" | "pro" = "free"): Promise<{ success: boolean; code?: string; error?: string }> {
+export type CodeTier = "free" | "pro" | "ultra";
+
+export async function generateJurnalActivationCode(
+  tenantSlug: string, 
+  planType: CodeTier = "free"
+): Promise<{ success: boolean; code?: string; error?: string }> {
   try {
     const supabase = await createClient();
     const dbClient = supabaseAdmin || supabase;
@@ -22,31 +27,46 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
       return { success: false, error: "Tenant not found." };
     }
 
-    // 1.5 Cek langganan & batas kuota kode
+    // 1.5 Cek langganan & batas kuota kode organisasi
     const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
     const currentCodeCount = existingCodes.filter((c: string) => 
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c) || /^(PRO-)?[0-9A-F]{8}$/.test(c)
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c) || /^(PRO|ULTRA-)?[0-9A-F]{8}$/i.test(c)
     ).length;
 
     const { data: subscription } = await dbClient
       .from("subscriptions")
-      .select("status, ends_at")
+      .select("status, ends_at, plan_id")
       .eq("tenant_id", tenant.id)
       .maybeSingle();
 
-    let hasPro = false;
-    let endsAt: Date | null = null;
+    let activeTier: CodeTier | "enterprise" = "free";
     if (subscription) {
-      endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
+      const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
       const isExpired = endsAt ? new Date() > endsAt : false;
-      hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+      const isActive = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+      if (isActive) {
+        const rawPlan = (subscription.plan_id || "").toLowerCase();
+        if (rawPlan.includes("ultra")) activeTier = "ultra";
+        else if (rawPlan.includes("enterprise")) activeTier = "enterprise";
+        else activeTier = "pro";
+      }
     }
 
-    if (!hasPro && currentCodeCount >= 1) {
-      return { success: false, error: "Paket Gratis hanya dapat membuat maksimal 1 kode. Upgrade ke Pro untuk menambah batas." };
+    // Validasi izin tier pembuatan kode
+    const tierLevel: Record<string, number> = { free: 1, pro: 2, ultra: 3, enterprise: 4 };
+    const orgLevel = tierLevel[activeTier] || 1;
+    const requestedLevel = tierLevel[planType] || 1;
+
+    if (requestedLevel > orgLevel) {
+      return { 
+        success: false, 
+        error: `Organisasi Anda saat ini berada di paket ${activeTier.toUpperCase()}. Silakan upgrade ke paket yang sesuai untuk membuat kode tier ${planType.toUpperCase()}.` 
+      };
     }
-    if (hasPro && currentCodeCount >= 2) {
-      return { success: false, error: "Anda telah mencapai batas maksimal 2 kode untuk akun Pro." };
+
+    // Kuota kode berdasarkan paket organisasi
+    if (activeTier === "free" && currentCodeCount >= 1) {
+      return { success: false, error: "Paket Gratis hanya dapat membuat maksimal 1 kode. Upgrade ke Pro atau Ultra untuk menambah batas." };
     }
 
     // 2. Generate a standard UUID as activation code
@@ -59,6 +79,15 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
       school_code: newCodes.join(",")
     }).eq("id", tenant.id);
 
+    // 4. Inisialisasi awal di tabel schools jika perlu
+    const maxTeachers = planType === "ultra" ? 150 : planType === "pro" ? 50 : 30;
+    await dbClient.from("schools").upsert({
+      code: generatedCode,
+      subscription_plan: planType,
+      status: "active",
+      max_teachers: maxTeachers
+    }, { onConflict: "code" });
+
     return { success: true, code: generatedCode };
   } catch (error: any) {
     console.error("Error generating code:", error);
@@ -67,11 +96,12 @@ export async function generateJurnalActivationCode(tenantSlug: string, planType:
 }
 
 export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{ 
-  codes: { code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[]; 
+  codes: { code: string; status: boolean; isPro: boolean; tier: CodeTier; isUsed: boolean; schoolName: string | null }[]; 
   tenantName: string; 
   tenantId: string; 
   rawSchoolCode: string; 
-  hasPro: boolean 
+  hasPro: boolean;
+  tenantTier: CodeTier | "enterprise";
 }> {
   try {
     const supabase = await createClient();
@@ -84,40 +114,48 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
       .single();
 
     if (!tenant) {
-      return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "", hasPro: false };
+      return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "", hasPro: false, tenantTier: "free" };
     }
 
     const { data: subscription } = await dbClient
       .from("subscriptions")
-      .select("status, ends_at")
+      .select("status, ends_at, plan_id")
       .eq("tenant_id", tenant.id)
       .maybeSingle();
 
-    let hasPro = false;
+    let tenantTier: CodeTier | "enterprise" = "free";
+    let hasPaidPlan = false;
     if (subscription) {
       const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
       const isExpired = endsAt ? new Date() > endsAt : false;
-      hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+      const isActive = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+      if (isActive) {
+        hasPaidPlan = true;
+        const rawPlan = (subscription.plan_id || "").toLowerCase();
+        if (rawPlan.includes("ultra")) tenantTier = "ultra";
+        else if (rawPlan.includes("enterprise")) tenantTier = "enterprise";
+        else tenantTier = "pro";
+      }
     }
 
     let allCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
     
     // Filter codes (support both UUID and legacy hex)
     const codesList = allCodes.filter((c: string) => 
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c) || /^(PRO-)?[0-9A-F]{8}$/.test(c)
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c) || /^(PRO|ULTRA-)?[0-9A-F]{8}$/i.test(c)
     );
 
     // Auto-downgrade in schools table if subscription is expired
-    if (!hasPro && codesList.length > 0) {
+    if (!hasPaidPlan && codesList.length > 0) {
       await dbClient
         .from("schools")
         .update({ subscription_plan: "free", max_teachers: 30 })
         .in("code", codesList)
-        .eq("subscription_plan", "pro");
+        .neq("subscription_plan", "free");
     }
 
     // Fetch statuses and plan info from schools table
-    let codes: { code: string; status: boolean; isPro: boolean; isUsed: boolean; schoolName: string | null }[] = [];
+    let codes: { code: string; status: boolean; isPro: boolean; tier: CodeTier; isUsed: boolean; schoolName: string | null }[] = [];
     
     if (codesList.length > 0) {
       const { data: schoolsData } = await dbClient
@@ -127,11 +165,14 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
 
       codes = codesList.map((code: string) => {
         const schoolData = schoolsData?.find((s: any) => s.code === code);
+        const plan = (schoolData?.subscription_plan || (hasPaidPlan ? tenantTier : "free")).toLowerCase() as CodeTier;
+        const finalTier: CodeTier = plan === "ultra" ? "ultra" : plan === "pro" ? "pro" : "free";
         return { 
           code, 
           status: schoolData ? schoolData.status === "active" : true,
-          isPro: schoolData ? (schoolData.subscription_plan === "pro") : hasPro,
-          isUsed: !!schoolData,
+          isPro: finalTier === "pro" || finalTier === "ultra",
+          tier: finalTier,
+          isUsed: !!schoolData && !!schoolData.name,
           schoolName: schoolData?.name || null
         };
       });
@@ -142,10 +183,11 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
       tenantName: tenant.name || "", 
       tenantId: tenant.id, 
       rawSchoolCode: tenant.school_code || "",
-      hasPro
+      hasPro: hasPaidPlan,
+      tenantTier
     };
   } catch (error) {
-    return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "", hasPro: false };
+    return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "", hasPro: false, tenantTier: "free" };
   }
 }
 
@@ -200,7 +242,7 @@ export async function toggleJurnalActivationCode(tenantSlug: string, codeToToggl
 export async function updateCodeTierAction(
   tenantSlug: string,
   codeToUpdate: string,
-  targetPlan: "pro" | "free" = "pro"
+  targetPlan: CodeTier = "pro"
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient();
@@ -223,40 +265,35 @@ export async function updateCodeTierAction(
       return { success: false, error: "Kode tidak valid untuk organisasi ini." };
     }
 
-    // 2. Cek apakah tenant berhak atas paket Pro
-    if (targetPlan === "pro") {
+    // 2. Cek apakah tenant berhak atas paket yang diminta
+    if (targetPlan !== "free") {
       const { data: subscription } = await dbClient
         .from("subscriptions")
-        .select("status, ends_at")
+        .select("status, ends_at, plan_id")
         .eq("tenant_id", tenant.id)
         .maybeSingle();
 
-      let hasPro = false;
+      let tenantTier: CodeTier | "enterprise" = "free";
       if (subscription) {
         const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
         const isExpired = endsAt ? new Date() > endsAt : false;
-        hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+        const isActive = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+        if (isActive) {
+          const rawPlan = (subscription.plan_id || "").toLowerCase();
+          if (rawPlan.includes("ultra")) tenantTier = "ultra";
+          else if (rawPlan.includes("enterprise")) tenantTier = "enterprise";
+          else tenantTier = "pro";
+        }
       }
 
-      if (!hasPro) {
+      const tierLevel: Record<string, number> = { free: 1, pro: 2, ultra: 3, enterprise: 4 };
+      const orgLevel = tierLevel[tenantTier] || 1;
+      const requestedLevel = tierLevel[targetPlan] || 1;
+
+      if (requestedLevel > orgLevel) {
         return {
           success: false,
-          error: "Organisasi Anda belum memiliki paket Pro aktif. Silakan upgrade paket terlebih dahulu."
-        };
-      }
-
-      // Cek kuota Pro (maks 2 kode Pro)
-      const { data: currentProSchools } = await dbClient
-        .from("schools")
-        .select("code")
-        .in("code", tenantCodes)
-        .eq("subscription_plan", "pro");
-
-      const proCodes = currentProSchools?.map((s: any) => s.code) || [];
-      if (proCodes.length >= 2 && !proCodes.includes(codeToUpdate)) {
-        return {
-          success: false,
-          error: "Anda telah mencapai batas maksimal 2 kode Pro."
+          error: `Organisasi Anda saat ini berada di paket ${tenantTier.toUpperCase()}. Silakan upgrade untuk mengaktifkan kode ke tier ${targetPlan.toUpperCase()}.`
         };
       }
     }
@@ -269,7 +306,9 @@ export async function updateCodeTierAction(
       .maybeSingle();
 
     const maxTeachers =
-      targetPlan === "pro"
+      targetPlan === "ultra"
+        ? Math.max(150, existingSchool?.max_teachers || 0)
+        : targetPlan === "pro"
         ? Math.max(50, existingSchool?.max_teachers || 0)
         : 30;
 
@@ -285,7 +324,6 @@ export async function updateCodeTierAction(
 
       if (error) return { success: false, error: error.message };
     } else {
-      // Jika sekolah belum terdaftar di tabel schools, siapkan entri awal
       const { error } = await dbClient.from("schools").insert({
         code: codeToUpdate,
         subscription_plan: targetPlan,
@@ -368,13 +406,13 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
       .eq("code", code)
       .maybeSingle();
 
-    const isPro = school?.subscription_plan === "pro" || code.startsWith("PRO-");
-    const maxLimit = isPro ? 50 : 30;
+    const plan = (school?.subscription_plan || "free").toLowerCase();
+    const maxLimit = plan === "ultra" ? 150 : plan === "pro" ? 50 : 30;
 
     if (payload.max_teachers > maxLimit) {
       return { 
         success: false, 
-        error: `Maksimal ${maxLimit} guru untuk paket ${isPro ? 'Pro' : 'Gratis'}. Silakan upgrade ke paket berbayar untuk menambah kuota.` 
+        error: `Maksimal ${maxLimit} guru untuk paket ${plan.toUpperCase()}. Silakan upgrade ke paket berbayar untuk menambah kuota.` 
       };
     }
 

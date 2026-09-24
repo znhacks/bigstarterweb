@@ -114,6 +114,8 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
     handleStartTrial
   } = useOrganizationBilling(initialEnabledProviders);
 
+  const [planCategory, setPlanCategory] = useState<"standard" | "enterprise">("standard");
+  const [checkoutCycle, setCheckoutCycle] = useState<"monthly" | "yearly">("yearly");
   const [selectedProvider, setSelectedProvider] = useState<string>(() => {
     return (
       (initialEnabledProviders && initialEnabledProviders[0]) ||
@@ -121,6 +123,12 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
       "xendit"
     );
   });
+
+  React.useEffect(() => {
+    if (isCheckoutOpen) {
+      setCheckoutCycle(billingCycle);
+    }
+  }, [isCheckoutOpen, billingCycle]);
 
   React.useEffect(() => {
     if (enabledProviders.length > 0) {
@@ -155,7 +163,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
   const activeSubLocalizedName = activeSub?.planName || "";
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-10 px-4" dir={meta.dir}>
+    <div className="mx-auto w-full max-w-6xl space-y-10 px-4" dir={meta.dir}>
       {isVerifyingPayment && (
         <div className="fixed inset-0 z-[9999] flex h-full flex-col items-center justify-center bg-black/60 backdrop-blur-sm">
           <Loader2 className="h-10 w-10 animate-spin text-white" />
@@ -187,42 +195,81 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
       )}
 
       <div className="space-y-6">
-        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">{t("changeTitle")}</h2>
           </div>
 
-          <div className="flex items-center justify-center gap-3 py-2 select-none">
-            <button
-              type="button"
-              onClick={() => setBillingCycle("monthly")}
-              className={`text-sm font-semibold transition-colors focus:outline-none ${billingCycle === "monthly"
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-                }`}>
-              {t("cycles.monthly")}
-            </button>
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Category Toggle: Paket vs Enterprise */}
+            <div className="inline-flex items-center p-1 rounded-full bg-muted/80 border border-border/50">
+              <button
+                type="button"
+                onClick={() => setPlanCategory("standard")}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${planCategory === "standard"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
+              >
+                Paket
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlanCategory("enterprise")}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${planCategory === "enterprise"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
+              >
+                Enterprise
+              </button>
+            </div>
 
-            <Switch
-              checked={billingCycle === "yearly"}
-              onCheckedChange={(checked) => setBillingCycle(checked ? "yearly" : "monthly")}
-              className="bg-muted"
-            />
+            {/* Monthly / Yearly cycle switch (only in standard) */}
+            {planCategory === "standard" && (
+              <div className="flex items-center justify-center gap-3 py-1 select-none">
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle("monthly")}
+                  className={`text-sm font-semibold transition-colors focus:outline-none ${billingCycle === "monthly"
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                    }`}>
+                  {t("cycles.monthly")}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => setBillingCycle("yearly")}
-              className={`text-sm font-semibold transition-colors focus:outline-none ${billingCycle === "yearly" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}>
-              {t("cycles.yearly")}
-            </button>
+                <Switch
+                  checked={billingCycle === "yearly"}
+                  onCheckedChange={(checked) => setBillingCycle(checked ? "yearly" : "monthly")}
+                  className="bg-muted"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle("yearly")}
+                  className={`text-sm font-semibold transition-colors focus:outline-none ${billingCycle === "yearly" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                    }`}>
+                  {t("cycles.yearly")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-stretch justify-center gap-3 pt-4">
+        <div
+          className={
+            planCategory === "enterprise"
+              ? "flex justify-center items-stretch gap-6 pt-4 pb-6"
+              : "grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 pt-4 pb-6"
+          }
+        >
           {convertedPlans
             .filter((plan) => {
-              if (plan.id === "free" || plan.isEnterprise) return true;
+              if (planCategory === "enterprise") {
+                return plan.isEnterprise;
+              }
+              if (plan.isEnterprise) return false;
+              if (plan.id === "free") return true;
 
               const price =
                 billingCycle === "yearly"
@@ -247,16 +294,15 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                   : plan.prices.monthly.convertedAmount;
 
               const localizedName = plan.name;
-              const localizedDescription = plan.description;
               const localizedFeatures = plan.features || [];
 
               return (
                 <Card
                   key={plan.id}
-                  className={`relative flex w-full max-w-md flex-col justify-between overflow-hidden py-0 transition-all hover:shadow-md sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] ${plan.isRecommended
+                  className={`relative flex w-full flex-col justify-between overflow-hidden py-0 transition-all hover:shadow-md ${plan.isRecommended
                     ? "ring-ring border-border border py-0 ring-3 hover:shadow-xl"
                     : ""
-                    }`}>
+                    } ${planCategory === "enterprise" ? "max-w-xl" : ""}`}>
                   {plan.isRecommended && (
                     <div className="from-primary/50 via-primary/80 to-primary absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r" />
                   )}
@@ -269,9 +315,9 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                     </div>
                   )}
 
-                  <CardContent className="flex h-full flex-col justify-between gap-0 p-6 pt-7">
+                  <CardContent className="flex h-full flex-col justify-between gap-0 p-5 pt-6">
                     <div className="min-w-0 space-y-5">
-                      <div className="space-y-1.5">
+                      <div>
                         <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
                           <h3 className="truncate text-xl font-bold tracking-tight text-foreground">
                             {localizedName}
@@ -282,22 +328,19 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                             </span>
                           )}
                         </div>
-                        <p className="min-h-[40px] text-sm leading-relaxed break-words text-muted-foreground">
-                          {localizedDescription}
-                        </p>
                       </div>
 
-                      <div className="flex min-w-0 flex-wrap items-baseline gap-1 pt-1">
+                      <div className="flex min-w-0 flex-wrap items-baseline gap-1.5 pt-1">
                         {plan.isEnterprise ? (
-                          <span className="text-2xl font-bold tracking-tight sm:text-2xl text-foreground">
+                          <span className="text-2xl font-bold tracking-tight text-foreground">
                             Hubungi Kami
                           </span>
                         ) : (
                           <>
-                            <span className="text-3xl font-extrabold tracking-tight break-all text-foreground sm:text-4xl">
+                            <span className="text-3xl font-extrabold tracking-tight whitespace-nowrap text-foreground sm:text-4xl">
                               {formatPrice(planPrice)}
                             </span>
-                            <span className="shrink-0 text-sm font-medium text-muted-foreground">
+                            <span className="shrink-0 text-sm font-medium text-muted-foreground whitespace-nowrap">
                               /{billingCycle === "yearly" ? "thn" : "bln"}
                             </span>
                           </>
@@ -558,6 +601,13 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
 
           {selectedPlan &&
             (() => {
+              const isYearly = checkoutCycle === "yearly";
+              const yearlyAmount = selectedPlan.prices.yearly.convertedAmount;
+              const monthlyAmount = selectedPlan.prices.monthly.convertedAmount;
+              const hasBothPrices = yearlyAmount > 0 && monthlyAmount > 0;
+
+              const targetPlanAmount = isYearly ? yearlyAmount : monthlyAmount;
+
               const { finalPrice, creditUsed } = getUpgradePrice(selectedPlan);
               const isUpgrade =
                 getPlanActionType(selectedPlan.id) === "upgrade" ||
@@ -567,7 +617,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
               let couponDiscountValue = 0;
               if (appliedCoupon) {
                 if (appliedCoupon.type === "percentage") {
-                  couponDiscountValue = (appliedCoupon.value / 100) * finalPrice;
+                  couponDiscountValue = (appliedCoupon.value / 100) * targetPlanAmount;
                 } else {
                   couponDiscountValue = appliedCoupon.value;
                 }
@@ -575,7 +625,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
 
               const basePlanPrice = Math.max(
                 1,
-                parseFloat((finalPrice - couponDiscountValue).toFixed(2))
+                parseFloat((targetPlanAmount - couponDiscountValue).toFixed(2))
               );
 
               const activeProv = selectedProvider || billingConfig.activeProvider;
@@ -587,21 +637,42 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
               );
 
               return (
-                <div className="space-y-5 py-2">
+                <div className="space-y-4 py-2">
+                  {/* Toggle Pilihan Pembayaran di Modal Checkout (Hanya muncul jika posisi memilih Tahunan) */}
+                  {billingCycle === "yearly" && hasBothPrices && (
+                    <div className="flex justify-center">
+                      <div className="inline-flex items-center p-1 rounded-full bg-muted/80 border border-border/50 w-full">
+                        <button
+                          type="button"
+                          onClick={() => setCheckoutCycle("yearly")}
+                          className={`flex-1 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 text-center ${checkoutCycle === "yearly"
+                            ? "bg-background text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                            }`}
+                        >
+                          Bayar Sekaligus
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCheckoutCycle("monthly")}
+                          className={`flex-1 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 text-center ${checkoutCycle === "monthly"
+                            ? "bg-background text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                            }`}
+                        >
+                          Bayar Bulanan
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="space-y-2 border border-border bg-muted/40 rounded-lg p-4 text-sm">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-foreground">
-                        {t("dialogPurchase.planCycle", {
-                          planName: selectedPlanLocalizedName,
-                          cycle: t(`cycles.${billingCycle}`)
-                        })}
+                        {selectedPlanLocalizedName} ({checkoutCycle === "yearly" ? "Tahunan" : "Bulanan"})
                       </span>
                       <span className="font-semibold text-foreground">
-                        {formatPrice(
-                          billingCycle === "yearly"
-                            ? selectedPlan.prices.yearly.convertedAmount
-                            : selectedPlan.prices.monthly.convertedAmount
-                        )}
+                        {formatPrice(targetPlanAmount)}
                       </span>
                     </div>
 
@@ -720,7 +791,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
 
                   <div className="space-y-2 border-t border-border pt-3">
                     <Button
-                      onClick={() => handleInitiateCheckout(selectedProvider || billingConfig.activeProvider)}
+                      onClick={() => handleInitiateCheckout(selectedProvider || billingConfig.activeProvider, checkoutCycle)}
                       disabled={isVerifyingPayment || !selectedProvider}
                       className="flex h-9 w-full items-center justify-center gap-2 text-base font-bold text-white">
                       {isVerifyingPayment && <Loader2 className="h-5 w-5 animate-spin" />}

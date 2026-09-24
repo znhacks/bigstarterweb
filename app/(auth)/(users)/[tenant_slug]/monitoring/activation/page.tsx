@@ -22,6 +22,7 @@ export default async function ActivationPage({ params }: PageProps) {
       tenantId={data.tenantId}
       rawSchoolCode={data.rawSchoolCode}
       hasPro={data.hasPro}
+      tenantTier={data.tenantTier}
     />
   );
 }

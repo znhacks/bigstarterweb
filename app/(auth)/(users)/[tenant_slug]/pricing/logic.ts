@@ -258,7 +258,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
             body: JSON.stringify({ tenantId: orgId })
           });
         }
-      } catch {}
+      } catch { }
 
       await Promise.all([
         fetchActiveSubscription(orgId),
@@ -302,7 +302,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
         .eq(ownerCol, ownerId)
         .eq("provider", "trial");
       setHasUsedTrial((count ?? 0) > 0);
-    } catch {}
+    } catch { }
 
     const { data, error } = await subRepo
       .query()
@@ -345,7 +345,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
         if (found?.name) {
           planName = getLocalizedValue(found.name, locale);
         }
-      } catch {}
+      } catch { }
 
       setActiveSub({
         id: data.id,
@@ -459,7 +459,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
                 body: JSON.stringify({ tenantId: activeOrgId })
               });
             }
-          } catch {}
+          } catch { }
 
           const active = await fetchActiveSubscription(activeOrgId);
           if (cancelled) return;
@@ -505,7 +505,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
     setIsCheckoutOpen(true);
   };
 
-  const handleInitiateCheckout = async (provider: string) => {
+  const handleInitiateCheckout = async (provider: string, customInterval?: "monthly" | "yearly") => {
     if (!activeOrgId || !selectedPlan || !tenantSlug) return;
     setIsVerifyingPayment(true);
 
@@ -525,7 +525,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
         },
         body: JSON.stringify({
           planId: selectedPlan.id,
-          interval: billingCycle,
+          interval: customInterval || billingCycle,
           provider: provider,
           tenantId: activeOrgId,
           couponCode: appliedCoupon?.code || undefined,
