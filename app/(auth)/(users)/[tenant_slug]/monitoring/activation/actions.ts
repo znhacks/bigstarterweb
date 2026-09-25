@@ -8,7 +8,7 @@ import crypto from "crypto";
 
 export type CodeTier = "free" | "pro" | "ultra";
 
-export function resolveTier(planId?: string | null): CodeTier | "enterprise" {
+function resolveTier(planId?: string | null): CodeTier | "enterprise" {
   if (!planId) return "free";
   const normalized = planId.toLowerCase().trim();
   if (normalized === "enterprise" || normalized.startsWith("enterprise")) return "enterprise";
