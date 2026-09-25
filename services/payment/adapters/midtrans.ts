@@ -43,7 +43,8 @@ export class MidtransAdapter implements PaymentProvider {
       },
       callbacks: {
         finish: params.successUrl,
-        cancel: params.cancelUrl
+        unfinish: params.cancelUrl,
+        error: params.cancelUrl
       },
       custom_field1: JSON.stringify({
         t: params.tenantId,
