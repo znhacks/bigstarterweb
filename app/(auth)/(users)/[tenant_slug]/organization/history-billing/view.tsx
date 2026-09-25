@@ -18,6 +18,7 @@ import {
 
 import { formatDateTime } from "@/lib/i18n/format";
 import { formatTransactionAmount } from "@/lib/i18n/currency";
+import { printInvoiceDocument } from "@/lib/print-invoice";
 
 import {
   useDataGrid,
@@ -170,77 +171,73 @@ export function BillingHistory() {
 
       {/* DIALOG MODAL DETAIL INVOICE */}
       <Dialog open={isInvoiceOpen} onOpenChange={setIsInvoiceOpen}>
-        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-border bg-card p-6 sm:p-8 text-card-foreground shadow-2xl">
           {selectedInvoice && (
             <div className="space-y-6">
               <div id="printable-invoice" className="space-y-6 print:p-0">
-                <div className="flex items-start justify-between border-b border-slate-200 pb-6">
+                <div className="flex items-start justify-between border-b border-border pb-6">
                   <div>
-                    <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                      {t("invoice.title")}
+                    <h2 className="text-xl font-bold tracking-tight text-foreground">
+                      Invoice
                     </h2>
-                    <p className="mt-1 font-mono text-xs text-slate-400">
-                      {t("invoice.id")}: #{selectedInvoice.id.slice(0, 8).toUpperCase()}
+                    <p className="mt-1 font-mono text-xs text-muted-foreground">
+                      ID: #{selectedInvoice.id.slice(0, 8).toUpperCase()}
                     </p>
                   </div>
                   <div className="text-end">
-                    <h3 className="text-sm font-bold text-slate-900">
-                      {t("invoice.prepaidService")}
+                    <h3 className="text-sm font-bold text-foreground">
+                      Layanan Prabayar
                     </h3>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      {t("invoice.date")}: {formatDateTime(selectedInvoice.created_at, locale)}
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Tanggal: {formatDateTime(selectedInvoice.created_at, locale)}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <p className="font-semibold tracking-wider text-slate-400 uppercase">
-                      {t("invoice.billedTo")}:
+                    <p className="font-semibold tracking-wider text-muted-foreground uppercase">
+                      Ditagihkan Ke:
                     </p>
-                    <p className="mt-1 text-sm font-bold text-slate-800">{t("invoice.orgId")}</p>
-                    <p className="mt-0.5 font-mono break-all text-slate-400">
+                    <p className="mt-1 text-sm font-bold text-foreground">ID Organisasi</p>
+                    <p className="mt-0.5 font-mono break-all text-muted-foreground">
                       {selectedInvoice.tenant_id}
                     </p>
                   </div>
                   <div className="text-end">
-                    <p className="font-semibold tracking-wider text-slate-400 uppercase">
-                      {t("invoice.paymentMethod")}:
+                    <p className="font-semibold tracking-wider text-muted-foreground uppercase">
+                      Metode Pembayaran:
                     </p>
-                    <p className="mt-1 text-sm font-bold text-slate-800">
+                    <p className="mt-1 text-sm font-bold text-foreground">
                       {selectedInvoice.provider
                         ? selectedInvoice.provider.toUpperCase()
                         : "Gateway Payment"}
                     </p>
-                    <p className="mt-0.5 break-all text-slate-400">
-                      {t("invoice.refId")}: {selectedInvoice.order_id.slice(0, 15)}...
+                    <p className="mt-0.5 break-all text-muted-foreground">
+                      Ref ID: {selectedInvoice.order_id.slice(0, 15)}...
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 overflow-hidden rounded-xl border border-slate-100">
+                <div className="mt-4 overflow-hidden rounded-xl border border-border">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50 font-semibold text-slate-500 uppercase">
-                        <th className="px-4 py-3">{t("invoice.table.desc")}</th>
-                        <th className="px-4 py-3 text-end">{t("invoice.table.total")}</th>
+                      <tr className="border-b border-border bg-muted font-semibold text-muted-foreground uppercase">
+                        <th className="px-4 py-3">Deskripsi Item</th>
+                        <th className="px-4 py-3 text-end">Total Biaya</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tbody className="divide-y divide-border text-foreground">
                       <tr>
                         <td className="px-4 py-4">
-                          <p className="font-bold text-slate-900 capitalize">
-                            {t("invoice.table.itemTitle", {
-                              planName:
-                                tBilling(`plans.${selectedInvoice.plan_name}.name`) ||
-                                selectedInvoice.plan_name
-                            })}
+                          <p className="font-bold text-foreground capitalize">
+                            Paket {selectedInvoice.plan_name}
                           </p>
-                          <p className="mt-1 text-[11px] text-slate-400">
-                            {t("invoice.table.itemDesc")}
+                          <p className="mt-1 text-[11px] text-muted-foreground">
+                            Langganan paket layanan
                           </p>
                         </td>
-                        <td className="px-4 py-4 text-end text-sm font-bold text-slate-900">
+                        <td className="px-4 py-4 text-end text-sm font-bold text-foreground">
                           {formatTransactionAmount(
                             selectedInvoice.amount,
                             selectedInvoice.currency,
@@ -253,9 +250,9 @@ export function BillingHistory() {
                   </table>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-sm font-bold">
-                  <span className="text-slate-700">{t("invoice.totalPaid")}</span>
-                  <span className="text-lg text-slate-950">
+                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/50 p-4 text-sm font-bold text-foreground">
+                  <span>Total Dibayar</span>
+                  <span className="text-lg">
                     {formatTransactionAmount(
                       selectedInvoice.amount,
                       selectedInvoice.currency,
@@ -265,24 +262,28 @@ export function BillingHistory() {
                   </span>
                 </div>
 
-                <div className="border-t border-slate-100 pt-4 text-center text-[10px] text-slate-400">
-                  {t("invoice.footer")}
+                <div className="border-t border-border pt-4 text-center text-[10px] text-muted-foreground">
+                  Terima kasih atas kepercayaan Anda menggunakan layanan kami.
                 </div>
               </div>
 
-              <DialogFooter className="gap-2 border-t border-slate-100 pt-4 sm:gap-0 print:hidden">
+              <DialogFooter className="gap-2 border-t border-border pt-4 sm:gap-2 print:hidden">
                 <Button
                   variant="outline"
                   onClick={() => setIsInvoiceOpen(false)}
                   className="rounded-xl">
-                  {t("buttons.close")}
+                  Tutup
                 </Button>
                 <Button
                   onClick={() => {
-                    window.print();
+                    printInvoiceDocument({
+                      invoice: selectedInvoice,
+                      locale,
+                      planDisplayName: `Paket ${selectedInvoice.plan_name.charAt(0).toUpperCase() + selectedInvoice.plan_name.slice(1)}`
+                    });
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 text-white hover:bg-slate-800">
-                  {t("buttons.print")}
+                  className="inline-flex items-center gap-1.5 rounded-xl">
+                  Cetak PDF
                 </Button>
               </DialogFooter>
             </div>

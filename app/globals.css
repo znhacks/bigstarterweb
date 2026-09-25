@@ -151,8 +151,7 @@ html[lang="ar"] {
 }
 
 @theme inline {
-  --animate-scroll: scroll var(--animation-duration, 40s) var(--animation-direction, forwards)
-    linear infinite;
+  --animate-scroll: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
 
   @keyframes scroll {
     to {
@@ -161,11 +160,13 @@ html[lang="ar"] {
   }
 
   @keyframes pulse-dot {
+
     0%,
     100% {
       transform: scale(1);
       opacity: 0.8;
     }
+
     50% {
       transform: scale(1.5);
       opacity: 1;
@@ -225,6 +226,7 @@ html[lang="ar"] {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -244,12 +246,13 @@ html[lang="ar"] {
   [data-slot="sheet-trigger"],
   [data-slot="tabs-trigger"],
   [data-slot="collapsible-trigger"] {
-    @apply cursor-pointer!;
+    cursor: pointer !important;
   }
 
   [data-slot="dialog-overlay"],
   [data-slot="sheet-overlay"],
   [data-slot="drawer-overlay"] {
-    @apply bg-black/20! backdrop-blur-sm;
+    background-color: rgb(0 0 0 / 0.2) !important;
+    backdrop-filter: blur(4px);
   }
-}
+}

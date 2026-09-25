@@ -22,6 +22,7 @@ import { useOrganizationBilling } from "./logic";
 import { Switch } from "@/components/ui/switch";
 import { formatDateTime } from "@/lib/i18n/format";
 import { formatTransactionAmount } from "@/lib/i18n/currency";
+import { printInvoiceDocument } from "@/lib/print-invoice";
 import { Input } from "@/components/ui/input";
 import { getLocaleMeta } from "@/config/i18n-culture";
 import { billingConfig } from "@/config/payment";
@@ -463,7 +464,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
       { }
       <Dialog open={isInvoiceOpen} onOpenChange={setIsInvoiceOpen}>
         <DialogContent
-          className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-border p-6 sm:p-8"
+          className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-border bg-card p-6 sm:p-8 text-card-foreground shadow-2xl"
           dir={meta.dir}>
           {selectedInvoice && (
             <div className="space-y-6">
@@ -524,10 +525,10 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                       <tr>
                         <td className="px-4 py-4">
                           <p className="font-bold text-foreground capitalize">
-                            {selectedInvoice.plan_name}
+                            Paket {selectedInvoice.plan_name}
                           </p>
                           <p className="mt-1 text-[11px] text-muted-foreground">
-                            {t("invoice.table.itemDesc")}
+                            Langganan paket layanan
                           </p>
                         </td>
                         <td className="px-4 py-4 text-end text-sm font-bold text-foreground">
@@ -543,9 +544,9 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                   </table>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/50 p-4 text-sm font-bold">
-                  <span className="text-foreground">{t("invoice.totalPaid")}</span>
-                  <span className="text-lg text-foreground">
+                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/50 p-4 text-sm font-bold text-foreground">
+                  <span>Total Dibayar</span>
+                  <span className="text-lg">
                     {formatTransactionAmount(
                       selectedInvoice.amount,
                       selectedInvoice.currency,
@@ -556,7 +557,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                 </div>
 
                 <div className="border-t border-border pt-4 text-center text-[10px] text-muted-foreground">
-                  {t("invoice.footer")}
+                  Terima kasih atas kepercayaan Anda menggunakan layanan kami.
                 </div>
               </div>
 
@@ -565,14 +566,18 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                   variant="outline"
                   onClick={() => setIsInvoiceOpen(false)}
                   className="rounded-xl">
-                  {t("buttons.close")}
+                  Tutup
                 </Button>
                 <Button
                   onClick={() => {
-                    window.print();
+                    printInvoiceDocument({
+                      invoice: selectedInvoice,
+                      locale,
+                      planDisplayName: `Paket ${selectedInvoice.plan_name.charAt(0).toUpperCase() + selectedInvoice.plan_name.slice(1)}`
+                    });
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl">
-                  {t("buttons.print")}
+                  Cetak PDF
                 </Button>
               </DialogFooter>
             </div>

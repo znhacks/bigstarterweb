@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ColumnDef } from "@tanstack/react-table";
 import { formatDateTime } from "@/lib/i18n/format";
 import { formatTransactionAmount } from "@/lib/i18n/currency";
+import { printInvoiceDocument } from "@/lib/print-invoice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, AlertCircle } from "lucide-react";
@@ -180,7 +181,7 @@ export function ManageBillingView() {
       </Card>
 
       <Dialog open={isInvoiceOpen} onOpenChange={setIsInvoiceOpen}>
-        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-border p-6 sm:p-8">
+        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-border bg-card p-6 sm:p-8 text-card-foreground shadow-2xl">
           {selectedInvoice && (
             <div className="space-y-6">
               <div id="printable-invoice" className="space-y-6 print:p-0">
@@ -231,7 +232,7 @@ export function ManageBillingView() {
                 <div className="mt-4 overflow-hidden rounded-xl border border-border">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-border bg-muted/50 font-semibold text-muted-foreground uppercase">
+                      <tr className="border-b border-border bg-muted font-semibold text-muted-foreground uppercase">
                         <th className="px-4 py-3">Deskripsi Item</th>
                         <th className="px-4 py-3 text-end">Total Biaya</th>
                       </tr>
@@ -240,7 +241,7 @@ export function ManageBillingView() {
                       <tr>
                         <td className="px-4 py-4">
                           <p className="font-bold text-foreground capitalize">
-                            {selectedInvoice.plan_name}
+                            Paket {selectedInvoice.plan_name}
                           </p>
                           <p className="mt-1 text-[11px] text-muted-foreground">
                             Langganan paket layanan
@@ -259,9 +260,9 @@ export function ManageBillingView() {
                   </table>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4 text-sm font-bold">
-                  <span className="text-foreground">Total Dibayar</span>
-                  <span className="text-lg text-foreground">
+                <div className="flex items-center justify-between rounded-xl border border-border bg-muted/50 p-4 text-sm font-bold text-foreground">
+                  <span>Total Dibayar</span>
+                  <span className="text-lg">
                     {formatTransactionAmount(
                       selectedInvoice.amount,
                       selectedInvoice.currency,
@@ -281,7 +282,11 @@ export function ManageBillingView() {
                 </Button>
                 <Button
                   onClick={() => {
-                    window.print();
+                    printInvoiceDocument({
+                      invoice: selectedInvoice,
+                      locale,
+                      planDisplayName: `Paket ${selectedInvoice.plan_name.charAt(0).toUpperCase() + selectedInvoice.plan_name.slice(1)}`
+                    });
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl">
                   Cetak PDF
