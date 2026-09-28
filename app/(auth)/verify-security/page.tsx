@@ -67,9 +67,10 @@ function VerifySecurityContent() {
         }
 
         setStatus("success");
-        startTransition(() => {
-          router.replace(nextTarget);
-        });
+        // Gunakan hard navigation (window.location.replace) agar parent layout (AuthLayout)
+        // ter-render ulang secara utuh bersama SidebarProvider, AppSidebar, dan Header/Drawer,
+        // serta memastikan cookie GPS terkirim langsung ke server.
+        window.location.replace(nextTarget);
       },
       (err) => {
         setStatus("denied");
@@ -96,9 +97,7 @@ function VerifySecurityContent() {
     document.cookie = `jm_geo_verified=IP_ESTIMATE; path=/; max-age=14400; SameSite=Lax`;
 
     setStatus("success");
-    startTransition(() => {
-      router.replace(nextTarget);
-    });
+    window.location.replace(nextTarget);
   };
 
   useEffect(() => {

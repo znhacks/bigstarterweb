@@ -18,13 +18,12 @@ export async function POST(req: Request) {
   }
 
   const expectedSecret = process.env.MONITORING_WEBHOOK_SECRET;
-  if (expectedSecret) {
-    const providedSecret =
-      req.headers.get("x-monitoring-secret") ||
-      req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-    if (providedSecret !== expectedSecret) {
-      return NextResponse.json({ error: "Unauthorized monitoring webhook" }, { status: 401 });
-    }
+  const providedSecret =
+    req.headers.get("x-monitoring-secret") ||
+    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+
+  if (!expectedSecret || providedSecret !== expectedSecret) {
+    return NextResponse.json({ error: "Unauthorized monitoring webhook" }, { status: 401 });
   }
 
   try {

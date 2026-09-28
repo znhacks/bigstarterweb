@@ -23,11 +23,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { email, roleId, orgName } = await BalancedBody(req);
-
-    async function BalancedBody(request: Request) {
-      return await request.json();
-    }
+    const { email, roleId, orgName } = await req.json();
 
     if (!email || !roleId || !orgName) {
       return NextResponse.json({ error: "Missing email, roleId, or orgName" }, { status: 400 });

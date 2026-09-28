@@ -214,7 +214,21 @@ export async function middleware(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Middleware error caught gracefully:", error);
+    console.error("Middleware error caught safely:", error);
+    const path = request.nextUrl.pathname;
+    const isPublic =
+      path === "/" ||
+      path.startsWith("/login") ||
+      path.startsWith("/register") ||
+      path.startsWith("/forgot-password") ||
+      path.startsWith("/privacy-policy") ||
+      path.startsWith("/terms-of-service");
+
+    if (!isPublic) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      return NextResponse.redirect(loginUrl);
+    }
     return response;
   }
 

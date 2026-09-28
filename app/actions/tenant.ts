@@ -10,6 +10,18 @@ import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { membershipRepository } from "@/supabase/repositories/memberships";
 import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
+import { z } from "zod";
+
+const createTenantInputSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama organisasi minimal harus memiliki 2 karakter.")
+    .max(100, "Nama organisasi maksimal 100 karakter."),
+  plan: z.string().max(50).optional().nullable(),
+  school_code: z.string().max(255).optional().nullable(),
+  school_ids: z.string().max(4000).optional().nullable()
+});
 
 const serviceKey =
   process.env.SUPABASE_SERVICE_ROLE_KEY &&
@@ -37,13 +49,25 @@ export async function createTenant(formData: FormData) {
   }
 
   try {
-    const name = formData.get("name") as string;
-    if (!name || name.trim().length < 2) {
-      return { error: "Nama organisasi minimal harus memiliki 2 karakter." };
+    const rawName = formData.get("name") as string;
+    const rawPlan = formData.get("plan") as string;
+    const rawSchoolCode = formData.get("school_code") as string;
+    const rawSchoolIds = formData.get("school_ids") as string;
+
+    const validated = createTenantInputSchema.safeParse({
+      name: rawName,
+      plan: rawPlan,
+      school_code: rawSchoolCode,
+      school_ids: rawSchoolIds
+    });
+
+    if (!validated.success) {
+      return { error: validated.error.issues[0]?.message || "Input form tidak valid." };
     }
 
+    const { name, plan: requestedPlan, school_code: schoolCode, school_ids: schoolIdsRaw } = validated.data;
+
     const config = bigstarterConfig.database.multiTenancy;
-    const requestedPlan = formData.get("plan") as string;
     let finalModel: "SHARED" | "ISOLATED" = requestedPlan === "ENTERPRISE" ? "ISOLATED" : "SHARED";
 
     if (config.forceModelGlobally) {
@@ -93,8 +117,6 @@ export async function createTenant(formData: FormData) {
       slug = `${slug}-${suffix}`;
     }
 
-    const schoolCode = (formData.get("school_code") as string) || null;
-    const schoolIdsRaw = (formData.get("school_ids") as string) || null;
     let schoolList: string[] = [];
     if (schoolIdsRaw) {
       try {

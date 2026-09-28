@@ -9,6 +9,15 @@ import { membershipRepository } from "@/supabase/repositories/memberships";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { revalidatePath } from "next/cache";
 
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/svg+xml"
+];
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+
 export async function uploadUserAvatarAction(formData: FormData) {
   try {
     const session = await getServerSession();
@@ -19,6 +28,14 @@ export async function uploadUserAvatarAction(formData: FormData) {
     const file = formData.get("file") as File;
     if (!file || file.size === 0) {
       return { error: "File tidak ditemukan" };
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return { error: "Ukuran file terlalu besar (maksimal 5 MB)." };
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      return { error: "Format file tidak didukung. Harap gunakan format gambar (JPEG, PNG, WebP, GIF, SVG)." };
     }
 
     const arrayBuffer = await file.arrayBuffer();
@@ -69,23 +86,26 @@ export async function uploadOrganizationLogoAction(formData: FormData) {
       return { error: "File tidak ditemukan" };
     }
 
+    if (file.size > MAX_FILE_SIZE) {
+      return { error: "Ukuran file terlalu besar (maksimal 5 MB)." };
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      return { error: "Format file tidak didukung. Harap gunakan format gambar (JPEG, PNG, WebP, GIF, SVG)." };
+    }
+
     // Verifikasi membership / superadmin via supabaseAdmin
     if (!session.user.isSuperadmin) {
       const memRepo = await membershipRepository(supabaseAdmin);
       const { data: membership } = await memRepo
         .query()
-        .select("id")
+        .select("id, role_id")
         .eq("tenant_id", tenantId)
         .eq("user_id", session.user.id)
         .maybeSingle();
 
       if (!membership) {
-        const { data: role } = await supabaseAdmin.from("roles").select("id").eq("name", "Owner").maybeSingle();
-        await supabaseAdmin.from("memberships").upsert({
-          user_id: session.user.id,
-          tenant_id: tenantId,
-          role_id: role?.id ?? null
-        });
+        return { error: "Akses ditolak: Anda bukan anggota organisasi ini." };
       }
     }
 
