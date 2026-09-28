@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, X, CheckCircle2, AlertCircle, Loader2, ArrowUpRight, Star } from "lucide-react";
+import { Check, X, CheckCircle2, AlertCircle, Loader2, ArrowUpRight, Star, RefreshCw } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -90,6 +90,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
     getUpgradePrice,
     getPlanActionType,
     isSubActive,
+    isSubExpired,
     hasUsedTrial,
     daysLeft,
     showWarningBanner,
@@ -284,7 +285,6 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
 
               const isThisPlanActive =
                 (plan.id === "free" && (!isSubActive || !activeSub)) ||
-                (isSubActive && activeSub?.planId === plan.id) ||
                 actionType === "active";
 
               const isDisabled = activeSub?.status === "refund_requested" || isLoading;
@@ -385,12 +385,9 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                               className="border-primary-/20 bg-primary/10 text-primary hover:bg-primary/20 w-full cursor-default border font-semibold">
                               {t("buttons.planActive")}
                             </Button>
-                            {activeSub?.pendingPlanId && (
-                              <p className="text-secondary px-2 text-center text-[10px] leading-normal font-semibold">
-                                *Active until{" "}
-                                {activeSub.endsAt
-                                  ? new Date(activeSub.endsAt).toLocaleDateString(locale)
-                                  : ""}{" "}
+                            {activeSub?.endsAt && (
+                              <p className="text-muted-foreground px-2 text-center text-[11px] leading-normal font-medium">
+                                Masa aktif s/d {new Date(activeSub.endsAt).toLocaleDateString(locale)}
                               </p>
                             )}
                           </div>
@@ -448,8 +445,22 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
         </div>
       </div>
 
-      { }
-      {showWarningBanner && activeSub && (
+      {/* Expiry / Warning Alert Banner */}
+      {isSubExpired && activeSub && (
+        <Alert className="flex items-start gap-3 rounded-2xl border-red-500/30 bg-red-50/10 p-4 text-red-700 dark:text-red-400">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+          <div className="space-y-1">
+            <AlertTitle className="font-bold">Masa Aktif Paket Telah Berakhir</AlertTitle>
+            <AlertDescription className="text-sm leading-normal break-words opacity-90">
+              Paket prabayar Anda ({activeSubLocalizedName}) telah berakhir pada{" "}
+              {activeSub.endsAt ? new Date(activeSub.endsAt).toLocaleDateString(locale) : ""}.
+              Silakan perpanjang atau pilih paket di bawah untuk mengaktifkan kembali fitur Pro/Ultra.
+            </AlertDescription>
+          </div>
+        </Alert>
+      )}
+
+      {showWarningBanner && activeSub && !isSubExpired && (
         <Alert className="flex items-start gap-3 rounded-2xl border-amber-500/30 bg-amber-50/10 p-4 text-amber-700 dark:text-amber-400">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <div className="space-y-1">

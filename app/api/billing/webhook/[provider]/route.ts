@@ -10,6 +10,8 @@ import { paymentOrderRepository } from "@/supabase/repositories/payment-orders";
 import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
 import { getLocalizedValue } from "@/lib/i18n/localize";
 
+export const dynamic = "force-dynamic";
+
 function calculateGatewayFee(amount: number, provider: string, currency: string = "IDR"): number {
   const p = provider.toLowerCase().trim();
 
@@ -28,12 +30,24 @@ function calculateGatewayFee(amount: number, provider: string, currency: string 
   return 0;
 }
 
-function computeEndsAt(interval?: string, provided?: string): string | null {
+function computeEndsAt(interval?: string, provided?: string, currentEndsAt?: string | null): string {
   if (provided) return provided;
-  const now = new Date();
-  if (interval === "yearly") now.setFullYear(now.getFullYear() + 1);
-  else now.setMonth(now.getMonth() + 1);
-  return now.toISOString();
+  
+  let base = new Date();
+  if (currentEndsAt) {
+    const parsedCurrent = new Date(currentEndsAt);
+    if (!isNaN(parsedCurrent.getTime()) && parsedCurrent.getTime() > base.getTime()) {
+      base = parsedCurrent;
+    }
+  }
+
+  const resultDate = new Date(base.getTime());
+  if (interval === "yearly") {
+    resultDate.setFullYear(resultDate.getFullYear() + 1);
+  } else {
+    resultDate.setMonth(resultDate.getMonth() + 1);
+  }
+  return resultDate.toISOString();
 }
 
 async function redeemCouponIfPresent(
@@ -302,21 +316,36 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
 
       if (finalPlanId) {
         const { data: existingSub } = await subscriptionRepo.query()
-          .select("id")
+          .select("id, ends_at, starts_at, plan_id, status")
           .eq(billCol, billId)
           .maybeSingle();
 
+        const planMatches =
+          Boolean(existingSub?.plan_id) &&
+          String(existingSub?.plan_id).toLowerCase().trim() === String(finalPlanId).toLowerCase().trim();
+
+        const currentEndsAt = (planMatches || existingSub?.status === "active") && existingSub?.ends_at
+          ? existingSub.ends_at
+          : null;
+
+        const computedEndsAt = computeEndsAt(interval, endsAt, currentEndsAt);
+        const originalStartsAt = (planMatches && existingSub?.starts_at)
+          ? existingSub.starts_at
+          : (startsAt || new Date().toISOString());
+
+        console.log(`[Webhook Subscription Grant] tenantId=${billId} planId=${finalPlanId} interval=${interval} currentEndsAt=${currentEndsAt} -> computedEndsAt=${computedEndsAt}`);
+
         const subPayload = {
           [billCol]: billId,
-          plan_id: finalPlanId,
+          plan_id: finalPlanId.toLowerCase().trim(),
           status: "active",
-          starts_at: startsAt || new Date().toISOString(),
-          ends_at: computeEndsAt(interval, endsAt),
+          starts_at: originalStartsAt,
+          ends_at: computedEndsAt,
           updated_at: new Date().toISOString()
         };
 
         let subGrantError;
-        if (existingSub) {
+        if (existingSub?.id) {
           const { error } = await subscriptionRepo.query().update(subPayload).eq("id", existingSub.id);
           subGrantError = error;
         } else {
@@ -326,6 +355,29 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
 
         if (subGrantError) {
           console.error(`[webhook] Grant subscription gagal: ${subGrantError.message}`);
+        } else if (tenantId) {
+          // Pulihkan tier kuota sekolah di database jika ada
+          const { data: tenantRow } = await supabaseAdmin
+            .from("tenants")
+            .select("school_code")
+            .eq("id", tenantId)
+            .maybeSingle();
+
+          if (tenantRow?.school_code) {
+            const codes = tenantRow.school_code
+              .split(",")
+              .map((c: string) => c.trim())
+              .filter(Boolean);
+            if (codes.length > 0) {
+              const normalizedPlan = (finalPlanId || "").toLowerCase();
+              const tier = normalizedPlan.includes("ultra") ? "ultra" : normalizedPlan.includes("pro") ? "pro" : "free";
+              const maxTeachers = tier === "ultra" ? 150 : tier === "pro" ? 50 : 30;
+              await supabaseAdmin
+                .from("schools")
+                .update({ subscription_plan: tier, status: "active", max_teachers: maxTeachers })
+                .in("code", codes);
+            }
+          }
         }
       }
 

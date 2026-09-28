@@ -644,8 +644,8 @@
         }
       },
       "warning": {
-        "title": "Tindakan Diperlukan: Masa Aktif Paket Hampir Habis!",
-        "desc": "Akses prabayar premium Anda untuk paket {planName} akan berakhir dalam {days} hari. Perbarui atau tingkatkan hari ini untuk menghindari gangguan pada alur kerja Anda."
+        "title": "Masa aktif paket hampir habis",
+        "desc": "Paket {planName} akan berakhir dalam {days} hari, Segera perbarui."
       },
       "invoice": {
         "title": "KUITANSI INVOICE",
@@ -931,7 +931,7 @@
           "tenant": "Penyewa",
           "plan": "Paket",
           "price": "Harga",
-          "expiry": "Kedaluwarsa / Perpanjangan",
+          "expiry": "Masa Berlaku",
           "status": "Status",
           "date": "Tanggal",
           "amount": "Jumlah",
@@ -939,7 +939,7 @@
         },
         "placeholders": {
           "unlimited": "Tanpa Batas",
-          "renewOff": "Perpanjangan Mati",
+          "renewOff": "Kedaluwarsa",
           "noSubscriptions": "Tidak ada langganan aktif yang ditemukan.",
           "noTransactions": "Tidak ada riwayat transaksi yang ditemukan."
         }
@@ -951,11 +951,11 @@
           "tenant": "Tenant",
           "plan": "Paket",
           "price": "Harga",
-          "expiry": "Masa Berlaku / Perpanjangan",
+          "expiry": "Masa Berlaku",
           "status": "Status",
-          "renewal": "Perpanjangan",
-          "auto-renew": "Otomatis Perpanjang",
-          "renew-off": "Pepanjang Nonaktif",
+          "renewal": "Tipe Pembayaran",
+          "auto-renew": "Prabayar (Manual)",
+          "renew-off": "Nonaktif",
           "search": "Cari tenant...",
           "statuses": {
             "active": "Aktif",
@@ -981,8 +981,8 @@
           "planSuffix": "Paket",
           "perMonth": "/bln",
           "unlimited": "Tidak Terbatas",
-          "renewOn": "Perpanjangan Otomatis",
-          "renewOff": "Perpanjangan Nonaktif",
+          "renewOn": "Prabayar (Manual)",
+          "renewOff": "Kedaluwarsa",
           "noSubscriptions": "Tidak ada langganan aktif."
         }
       },

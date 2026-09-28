@@ -4,3 +4,4 @@
 // Entry point eksekusi (trigger task / bullmq worker / vercel route) mengimpor ini.
 
 import "./notifications";
+import "./billing-reminders";

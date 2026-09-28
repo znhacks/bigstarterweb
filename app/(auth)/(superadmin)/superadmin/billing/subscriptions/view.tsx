@@ -189,9 +189,9 @@ export function SuperadminSubscriptionsPage() {
                 ? new Date(sub.ends_at).toLocaleDateString(locale === "id" ? "id-ID" : "en-US")
                 : t("placeholders.unlimited") || "Unlimited"}
             </span>
-            {sub.cancel_at_period_end && (
+            {sub.ends_at && new Date() > new Date(sub.ends_at) && (
               <span className="text-[10px] font-medium text-red-500">
-                {t("placeholders.renewOff") || "Renewal Off"}
+                {t("placeholders.renewOff") || "Kedaluwarsa"}
               </span>
             )}
           </div>
@@ -201,7 +201,11 @@ export function SuperadminSubscriptionsPage() {
     textCol<SuperadminSubscription>({
       key: "renewalStatus",
       header: t("table.renewal"),
-      cell: (row) => (row.cancel_at_period_end ? t("table.renew-off") : t("table.auto-renew"))
+      cell: () => (
+        <Badge variant="outline" className="text-[10px] font-medium bg-slate-50 text-slate-700 dark:bg-muted dark:text-slate-300">
+          {t("table.auto-renew")}
+        </Badge>
+      )
     }),
     textCol<SuperadminSubscription>({
       key: "status",

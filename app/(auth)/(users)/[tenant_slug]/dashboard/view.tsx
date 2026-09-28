@@ -16,7 +16,8 @@ import {
   RefreshCw,
   Zap,
   UserPlus,
-  Receipt
+  Receipt,
+  AlertTriangle
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -265,62 +266,117 @@ function UserWorkspaceDashboardView({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
-              {tenantSubscription ? (
-                <div className="space-y-3 text-xs">
-                  <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">Paket</span>
-                    <Badge variant="outline" className="font-bold uppercase">
-                      {tenantSubscription.plan_id || "Gratis"}
-                    </Badge>
-                  </div>
+              {tenantSubscription ? (() => {
+                const endsAtDate = tenantSubscription.ends_at ? new Date(tenantSubscription.ends_at) : null;
+                const isExpired = endsAtDate ? new Date() > endsAtDate : false;
+                const daysLeft = endsAtDate ? Math.ceil((endsAtDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
+                const isUrgent = daysLeft !== null && daysLeft <= 7 && !isExpired;
 
-                  <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">Status</span>
-                    <Badge
-                      className={`rounded-full text-[10px] font-bold uppercase ${tenantSubscription.status === "active"
-                        ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
-                        : "bg-amber-500/15 text-amber-600 hover:bg-amber-500/15"
-                        }`}>
-                      {tenantSubscription.status}
-                    </Badge>
-                  </div>
+                return (
+                  <div className="space-y-3 text-xs">
+                    <div className="flex items-center justify-between border-b pb-2">
+                      <span className="text-muted-foreground">Paket</span>
+                      <Badge variant="outline" className="font-bold uppercase">
+                        {tenantSubscription.plan_id || "Gratis"}
+                      </Badge>
+                    </div>
 
-                  <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">Tanggal Berlangganan</span>
-                    <span className="text-foreground font-medium">
-                      {tenantSubscription.created_at
-                        ? new Date(tenantSubscription.created_at).toLocaleDateString("id-ID")
-                        : "-"}
-                    </span>
-                  </div>
+                    <div className="flex items-center justify-between border-b pb-2">
+                      <span className="text-muted-foreground">Status</span>
+                      <Badge
+                        className={`rounded-full text-[10px] font-bold uppercase ${isExpired
+                          ? "bg-red-500/15 text-red-600 hover:bg-red-500/15"
+                          : tenantSubscription.status === "active"
+                            ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
+                            : "bg-amber-500/15 text-amber-600 hover:bg-amber-500/15"
+                          }`}>
+                        {isExpired ? "Kedaluwarsa" : tenantSubscription.status}
+                      </Badge>
+                    </div>
 
-                  <div className="flex items-center justify-between border-b pb-2">
-                    <span className="text-muted-foreground">Tanggal Berakhir</span>
-                    <span className="text-foreground font-medium">
-                      {tenantSubscription.ends_at
-                        ? new Date(tenantSubscription.ends_at).toLocaleDateString("id-ID")
-                        : "Seumur Hidup / Tanpa Batas"}
-                    </span>
-                  </div>
+                    <div className="flex items-center justify-between border-b pb-2">
+                      <span className="text-muted-foreground">Tipe Pembayaran</span>
+                      <Badge variant="secondary" className="text-[10px] font-medium">
+                        Prabayar (Manual)
+                      </Badge>
+                    </div>
 
-                  <div className="flex items-center justify-between pb-1">
-                    <span className="text-muted-foreground">Perpanjang Otomatis</span>
-                    <Badge
-                      variant={tenantSubscription.cancel_at_period_end ? "destructive" : "secondary"}
-                      className="text-[10px]">
-                      {tenantSubscription.cancel_at_period_end ? "Nonaktif" : "Aktif"}
-                    </Badge>
-                  </div>
+                    <div className="flex items-center justify-between border-b pb-2">
+                      <span className="text-muted-foreground">Tanggal Berlangganan</span>
+                      <span className="text-foreground font-medium">
+                        {tenantSubscription.created_at
+                          ? new Date(tenantSubscription.created_at).toLocaleDateString("id-ID")
+                          : "-"}
+                      </span>
+                    </div>
 
-                  {tenantSlug && (
-                    <Button asChild className="w-full text-xs font-semibold gap-1 mt-2" size="sm">
-                      <Link href={`/${tenantSlug}/pricing`}>
-                        <Zap className="h-3.5 w-3.5" /> Kelola / Tingkatkan Paket
-                      </Link>
-                    </Button>
-                  )}
-                </div>
-              ) : (
+                    <div className="flex items-center justify-between border-b pb-2">
+                      <span className="text-muted-foreground">Tanggal Berakhir</span>
+                      <span className="text-foreground font-medium">
+                        {endsAtDate
+                          ? endsAtDate.toLocaleDateString("id-ID")
+                          : "Seumur Hidup / Tanpa Batas"}
+                      </span>
+                    </div>
+
+                    {endsAtDate && (
+                      <div className="flex items-center justify-between pb-1">
+                        <span className="text-muted-foreground">Sisa Masa Aktif</span>
+                        {isExpired ? (
+                          <Badge variant="destructive" className="text-[10px] font-semibold">
+                            Kedaluwarsa
+                          </Badge>
+                        ) : isUrgent ? (
+                          <Badge className="bg-amber-500/15 text-amber-600 hover:bg-amber-500/15 text-[10px] font-semibold">
+                            {daysLeft} hari lagi
+                          </Badge>
+                        ) : (
+                          <span className="text-foreground font-medium">{daysLeft} hari</span>
+                        )}
+                      </div>
+                    )}
+
+                    {isExpired && (
+                      <div className="rounded-lg bg-red-500/10 border border-red-500/20 p-2.5 text-xs text-red-600 dark:text-red-400 space-y-1">
+                        <p className="font-semibold flex items-center gap-1.5">
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Masa Aktif Berakhir
+                        </p>
+                        <p className="text-[11px] text-muted-foreground leading-relaxed">
+                          Paket Anda telah kedaluwarsa. Perpanjang paket sekarang untuk memulihkan kuota dan fitur premium.
+                        </p>
+                      </div>
+                    )}
+
+                    {isUrgent && (
+                      <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-2.5 text-xs text-amber-700 dark:text-amber-400 space-y-1">
+                        <p className="font-semibold flex items-center gap-1.5">
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Segera Berakhir ({daysLeft} hari lagi)
+                        </p>
+                        <p className="text-[11px] text-muted-foreground leading-relaxed">
+                          Masa aktif paket Anda hampir habis. Silakan perpanjang paket untuk melanjutkan layanan.
+                        </p>
+                      </div>
+                    )}
+
+                    {tenantSlug && (
+                      <Button
+                        asChild
+                        className={`w-full text-xs font-semibold gap-1 mt-2 ${isExpired
+                          ? "bg-red-600 hover:bg-red-700 text-white shadow-sm"
+                          : isUrgent
+                            ? "bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
+                            : ""
+                          }`}
+                        size="sm">
+                        <Link href={`/${tenantSlug}/pricing`}>
+                          <Zap className="h-3.5 w-3.5" />
+                          {isExpired || isUrgent ? "Perpanjang Paket" : "Kelola / Tingkatkan Paket"}
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                );
+              })() : (
                 <div className="space-y-3 py-4 text-center">
                   <p className="text-muted-foreground text-xs">
                     Tidak ada langganan berbayar yang aktif.

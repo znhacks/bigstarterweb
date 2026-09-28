@@ -1,20 +1,26 @@
 "use client";
 
 import * as React from "react";
+import { useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ColumnDef } from "@tanstack/react-table";
 import { formatDateTime } from "@/lib/i18n/format";
-import { formatTransactionAmount } from "@/lib/i18n/currency";
+import { formatCurrency, formatTransactionAmount } from "@/lib/i18n/currency";
 import { printInvoiceDocument } from "@/lib/print-invoice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Loader2, AlertCircle, CreditCard, RefreshCw, Zap, Calendar, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle
@@ -31,10 +37,39 @@ import {
 } from "@/components/data-table";
 
 import { useOrganizationBilling } from "../pricing/logic";
+import { billingConfig } from "@/config/payment";
+import { calculateCheckoutBreakdown } from "@/config/billing-rates";
+import { getUserCurrencyClient } from "@/lib/i18n/user-currency";
+
+const PROVIDER_LABELS: Record<string, { title: string; subtitle?: string; color: string }> = {
+  stripe: { title: "Credit Card", subtitle: "Stripe Global Secure", color: "text-indigo-600" },
+  paypal: { title: "PayPal Wallet", subtitle: "International Wallet", color: "text-amber-600" },
+  paddle: { title: "Paddle", subtitle: "International Tax Compliant", color: "text-purple-600" },
+  lemonsqueezy: {
+    title: "Lemon Squeezy",
+    subtitle: "Fast Global Checkout",
+    color: "text-yellow-600"
+  },
+  midtrans: {
+    title: "Midtrans",
+    color: "text-sky-600"
+  },
+  xendit: {
+    title: "Xendit",
+    color: "text-blue-600"
+  },
+  mayar: {
+    title: "Mayar.id",
+    color: "text-emerald-600"
+  }
+};
 
 export function ManageBillingView() {
   const t = useTranslations("billing");
   const tBilling = useTranslations("organization.organization-billing");
+  const tPricing = useTranslations("pricing");
+  const params = useParams();
+  const tenantSlug = (params?.tenant_slug as string) || "";
 
   const {
     locale,
@@ -44,8 +79,46 @@ export function ManageBillingView() {
     selectedInvoice,
     setSelectedInvoice,
     isInvoiceOpen,
-    setIsInvoiceOpen
+    setIsInvoiceOpen,
+    activeSub,
+    convertedPlans,
+    daysLeft,
+    isSubActive,
+    isSubExpired,
+    billingCycle,
+    setBillingCycle,
+    handleChoosePlan,
+    isCheckoutOpen,
+    setIsCheckoutOpen,
+    selectedPlan,
+    handleInitiateCheckout,
+    isVerifyingPayment,
+    enabledProviders,
+    couponCodeInput,
+    setCouponCodeInput,
+    appliedCoupon,
+    setAppliedCoupon,
+    couponError,
+    isValidatingCoupon,
+    handleApplyCoupon,
+    getUpgradePrice,
+    getPlanActionType,
+    getActiveSubscriptionInterval
   } = useOrganizationBilling();
+
+  const [checkoutCycle, setCheckoutCycle] = useState<"monthly" | "yearly">("monthly");
+  const [selectedProvider, setSelectedProvider] = useState<string>(billingConfig.activeProvider);
+
+  const targetCurrency = getUserCurrencyClient(locale);
+  const formatPrice = (price: number, currencyCode?: string) => {
+    return formatCurrency(price, locale, {
+      currencyCode: currencyCode ?? targetCurrency ?? "IDR"
+    });
+  };
+
+  const currentPlan = convertedPlans.find((p) => p.id === activeSub?.planId);
+  const subInterval = getActiveSubscriptionInterval();
+  const isPaidPlan = activeSub && activeSub.planId && activeSub.planId !== "free";
 
   const columns: ColumnDef<any, unknown>[] = [
     {
@@ -135,20 +208,146 @@ export function ManageBillingView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Kelola Langganan</h1>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Kelola Langganan</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Kelola rincian paket, status masa aktif, perpanjangan, dan riwayat pembayaran.
+          </p>
+        </div>
       </div>
 
+      {/* Rincian Langganan Saat Ini */}
+      <Card className="overflow-hidden border border-border shadow-xs">
+        <CardHeader className="bg-muted/20 border-b pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <CardTitle className="text-base font-bold flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-primary" />
+                Langganan Saat Ini
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Informasi status, masa aktif, dan perpanjangan paket.
+              </CardDescription>
+            </div>
+            {activeSub && (
+              <Badge
+                className={
+                  activeSub.status === "active"
+                    ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 px-3 py-1 font-bold text-xs"
+                    : "bg-red-500/10 text-red-600 border-red-500/20 px-3 py-1 font-bold text-xs"
+                }
+              >
+                {activeSub.status === "active" ? "AKTIF" : "KEDALUWARSA"}
+              </Badge>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent className="p-6">
+          {isLoading ? (
+            <div className="flex min-h-[140px] items-center justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : activeSub ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-4 rounded-xl border bg-card space-y-1">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Paket Terdaftar
+                </span>
+                <p className="text-lg font-extrabold text-foreground uppercase tracking-tight">
+                  {activeSub.planId || "FREE"}
+                </p>
+                <span className="text-[11px] text-muted-foreground">
+                  {subInterval === "yearly" ? "Siklus Tahunan" : "Siklus Bulanan"} • Prabayar (Manual)
+                </span>
+              </div>
+
+              <div className="p-4 rounded-xl border bg-card space-y-1">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Tanggal Berlangganan
+                </span>
+                <p className="text-sm font-bold text-foreground">
+                  {activeSub.startsAt
+                    ? formatDateTime(activeSub.startsAt, locale, { dateStyle: "long" })
+                    : "-"}
+                </p>
+                <span className="text-[11px] text-muted-foreground">Awal masa aktif</span>
+              </div>
+
+              <div className="p-4 rounded-xl border bg-card space-y-1">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Tanggal Berakhir
+                </span>
+                <p className="text-sm font-bold text-foreground">
+                  {activeSub.endsAt
+                    ? formatDateTime(activeSub.endsAt, locale, { dateStyle: "long" })
+                    : "Tanpa Batas"}
+                </p>
+                <span className="text-[11px]">
+                  {daysLeft !== null && daysLeft !== undefined ? (
+                    daysLeft <= 0 ? (
+                      <span className="text-red-500 font-semibold">Telah berakhir</span>
+                    ) : daysLeft <= 7 ? (
+                      <span className="text-amber-600 font-semibold">Segera berakhir ({daysLeft} hari lagi)</span>
+                    ) : (
+                      <span className="text-emerald-600 font-semibold">Sisa {daysLeft} hari lagi</span>
+                    )
+                  ) : (
+                    <span className="text-muted-foreground">-</span>
+                  )}
+                </span>
+              </div>
+
+              <div className="p-4 rounded-xl border bg-primary/5 border-primary/20 flex flex-col justify-between space-y-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Aksi Langganan
+                </span>
+                {isPaidPlan ? (
+                  <Button
+                    onClick={() => {
+                      const planToRenew = currentPlan || convertedPlans.find((p) => p.id === activeSub.planId);
+                      if (planToRenew) {
+                        const targetCycle = (subInterval as "monthly" | "yearly") || "monthly";
+                        setBillingCycle(targetCycle);
+                        setCheckoutCycle(targetCycle);
+                        handleChoosePlan(planToRenew);
+                      } else {
+                        toast.error("Data paket tidak ditemukan.");
+                      }
+                    }}
+                    className="w-full font-bold text-xs gap-1.5 shadow-sm"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Perpanjang ({subInterval === "yearly" ? "+1 Tahun" : "+30 Hari"})
+                  </Button>
+                ) : (
+                  <Button asChild size="sm" className="w-full text-xs font-semibold">
+                    <Link href={`/${tenantSlug}/pricing`}>
+                      <Zap className="h-3.5 w-3.5" /> Tingkatkan Paket
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              Tidak ada langganan aktif.
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Riwayat Transaksi */}
       <Card>
         <CardHeader>
           <CardTitle>{tBilling("history.title") || "Riwayat Pembayaran"}</CardTitle>
           <CardDescription>
-            {tBilling("history.desc") || ""}
+            {tBilling("history.desc") || "Daftar invoice dan transaksi pembayaran yang telah dilakukan."}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex min-h-[400px] items-center justify-center">
+            <div className="flex min-h-[300px] items-center justify-center">
               <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
             </div>
           ) : !activeOrgId ? (
@@ -161,7 +360,7 @@ export function ManageBillingView() {
             </Alert>
           ) : (
             <>
-              <DataGrid table={table} columns={columns} noResultsText={tBilling("history.table.empty") || "Belum ada riwayat"}>
+              <DataGrid table={table} columns={columns} noResultsText={tBilling("history.table.empty") || "Belum ada riwayat transaksi"}>
                 <DataGridToolbar>
                   <DataGridSearch columnId="order_id" placeholder={tBilling("history.table.txId") || "Cari ID Transaksi..."} />
                 </DataGridToolbar>
@@ -180,6 +379,192 @@ export function ManageBillingView() {
         </CardContent>
       </Card>
 
+      {/* Checkout Dialog untuk Perpanjangan Langganan */}
+      <Dialog
+        open={isCheckoutOpen}
+        onOpenChange={(open) => {
+          setIsCheckoutOpen(open);
+          if (!open) {
+            setAppliedCoupon(null);
+            setCouponCodeInput("");
+          }
+        }}>
+        <DialogContent className="w-[95vw] max-w-[450px] border border-border p-6 sm:p-8">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-foreground">
+              Konfirmasi Perpanjangan Paket
+            </DialogTitle>
+            <DialogDescription>
+              Masa aktif paket akan ditambahkan secara akumulatif setelah pembayaran berhasil.
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedPlan &&
+            (() => {
+              const isYearly = checkoutCycle === "yearly";
+              const yearlyAmount = selectedPlan.prices.yearly.convertedAmount;
+              const monthlyAmount = selectedPlan.prices.monthly.convertedAmount;
+
+              const targetPlanAmount = isYearly ? yearlyAmount : monthlyAmount;
+              const selectedPlanLocalizedName = selectedPlan.name;
+
+              let couponDiscountValue = 0;
+              if (appliedCoupon) {
+                if (appliedCoupon.type === "percentage") {
+                  couponDiscountValue = (appliedCoupon.value / 100) * targetPlanAmount;
+                } else {
+                  couponDiscountValue = appliedCoupon.value;
+                }
+              }
+
+              const basePlanPrice = Math.max(
+                1,
+                parseFloat((targetPlanAmount - couponDiscountValue).toFixed(2))
+              );
+
+              const activeProv = selectedProvider || billingConfig.activeProvider;
+              const breakdown = calculateCheckoutBreakdown(
+                basePlanPrice,
+                activeProv,
+                targetCurrency || "IDR",
+                "ID"
+              );
+
+              return (
+                <div className="space-y-4 py-2">
+                  <div className="space-y-2 border border-border bg-muted/40 rounded-lg p-4 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-foreground">
+                        {selectedPlanLocalizedName} ({checkoutCycle === "yearly" ? "Tahunan" : "Bulanan"})
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {formatPrice(targetPlanAmount)}
+                      </span>
+                    </div>
+
+                    {appliedCoupon && (
+                      <div className="flex items-center justify-between text-xs font-medium text-blue-600">
+                        <span>Diskon Kupon ({appliedCoupon.code})</span>
+                        <span>-{formatPrice(couponDiscountValue)}</span>
+                      </div>
+                    )}
+
+                    {breakdown.feeAmount > 0 && (
+                      <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                        <span>Biaya Transaksi & Gateway ({activeProv.toUpperCase()})</span>
+                        <span>+{formatPrice(breakdown.feeAmount)}</span>
+                      </div>
+                    )}
+
+                    {breakdown.taxAmount > 0 && (
+                      <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                        <span>Pajak (PPN {Math.round(breakdown.taxRate * 100)}%)</span>
+                        <span>+{formatPrice(breakdown.taxAmount)}</span>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between border-t border-border pt-2 text-base font-bold text-foreground">
+                      <span>Total Tagihan</span>
+                      <span className="text-lg text-emerald-600">{formatPrice(breakdown.totalBuyerPays)}</span>
+                    </div>
+                  </div>
+
+                  {/* Input Kupon */}
+                  <div className="space-y-1.5 border-t border-border pt-3">
+                    <Label
+                      htmlFor="coupon-input-billing"
+                      className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                      Punya Kode Promo?
+                    </Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="coupon-input-billing"
+                        placeholder="Contoh: DISKONSAAS20"
+                        value={couponCodeInput}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                          setCouponCodeInput(e.target.value)
+                        }
+                        disabled={isValidatingCoupon || !!appliedCoupon}
+                        className="h-9 text-xs uppercase"
+                      />
+                      <Button
+                        type="button"
+                        onClick={handleApplyCoupon}
+                        disabled={isValidatingCoupon || !couponCodeInput.trim() || !!appliedCoupon}
+                        className="h-9 shrink-0 rounded-lg px-4 text-xs font-semibold">
+                        {isValidatingCoupon && <Loader2 className="me-1 h-3 w-3 animate-spin" />}
+                        Terapkan
+                      </Button>
+                    </div>
+                    {couponError && <p className="mt-1 text-xs text-red-500">{couponError}</p>}
+                    {appliedCoupon && (
+                      <div className="mt-1 flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-2 text-xs text-emerald-600">
+                        <span>
+                          Kupon <b>{appliedCoupon.code}</b> sukses diterapkan!
+                        </span>
+                        <button
+                          onClick={() => setAppliedCoupon(null)}
+                          className="font-bold text-emerald-500 hover:text-emerald-700">
+                          Hapus
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Pilihan Payment Provider */}
+                  {enabledProviders.length > 1 && (
+                    <div className="space-y-2 border-t border-border pt-3">
+                      <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                        Pilih Provider
+                      </Label>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {enabledProviders.map((prov) => {
+                          const info = PROVIDER_LABELS[prov] || {
+                            title: prov.toUpperCase(),
+                            subtitle: "Payment Gateway",
+                            color: "text-primary"
+                          };
+                          const isSelected = selectedProvider === prov;
+
+                          return (
+                            <div
+                              key={prov}
+                              onClick={() => setSelectedProvider(prov)}
+                              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border p-3 transition-all ${isSelected
+                                ? "border-primary bg-primary/10 ring-2 ring-primary/30 shadow-xs"
+                                : "border-border hover:border-primary/50 hover:bg-muted/30"
+                                }`}>
+                              <div className="flex items-center justify-center w-full">
+                                <span className={`text-sm font-bold text-center ${info.color}`}>{info.title}</span>
+                              </div>
+                              {info.subtitle && (
+                                <p className="mt-1 text-center text-[11px] text-muted-foreground leading-tight">
+                                  {info.subtitle}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-2 border-t border-border pt-3">
+                    <Button
+                      onClick={() => handleInitiateCheckout(selectedProvider || billingConfig.activeProvider, checkoutCycle)}
+                      disabled={isVerifyingPayment || !selectedProvider}
+                      className="flex h-9 w-full items-center justify-center gap-2 text-base font-bold text-white">
+                      {isVerifyingPayment && <Loader2 className="h-5 w-5 animate-spin" />}
+                      Bayar Perpanjangan Sekarang
+                    </Button>
+                  </div>
+                </div>
+              );
+            })()}
+        </DialogContent>
+      </Dialog>
+
+      {/* Invoice Dialog */}
       <Dialog open={isInvoiceOpen} onOpenChange={setIsInvoiceOpen}>
         <DialogContent className="max-h-[90vh] w-[95vw] max-w-[550px] overflow-y-auto rounded-2xl border border-border bg-card p-6 sm:p-8 text-card-foreground shadow-2xl">
           {selectedInvoice && (

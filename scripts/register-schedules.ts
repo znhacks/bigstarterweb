@@ -6,9 +6,11 @@
 
 import { jobs } from "@/lib/jobs";
 import { PROCESS_SCHEDULED_ANNOUNCEMENTS } from "@/lib/jobs/handlers/notifications";
+import { CHECK_BILLING_EXPIRATIONS } from "@/lib/jobs/handlers/billing-reminders";
 
 const SCHEDULES: Array<{ id: string; cron: string }> = [
-  { id: PROCESS_SCHEDULED_ANNOUNCEMENTS, cron: "*/5 * * * *" }
+  { id: PROCESS_SCHEDULED_ANNOUNCEMENTS, cron: "*/5 * * * *" },
+  { id: CHECK_BILLING_EXPIRATIONS, cron: "0 * * * *" } // setiap jam
 ];
 
 async function main() {

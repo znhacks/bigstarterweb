@@ -102,7 +102,10 @@ export async function POST(req: Request) {
       .eq("status", "active")
       .maybeSingle();
 
-    if (activeSub && activeSub.starts_at && activeSub.ends_at) {
+    const isRenewingSamePlan =
+      activeSub && activeSub.plan_id === planId && activeSub.interval === interval;
+
+    if (activeSub && activeSub.starts_at && activeSub.ends_at && !isRenewingSamePlan) {
       const now = Date.now();
       const start = new Date(activeSub.starts_at).getTime();
       const end = new Date(activeSub.ends_at).getTime();

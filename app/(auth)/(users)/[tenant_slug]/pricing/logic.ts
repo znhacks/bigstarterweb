@@ -850,9 +850,14 @@ export function useOrganizationBilling(initialProviders?: string[]) {
   const getPlanActionType = (planId: string) => {
     if (!activeSub || activeSub.status === "refund_requested") return "choose";
 
+    if (isSubExpired) {
+      return "choose";
+    }
+
     const currentInterval = getActiveSubscriptionInterval();
 
     if (activeSub.planId === planId) {
+      if (planId === "free") return "active";
       if (currentInterval === "monthly" && billingCycle === "yearly") {
         return "upgrade_cycle";
       }
@@ -906,6 +911,11 @@ export function useOrganizationBilling(initialProviders?: string[]) {
     (activeSub.status === "active" || activeSub.status === "trialing") &&
     (activeSub.endsAt === null || new Date() < new Date(activeSub.endsAt));
 
+  const isSubExpired =
+    Boolean(activeSub &&
+    activeSub.endsAt !== null &&
+    new Date() >= new Date(activeSub.endsAt));
+
   const getDaysLeft = (): number => {
     if (!activeSub || !activeSub.endsAt) return 0;
     const now = new Date().getTime();
@@ -915,7 +925,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
   };
 
   const daysLeft = getDaysLeft();
-  const showWarningBanner = isSubActive && daysLeft <= 3 && daysLeft > 0;
+  const showWarningBanner = isSubActive && daysLeft <= 7 && daysLeft > 0;
 
   const activePlanConfig = activeSub ? convertedPlans.find((p) => p.id === activeSub.planId) : null;
   const currentActivePrice = activePlanConfig
@@ -976,6 +986,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
     getUpgradePrice,
     getPlanActionType,
     isSubActive,
+    isSubExpired,
     hasUsedTrial,
     daysLeft,
     showWarningBanner,
