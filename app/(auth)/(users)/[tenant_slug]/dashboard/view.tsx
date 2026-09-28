@@ -370,7 +370,7 @@ function UserWorkspaceDashboardView({
                         size="sm">
                         <Link href={`/${tenantSlug}/pricing`}>
                           <Zap className="h-3.5 w-3.5" />
-                          {isExpired || isUrgent ? "Perpanjang Paket" : "Kelola / Tingkatkan Paket"}
+                          {isExpired || isUrgent ? "Perpanjang Paket" : "Kelola"}
                         </Link>
                       </Button>
                     )}
