@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { KeyRound, Check, Copy, Trash2, ExternalLink, ChevronDown, Sparkles } from "lucide-react";
+import { KeyRound, Check, Copy, Trash2, ExternalLink, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -523,22 +523,72 @@ export function ActivationView({
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          {canCreatePro && (codeTier === "free" || !codeObj.status) && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-7 border-orange-500/40 text-orange-600 hover:bg-orange-500/10 hover:text-orange-700 dark:text-orange-400 text-xs gap-1.5 font-medium"
-                              onClick={() => handleUpdateTier(codeObj.code, canCreateUltra ? "ultra" : "pro")}
-                              disabled={updatingTierCode === codeObj.code}
-                              title="Perbarui tier kode ini sesuai paket organisasi dan aktifkan kembali tanpa buat kode baru"
-                            >
-                              {updatingTierCode === codeObj.code ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Sparkles className="h-3.5 w-3.5 text-orange-500" />
-                              )}
-                              {canCreateUltra ? "Perbarui ke Ultra" : "Perbarui ke Pro"}
-                            </Button>
+                          {canCreatePro && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-7 border-orange-500/40 text-orange-600 hover:bg-orange-500/10 hover:text-orange-700 dark:text-orange-400 text-xs gap-1.5 font-medium"
+                                  disabled={updatingTierCode === codeObj.code}
+                                  title="Perbarui tier kode ini sesuai paket organisasi"
+                                >
+                                  {updatingTierCode === codeObj.code && (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  )}
+                                  <span>Perbarui</span>
+                                  <ChevronDown className="h-3 w-3 opacity-60" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-48">
+                                {canCreateUltra && (
+                                  <DropdownMenuItem
+                                    onClick={() => handleUpdateTier(codeObj.code, "ultra")}
+                                    disabled={codeTier === "ultra" && codeObj.status}
+                                  >
+                                    <div className="flex flex-col">
+                                      <span className="font-medium flex items-center justify-between">
+                                        Paket Ultra
+                                        {codeTier === "ultra" && codeObj.status && (
+                                          <Badge variant="outline" className="text-[9px] py-0 h-4 border-purple-500 text-purple-600 dark:text-purple-400">Aktif</Badge>
+                                        )}
+                                      </span>
+                                      <span className="text-[10px] text-muted-foreground">Maks 150 guru</span>
+                                    </div>
+                                  </DropdownMenuItem>
+                                )}
+                                {canCreatePro && (
+                                  <DropdownMenuItem
+                                    onClick={() => handleUpdateTier(codeObj.code, "pro")}
+                                    disabled={codeTier === "pro" && codeObj.status}
+                                  >
+                                    <div className="flex flex-col">
+                                      <span className="font-medium flex items-center justify-between">
+                                        Paket Pro
+                                        {codeTier === "pro" && codeObj.status && (
+                                          <Badge variant="outline" className="text-[9px] py-0 h-4 border-orange-500 text-orange-600">Aktif</Badge>
+                                        )}
+                                      </span>
+                                      <span className="text-[10px] text-muted-foreground">Maks 50 guru</span>
+                                    </div>
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem
+                                  onClick={() => handleUpdateTier(codeObj.code, "free")}
+                                  disabled={codeTier === "free" && codeObj.status}
+                                >
+                                  <div className="flex flex-col">
+                                    <span className="font-medium flex items-center justify-between">
+                                      Paket Free
+                                      {codeTier === "free" && codeObj.status && (
+                                        <Badge variant="outline" className="text-[9px] py-0 h-4">Aktif</Badge>
+                                      )}
+                                    </span>
+                                    <span className="text-[10px] text-muted-foreground">Maks 30 guru</span>
+                                  </div>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           )}
                           <Switch 
                             checked={codeObj.status} 
