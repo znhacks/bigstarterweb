@@ -250,19 +250,16 @@ export function ManageBillingView() {
             </div>
           ) : activeSub ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl border bg-card space-y-1">
+              <div className="p-4 rounded-xl border bg-card flex flex-col justify-center space-y-1.5">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Paket Terdaftar
                 </span>
                 <p className="text-lg font-extrabold text-foreground uppercase tracking-tight">
                   {activeSub.planId || "FREE"}
                 </p>
-                <span className="text-[11px] text-muted-foreground">
-                  {subInterval === "yearly" ? "Siklus Tahunan" : "Siklus Bulanan"} • Prabayar (Manual)
-                </span>
               </div>
 
-              <div className="p-4 rounded-xl border bg-card space-y-1">
+              <div className="p-4 rounded-xl border bg-card flex flex-col justify-center space-y-1.5">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Tanggal Berlangganan
                 </span>
@@ -271,10 +268,9 @@ export function ManageBillingView() {
                     ? formatDateTime(activeSub.startsAt, locale, { dateStyle: "long" })
                     : "-"}
                 </p>
-                <span className="text-[11px] text-muted-foreground">Awal masa aktif</span>
               </div>
 
-              <div className="p-4 rounded-xl border bg-card space-y-1">
+              <div className="p-4 rounded-xl border bg-card flex flex-col justify-center space-y-1.5">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Tanggal Berakhir
                 </span>
@@ -298,7 +294,7 @@ export function ManageBillingView() {
                 </span>
               </div>
 
-              <div className="p-4 rounded-xl border bg-primary/5 border-primary/20 flex flex-col justify-between space-y-3">
+              <div className="p-4 rounded-xl border bg-primary/5 border-primary/20 flex flex-col justify-center space-y-2.5">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Aksi Langganan
                 </span>
