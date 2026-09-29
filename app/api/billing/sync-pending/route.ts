@@ -160,6 +160,7 @@ export async function POST(req: Request) {
           status: "active",
           starts_at: new Date().toISOString(),
           ends_at: computeEndsAt(order.interval),
+          interval: order.interval || "monthly",
           updated_at: new Date().toISOString()
         };
 

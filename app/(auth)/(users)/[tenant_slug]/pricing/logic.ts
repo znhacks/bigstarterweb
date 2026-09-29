@@ -43,6 +43,7 @@ export interface ActiveSubscription {
   cancelAtPeriodEnd: boolean;
   provider?: string;
   pendingPlanId?: string;
+  interval?: string | null;
 }
 
 export interface ConvertedPlan {
@@ -260,11 +261,56 @@ export function useOrganizationBilling(initialProviders?: string[]) {
         }
       } catch { }
 
-      await Promise.all([
-        fetchActiveSubscription(orgId),
-        fetchTransactionHistory(orgId),
-        fetchRawPlansFromDB()
-      ]);
+      // 1. Ambil data langganan & transaksi via Server Action (Aman dari RLS)
+      try {
+        const { getTenantDashboardDataAction } = await import("@/app/actions/tenant");
+        const serverData = await getTenantDashboardDataAction(orgId, tenantSlug);
+
+        if (serverData.subscription) {
+          const sub = serverData.subscription;
+          const endsAt = sub.ends_at ? new Date(sub.ends_at) : null;
+          const isExpired = endsAt ? new Date() > endsAt : false;
+
+          let planName = sub.plan_id || "Free";
+          try {
+            const res = await fetch("/api/billing/plans").then((r) => r.json());
+            const found = (res?.plans || []).find((p: any) => p.id === sub.plan_id);
+            if (found?.name) {
+              planName = getLocalizedValue(found.name, locale);
+            }
+          } catch { }
+
+          setActiveSub({
+            id: sub.id,
+            planId: sub.plan_id,
+            planName,
+            price: 0,
+            startsAt: sub.starts_at,
+            endsAt: sub.ends_at,
+            status: isExpired ? "expired" : sub.status,
+            cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+            provider: sub.provider,
+            pendingPlanId: sub.pending_plan_id,
+            interval: sub.interval || null
+          });
+        } else {
+          await fetchActiveSubscription(orgId);
+        }
+
+        if (serverData.transactions && serverData.transactions.length > 0) {
+          setTransactions(serverData.transactions);
+        } else {
+          await fetchTransactionHistory(orgId);
+        }
+      } catch (err) {
+        console.warn("Gagal load via server action, fallback ke client repo:", err);
+        await Promise.all([
+          fetchActiveSubscription(orgId),
+          fetchTransactionHistory(orgId)
+        ]);
+      }
+
+      await fetchRawPlansFromDB();
     } catch (e: any) {
       console.error("Gagal memuat data billing:", e);
     } finally {
@@ -307,7 +353,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
     const { data, error } = await subRepo
       .query()
       .select(
-        "id, status, starts_at, ends_at, plan_id"
+        "id, status, starts_at, ends_at, plan_id, interval, provider, pending_plan_id, cancel_at_period_end"
       )
       .eq(ownerCol, ownerId)
       .in("status", [
@@ -327,17 +373,6 @@ export function useOrganizationBilling(initialProviders?: string[]) {
       const endsAt = data.ends_at ? new Date(data.ends_at) : null;
       const isExpired = endsAt ? new Date() > endsAt : false;
 
-      if (isExpired && (data.status === "active" || data.status === "trialing")) {
-        await subRepo.query().update({ status: "expired" }).eq("id", data.id);
-        setActiveSub(null);
-        return false;
-      }
-
-      if (data.status === "expired") {
-        setActiveSub(null);
-        return false;
-      }
-
       let planName = data.plan_id || "Free";
       try {
         const res = await fetch("/api/billing/plans").then((r) => r.json());
@@ -354,12 +389,13 @@ export function useOrganizationBilling(initialProviders?: string[]) {
         price: 0,
         startsAt: data.starts_at,
         endsAt: data.ends_at,
-        status: data.status,
-        cancelAtPeriodEnd: false,
-        provider: undefined,
-        pendingPlanId: undefined
+        status: isExpired ? "expired" : data.status,
+        cancelAtPeriodEnd: Boolean(data.cancel_at_period_end),
+        provider: data.provider,
+        pendingPlanId: data.pending_plan_id,
+        interval: data.interval || null
       });
-      return data.status === "active" || data.status === "trialing";
+      return !isExpired && (data.status === "active" || data.status === "trialing");
     }
     setActiveSub(null);
     return false;
@@ -393,9 +429,10 @@ export function useOrganizationBilling(initialProviders?: string[]) {
         }
       }
 
-      if (targetId) {
-        setActiveOrgId(targetId);
-        loadBillingData(targetId);
+      const finalOrgId = targetId || tenantSlug || "";
+      if (finalOrgId) {
+        setActiveOrgId(finalOrgId);
+        loadBillingData(finalOrgId);
       } else {
         setIsLoading(false);
       }
@@ -935,11 +972,14 @@ export function useOrganizationBilling(initialProviders?: string[]) {
     : 0;
 
   const getActiveSubscriptionInterval = (): "monthly" | "yearly" => {
+    if (activeSub?.interval === "yearly") return "yearly";
+    if (activeSub?.interval === "monthly") return "monthly";
+
     if (!activeSub || !activeSub.startsAt || !activeSub.endsAt) return "monthly";
     const start = new Date(activeSub.startsAt).getTime();
     const end = new Date(activeSub.endsAt).getTime();
     const diffDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-    return diffDays > 45 ? "yearly" : "monthly";
+    return diffDays > 300 ? "yearly" : "monthly";
   };
 
   const getYearlyDiscountPercent = (plan: ConvertedPlan): number => {

@@ -341,6 +341,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
           status: "active",
           starts_at: originalStartsAt,
           ends_at: computedEndsAt,
+          interval: interval || "monthly",
           updated_at: new Date().toISOString()
         };
 

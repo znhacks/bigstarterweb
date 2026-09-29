@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, AlertCircle, CreditCard, RefreshCw, Zap, Calendar, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Loader2, AlertCircle, CreditCard, RefreshCw, Zap, Calendar, ShieldCheck, CheckCircle2, ChevronDown, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import {
@@ -318,7 +318,7 @@ export function ManageBillingView() {
                     className="w-full font-bold text-xs gap-1.5 shadow-sm"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
-                    Perpanjang ({subInterval === "yearly" ? "+1 Tahun" : "+30 Hari"})
+                    Perpanjang Paket
                   </Button>
                 ) : (
                   <Button asChild size="sm" className="w-full text-xs font-semibold">
@@ -432,6 +432,54 @@ export function ManageBillingView() {
 
               return (
                 <div className="space-y-4 py-2">
+                  {/* Selector Pilihan Siklus Perpanjangan */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
+                      Pilihan Durasi Perpanjangan
+                    </Label>
+                    <div className="grid grid-cols-2 gap-2 p-1 bg-muted/60 rounded-xl border border-border/60">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBillingCycle("monthly");
+                          setCheckoutCycle("monthly");
+                        }}
+                        className={`py-2 px-3 rounded-lg text-xs transition-all flex flex-col items-center justify-center gap-0.5 border ${
+                          checkoutCycle === "monthly"
+                            ? "bg-card text-foreground border-border shadow-xs font-bold"
+                            : "border-transparent text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <span className="font-semibold">
+                          Bulanan (+30 Hari)
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {formatPrice(monthlyAmount)}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBillingCycle("yearly");
+                          setCheckoutCycle("yearly");
+                        }}
+                        className={`py-2 px-3 rounded-lg text-xs transition-all flex flex-col items-center justify-center gap-0.5 border ${
+                          checkoutCycle === "yearly"
+                            ? "bg-card text-foreground border-border shadow-xs font-bold"
+                            : "border-transparent text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <span className="font-semibold text-primary">
+                          Tahunan (+1 Tahun)
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {formatPrice(yearlyAmount)}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="space-y-2 border border-border bg-muted/40 rounded-lg p-4 text-sm">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-foreground">
