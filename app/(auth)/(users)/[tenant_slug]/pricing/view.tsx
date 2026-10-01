@@ -113,7 +113,8 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
     handleOpenEnterprise,
     handleEnterpriseSubmit,
     isStartingTrial,
-    handleStartTrial
+    handleStartTrial,
+    isPurchaseEnabled
   } = useOrganizationBilling(initialEnabledProviders);
 
   const [planCategory, setPlanCategory] = useState<"standard" | "enterprise">("standard");
@@ -193,6 +194,23 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
             className="text-muted-foreground hover:text-foreground absolute end-4 top-4 transition-colors">
             <X className="h-4 w-4" />
           </button>
+        </Alert>
+      )}
+
+      {!isPurchaseEnabled && (
+        <Alert className="border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 flex items-start gap-3 rounded-xl p-4">
+          <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <AlertTitle className="font-semibold text-sm flex items-center gap-2">
+              <span>Transaksi Dinonaktifkan (Demo Environment)</span>
+              <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] uppercase font-bold tracking-wider">
+                Demo Mode
+              </Badge>
+            </AlertTitle>
+            <AlertDescription className="text-xs text-amber-800/90 dark:text-amber-300/90">
+              Fitur pembelian paket dan pembayaran sedang dinonaktifkan di environment ini (Vercel / Demo).
+            </AlertDescription>
+          </div>
         </Alert>
       )}
 
@@ -391,6 +409,13 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                               </p>
                             )}
                           </div>
+                        ) : !isPurchaseEnabled ? (
+                          <Button
+                            disabled
+                            variant="outline"
+                            className="w-full font-semibold cursor-not-allowed opacity-75 border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/5">
+                            Pembelian Dinonaktifkan (Demo)
+                          </Button>
                         ) : getPlanActionType(plan.id) === "upgrade_cycle" ? (
                           <Button
                             onClick={() => handleChoosePlan(plan)}
@@ -427,7 +452,8 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                         !!plan.trialDays &&
                         plan.trialDays > 0 &&
                         !isSubActive &&
-                        !hasUsedTrial && (
+                        !hasUsedTrial &&
+                        isPurchaseEnabled && (
                           <Button
                             variant="outline"
                             onClick={() => handleStartTrial(plan.id)}
@@ -806,13 +832,21 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                   )}
 
                   <div className="space-y-2 border-t border-border pt-3">
-                    <Button
-                      onClick={() => handleInitiateCheckout(selectedProvider || billingConfig.activeProvider, checkoutCycle)}
-                      disabled={isVerifyingPayment || !selectedProvider}
-                      className="flex h-9 w-full items-center justify-center gap-2 text-base font-bold text-white">
-                      {isVerifyingPayment && <Loader2 className="h-5 w-5 animate-spin" />}
-                      {t("dialogPurchase.payNow")}
-                    </Button>
+                    {!isPurchaseEnabled ? (
+                      <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-center">
+                        <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                          Transaksi Dinonaktifkan di Demo Mode
+                        </p>
+                      </div>
+                    ) : (
+                      <Button
+                        onClick={() => handleInitiateCheckout(selectedProvider || billingConfig.activeProvider, checkoutCycle)}
+                        disabled={isVerifyingPayment || !selectedProvider}
+                        className="flex h-9 w-full items-center justify-center gap-2 text-base font-bold text-white">
+                        {isVerifyingPayment && <Loader2 className="h-5 w-5 animate-spin" />}
+                        {t("dialogPurchase.payNow")}
+                      </Button>
+                    )}
                   </div>
                 </div>
               );

@@ -103,7 +103,8 @@ export function ManageBillingView() {
     handleApplyCoupon,
     getUpgradePrice,
     getPlanActionType,
-    getActiveSubscriptionInterval
+    getActiveSubscriptionInterval,
+    isPurchaseEnabled
   } = useOrganizationBilling();
 
   const [checkoutCycle, setCheckoutCycle] = useState<"monthly" | "yearly">("monthly");
@@ -208,6 +209,23 @@ export function ManageBillingView() {
 
   return (
     <div className="space-y-6">
+      {!isPurchaseEnabled && (
+        <Alert className="border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 flex items-start gap-3 rounded-xl p-4">
+          <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <AlertTitle className="font-semibold text-sm flex items-center gap-2">
+              <span>Transaksi Dinonaktifkan (Demo Environment)</span>
+              <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] uppercase font-bold tracking-wider">
+                Demo Mode
+              </Badge>
+            </AlertTitle>
+            <AlertDescription className="text-xs text-amber-800/90 dark:text-amber-300/90">
+              Fitur perpanjangan dan pembelian paket sedang dinonaktifkan di environment ini (Vercel / Demo).
+            </AlertDescription>
+          </div>
+        </Alert>
+      )}
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Kelola Langganan</h1>
@@ -294,7 +312,9 @@ export function ManageBillingView() {
                 </span>
                 {isPaidPlan ? (
                   <Button
+                    disabled={!isPurchaseEnabled}
                     onClick={() => {
+                      if (!isPurchaseEnabled) return;
                       const planToRenew = currentPlan || convertedPlans.find((p) => p.id === activeSub.planId);
                       if (planToRenew) {
                         const targetCycle = (subInterval as "monthly" | "yearly") || "monthly";
@@ -305,16 +325,20 @@ export function ManageBillingView() {
                         toast.error("Data paket tidak ditemukan.");
                       }
                     }}
-                    className="w-full font-bold text-xs gap-1.5 shadow-sm"
+                    className={`w-full font-bold text-xs gap-1.5 shadow-sm ${!isPurchaseEnabled ? "opacity-75 cursor-not-allowed" : ""}`}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
-                    Perpanjang Paket
+                    {isPurchaseEnabled ? "Perpanjang Paket" : "Perpanjangan Dinonaktifkan"}
                   </Button>
                 ) : (
-                  <Button asChild size="sm" className="w-full text-xs font-semibold">
-                    <Link href={`/${tenantSlug}/pricing`}>
-                      <Zap className="h-3.5 w-3.5" /> Tingkatkan Paket
-                    </Link>
+                  <Button asChild={isPurchaseEnabled} disabled={!isPurchaseEnabled} size="sm" className="w-full text-xs font-semibold">
+                    {isPurchaseEnabled ? (
+                      <Link href={`/${tenantSlug}/pricing`}>
+                        <Zap className="h-3.5 w-3.5" /> Tingkatkan Paket
+                      </Link>
+                    ) : (
+                      <span>Tingkatkan Paket (Demo)</span>
+                    )}
                   </Button>
                 )}
               </div>
@@ -588,13 +612,21 @@ export function ManageBillingView() {
                   )}
 
                   <div className="space-y-2 border-t border-border pt-3">
-                    <Button
-                      onClick={() => handleInitiateCheckout(selectedProvider || billingConfig.activeProvider, checkoutCycle)}
-                      disabled={isVerifyingPayment || !selectedProvider}
-                      className="flex h-9 w-full items-center justify-center gap-2 text-base font-bold text-white">
-                      {isVerifyingPayment && <Loader2 className="h-5 w-5 animate-spin" />}
-                      Bayar Perpanjangan Sekarang
-                    </Button>
+                    {!isPurchaseEnabled ? (
+                      <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-center">
+                        <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                          Transaksi Dinonaktifkan di Demo Mode
+                        </p>
+                      </div>
+                    ) : (
+                      <Button
+                        onClick={() => handleInitiateCheckout(selectedProvider || billingConfig.activeProvider, checkoutCycle)}
+                        disabled={isVerifyingPayment || !selectedProvider}
+                        className="flex h-9 w-full items-center justify-center gap-2 text-base font-bold text-white">
+                        {isVerifyingPayment && <Loader2 className="h-5 w-5 animate-spin" />}
+                        Bayar Perpanjangan Sekarang
+                      </Button>
+                    )}
                   </div>
                 </div>
               );

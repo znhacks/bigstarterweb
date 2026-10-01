@@ -12,6 +12,7 @@ import { transactionRepository } from "@/supabase/repositories/transactions";
 import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 import { getLocalizedValue } from "@/lib/i18n/localize";
 import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
+import { isPurchaseEnabled } from "@/lib/purchase";
 
 export interface AlertState {
   title: string;
@@ -543,11 +544,27 @@ export function useOrganizationBilling(initialProviders?: string[]) {
   }, [activeOrgId, locale]);
 
   const handleChoosePlan = (plan: ConvertedPlan) => {
+    if (!isPurchaseEnabled()) {
+      setAlertMessage({
+        title: "Transaksi Dinonaktifkan",
+        description: "Fitur transaksi dan pembayaran sedang dinonaktifkan di environment ini (Demo Mode).",
+        variant: "destructive"
+      });
+      return;
+    }
     setSelectedPlan(plan);
     setIsCheckoutOpen(true);
   };
 
   const handleInitiateCheckout = async (provider: string, customInterval?: "monthly" | "yearly") => {
+    if (!isPurchaseEnabled()) {
+      setAlertMessage({
+        title: "Transaksi Dinonaktifkan",
+        description: "Fitur transaksi dan pembayaran sedang dinonaktifkan di environment ini (Demo Mode).",
+        variant: "destructive"
+      });
+      return;
+    }
     if (!activeOrgId || !selectedPlan || !tenantSlug) return;
     setIsVerifyingPayment(true);
 
@@ -1057,6 +1074,7 @@ export function useOrganizationBilling(initialProviders?: string[]) {
     handleOpenEnterprise,
     handleEnterpriseSubmit,
     isStartingTrial,
-    handleStartTrial
+    handleStartTrial,
+    isPurchaseEnabled: isPurchaseEnabled()
   };
 }

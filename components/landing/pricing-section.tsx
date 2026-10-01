@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Check, Building2 } from "lucide-react";
+import { isPurchaseEnabled } from "@/lib/purchase";
 
 type Plan = {
   id: string;
@@ -81,6 +82,13 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             {t("pricing.subtitle")}
           </p>
+
+          {!isPurchaseEnabled() && (
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <span className="inline-block h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+              Mode Demo: Transaksi & Pembelian Dinonaktifkan di Environment Ini
+            </div>
+          )}
 
           {/* Segmented Tab: Paket vs Enterprise */}
           <div className="flex justify-center mt-8">

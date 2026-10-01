@@ -10,6 +10,7 @@ import { paymentOrderRepository } from "@/supabase/repositories/payment-orders";
 import { convertToIdr } from "@/services/exchange-rate";
 import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
 import { calculateCheckoutBreakdown } from "@/config/billing-rates";
+import { isPurchaseEnabled } from "@/lib/purchase";
 
 async function convertToIdrSafe(amount: number, fromCurrency: string): Promise<number> {
   try {
@@ -22,6 +23,13 @@ async function convertToIdrSafe(amount: number, fromCurrency: string): Promise<n
 
 export async function POST(req: Request) {
   try {
+    if (!isPurchaseEnabled()) {
+      return NextResponse.json(
+        { error: "Fitur transaksi dan pembayaran sedang dinonaktifkan di environment ini (Demo Mode)." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const { planId, interval, provider, tenantId, successUrl, cancelUrl, couponCode } = body;
 
