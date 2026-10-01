@@ -133,6 +133,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const fetchSubscriptionStatus = async (orgId: string) => {
     setIsLoadingTrial(true);
     try {
+      const targetSlug = activeOrg?.slug || tenantSlug;
+      if (targetSlug) {
+        const { getTenantSubscriptionStatusAction } = await import("@/app/actions/tenant");
+        const res = await getTenantSubscriptionStatusAction(targetSlug);
+        if (res && res.status) {
+          setSubscription({
+            status: res.status,
+            ends_at: res.endsAt
+          });
+          return;
+        }
+      }
+
       const { data, error } = await supabase
         .from("subscriptions")
         .select("status, ends_at, plan_id")

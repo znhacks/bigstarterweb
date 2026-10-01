@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { ShieldAlert, Loader2 } from "lucide-react";
-import { supabase } from "@/lib/supabase";
 import { billingConfig } from "@/config/payment";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { getTenantSubscriptionStatusAction } from "@/app/actions/tenant";
 
 export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -24,7 +24,17 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (pathname.includes("/organization")) {
+    // Izinkan akses ke halaman billing, pricing, dan pengaturan organisasi agar user bisa melakukan pembelian/perpanjangan
+    if (
+      pathname.includes("/billing") ||
+      pathname.includes("/pricing") ||
+      pathname.includes("/organization")
+    ) {
+      setStatus("ok");
+      return;
+    }
+
+    if (!tenantSlug) {
       setStatus("ok");
       return;
     }
@@ -32,36 +42,16 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        let orgId = typeof window !== "undefined" ? localStorage.getItem("active_org_id") : null;
-        if (!orgId && tenantSlug) {
-          const { data: tData } = await supabase
-            .from("tenants")
-            .select("id")
-            .ilike("slug", tenantSlug)
-            .maybeSingle();
-          if (tData?.id) {
-            orgId = tData.id;
-            localStorage.setItem("active_org_id", tData.id);
-          }
+        const res = await getTenantSubscriptionStatusAction(tenantSlug);
+        if (cancelled) return;
+
+        if (res.isActive) {
+          setStatus("ok");
+        } else {
+          setStatus("denied");
         }
-
-        if (!orgId) {
-          if (!cancelled) setStatus("ok");
-          return;
-        }
-        const { data } = await supabase
-          .from("subscriptions")
-          .select("status, ends_at")
-          .eq("tenant_id", orgId)
-          .maybeSingle();
-
-        const endsAt = data?.ends_at ? new Date(data.ends_at) : null;
-        const isExpired = endsAt ? new Date() > endsAt : false;
-        const activeLike =
-          !data || ((data.status === "active" || data.status === "trialing") && !isExpired);
-
-        if (!cancelled) setStatus(activeLike ? "ok" : "denied");
-      } catch {
+      } catch (err) {
+        console.error("Subscription guard check error:", err);
         if (!cancelled) setStatus("ok");
       }
     })();
@@ -69,7 +59,7 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [pathname]);
+  }, [pathname, tenantSlug]);
 
   if (status === "ok") return <>{children}</>;
 
@@ -81,19 +71,31 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const billingUrl = tenantSlug ? `/${tenantSlug}/billing` : "/organization/billing";
+
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-16">
-      <Card className="border border-amber-500/30 bg-amber-500/5">
-        <CardContent className="flex flex-col items-center space-y-3 p-8 text-center">
-          <ShieldAlert className="h-10 w-10 animate-pulse text-amber-600" />
-          <h2 className="text-lg font-bold">Langganan diperlukan</h2>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            Aplikasi ini memerlukan langganan aktif untuk diakses. Silakan berlangganan untuk
-            melanjutkan.
-          </p>
-          <Button asChild className="mt-2">
-            <Link href="/organization/billing">Berlangganan Sekarang</Link>
-          </Button>
+    <div className="mx-auto flex min-h-[75vh] w-full max-w-lg items-center justify-center px-4 py-12">
+      <Card className="border-amber-500/30 bg-card shadow-lg">
+        <CardContent className="flex flex-col items-center space-y-4 p-8 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+            <ShieldAlert className="h-8 w-8 animate-pulse" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
+              Masa Aktif / Trial Telah Berakhir
+            </h2>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              Masa aktif gratis untuk organisasi ini telah habis. Untuk melanjutkan akses ke dashboard dan seluruh fitur, silakan pilih paket langganan.
+            </p>
+          </div>
+          <div className="w-full pt-2 flex flex-col gap-2">
+            <Button asChild className="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold">
+              <Link href={billingUrl}>Pilih Paket & Berlangganan</Link>
+            </Button>
+            <Button asChild variant="outline" className="w-full text-xs">
+              <Link href="/dashboard">Ganti Organisasi / Kembali</Link>
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -162,13 +162,13 @@ export function useActivityLogsLogic(
         key: "device_info",
         header: "Perangkat & Hardware ID",
         cell: (row) => (
-          <div className="space-y-1 max-w-[220px]">
+          <div className="space-y-1 max-w-[260px]">
             <span className="text-foreground text-xs font-medium truncate block" title={row.device_info}>
               {row.device_info || "-"}
             </span>
             {row.device_id && row.device_id !== "UNKNOWN" && (
-              <Badge variant="outline" className="text-[9px] font-mono px-1.5 py-0 bg-muted/50 text-muted-foreground">
-                ID: {row.device_id.length > 12 ? `${row.device_id.slice(0, 10)}...` : row.device_id}
+              <Badge variant="outline" className="text-[9px] font-mono px-1.5 py-0 bg-muted/50 text-muted-foreground break-all whitespace-normal h-auto">
+                ID: {row.device_id}
               </Badge>
             )}
           </div>

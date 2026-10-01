@@ -11,7 +11,7 @@ import { CURRENCY } from "@/config/i18n-culture";
 import { transactionRepository } from "@/supabase/repositories/transactions";
 import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 import { getLocalizedValue } from "@/lib/i18n/localize";
-import { resolveBillingOwner } from "@/lib/billing/owner";
+import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
 
 export interface AlertState {
   title: string;
@@ -245,6 +245,9 @@ export function useOrganizationBilling(initialProviders?: string[]) {
   const loadBillingData = async (orgId: string, silent = false) => {
     if (!silent) setIsLoading(true);
     try {
+      // Selalu fetch paket plans terlebih dahulu agar list pricing tidak kosong
+      await fetchRawPlansFromDB();
+
       try {
         const {
           data: { session }
@@ -269,9 +272,9 @@ export function useOrganizationBilling(initialProviders?: string[]) {
         if (serverData.subscription) {
           const sub = serverData.subscription;
           const endsAt = sub.ends_at ? new Date(sub.ends_at) : null;
-          const isExpired = endsAt ? new Date() > endsAt : false;
+          const isExpired = endsAt ? new Date().getTime() > endsAt.getTime() : false;
 
-          let planName = sub.plan_id || "Free";
+          let planName = sub.plan_id || "Gratis 1 Tahun";
           try {
             const res = await fetch("/api/billing/plans").then((r) => r.json());
             const found = (res?.plans || []).find((p: any) => p.id === sub.plan_id);
@@ -304,13 +307,13 @@ export function useOrganizationBilling(initialProviders?: string[]) {
         }
       } catch (err) {
         console.warn("Gagal load via server action, fallback ke client repo:", err);
-        await Promise.all([
-          fetchActiveSubscription(orgId),
-          fetchTransactionHistory(orgId)
-        ]);
+        try {
+          await Promise.allSettled([
+            fetchActiveSubscription(orgId),
+            fetchTransactionHistory(orgId)
+          ]);
+        } catch { }
       }
-
-      await fetchRawPlansFromDB();
     } catch (e: any) {
       console.error("Gagal memuat data billing:", e);
     } finally {
@@ -319,86 +322,88 @@ export function useOrganizationBilling(initialProviders?: string[]) {
   };
 
   const fetchTransactionHistory = async (orgId: string) => {
-    const { data, error } = await (
-      await transactionRepository(supabase)
-    )
-      .query()
-      .select("*")
-      .eq("tenant_id", orgId)
-      .order("created_at", { ascending: false });
+    try {
+      const { data, error } = await (
+        await transactionRepository(supabase)
+      )
+        .query()
+        .select("*")
+        .eq("tenant_id", orgId)
+        .order("created_at", { ascending: false });
 
-    if (error) throw error;
-    setTransactions(data || []);
+      if (!error && data) {
+        setTransactions(data);
+      }
+    } catch (err) {
+      console.warn("Gagal fetch transaction history:", err);
+    }
   };
 
   const fetchActiveSubscription = async (orgId: string) => {
-    const subRepo = await subscriptionRepository(supabase);
-
-    const {
-      data: { user: authUser }
-    } = await supabase.auth.getUser();
-    const owner = resolveBillingOwner({ tenantId: orgId, userId: authUser?.id });
-    const ownerCol = owner?.type === "user" ? "user_id" : "tenant_id";
-    const ownerId = owner?.id || orgId;
-
     try {
-      const { count } = await subRepo
-        .query()
-        .select("id", { count: "exact", head: true })
-        .eq(ownerCol, ownerId)
-        .eq("provider", "trial");
-      setHasUsedTrial((count ?? 0) > 0);
-    } catch { }
+      const subRepo = await subscriptionRepository(supabase);
 
-    const { data, error } = await subRepo
-      .query()
-      .select(
-        "id, status, starts_at, ends_at, plan_id, interval, provider, pending_plan_id, cancel_at_period_end"
-      )
-      .eq(ownerCol, ownerId)
-      .in("status", [
-        "active",
-        "ACTIVE",
-        "trialing",
-        "refund_requested",
-        "REFUND_REQUESTED",
-        "expired",
-        "EXPIRED"
-      ])
-      .maybeSingle();
+      const {
+        data: { user: authUser }
+      } = await supabase.auth.getUser();
+      const owner = resolveBillingOwner({ tenantId: orgId, userId: authUser?.id });
+      if (!owner) {
+        setActiveSub(null);
+        return false;
+      }
 
-    if (error) throw error;
+      const { column, value } = ownerFilter(owner);
 
-    if (data) {
-      const endsAt = data.ends_at ? new Date(data.ends_at) : null;
-      const isExpired = endsAt ? new Date() > endsAt : false;
+      const { data, error } = await (await subRepo.query())
+        .select("*")
+        .eq(column, value)
+        .in("status", [
+          "active",
+          "ACTIVE",
+          "trialing",
+          "refund_requested",
+          "REFUND_REQUESTED",
+          "expired",
+          "EXPIRED"
+        ])
+        .maybeSingle();
 
-      let planName = data.plan_id || "Free";
-      try {
-        const res = await fetch("/api/billing/plans").then((r) => r.json());
-        const found = (res?.plans || []).find((p: any) => p.id === data.plan_id);
-        if (found?.name) {
-          planName = getLocalizedValue(found.name, locale);
-        }
-      } catch { }
+      if (error) return false;
 
-      setActiveSub({
-        id: data.id,
-        planId: data.plan_id,
-        planName,
-        price: 0,
-        startsAt: data.starts_at,
-        endsAt: data.ends_at,
-        status: isExpired ? "expired" : data.status,
-        cancelAtPeriodEnd: Boolean(data.cancel_at_period_end),
-        provider: data.provider,
-        pendingPlanId: data.pending_plan_id,
-        interval: data.interval || null
-      });
-      return !isExpired && (data.status === "active" || data.status === "trialing");
+      if (data) {
+        const endsAt = data.ends_at ? new Date(data.ends_at) : null;
+        const isExpired = endsAt ? new Date().getTime() > endsAt.getTime() : false;
+
+        let planName = data.plan_id || "Gratis 1 Tahun";
+        try {
+          const res = await fetch("/api/billing/plans").then((r) => r.json());
+          const found = (res?.plans || []).find((p: any) => p.id === data.plan_id);
+          if (found?.name) {
+            planName = getLocalizedValue(found.name, locale);
+          }
+        } catch { }
+
+        setActiveSub({
+          id: data.id,
+          planId: data.plan_id,
+          planName,
+          price: 0,
+          startsAt: data.starts_at,
+          endsAt: data.ends_at,
+          status: isExpired ? "expired" : data.status,
+          cancelAtPeriodEnd: Boolean(data.cancel_at_period_end),
+          provider: data.provider,
+          pendingPlanId: data.pending_plan_id,
+          interval: data.interval || null
+        });
+        return !isExpired && (data.status === "active" || data.status === "trialing");
+      }
+      setActiveSub(null);
+      return false;
+    } catch (err) {
+      console.warn("Gagal fetch active subscription:", err);
+      return false;
     }
-    setActiveSub(null);
-    return false;
   };
 
   useEffect(() => {

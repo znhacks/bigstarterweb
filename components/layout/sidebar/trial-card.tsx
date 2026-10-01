@@ -82,7 +82,7 @@ export function TrialCard({
                 asChild
                 size="sm"
                 className="h-7 w-full border-none bg-amber-600 text-[11px] font-semibold text-white shadow-none hover:bg-amber-700">
-                <Link href={`/${slug}/organization/billing`}>Upgrade Paket</Link>
+                <Link href={`/${slug}/billing`}>Upgrade Paket</Link>
               </Button>
             </div>
           </CardContent>
@@ -121,7 +121,7 @@ export function TrialCard({
                 size="sm"
                 variant="destructive"
                 className="h-7 w-full text-[11px] font-semibold">
-                <Link href={`/${slug}/organization/billing`}>Upgrade Sekarang</Link>
+                <Link href={`/${slug}/billing`}>Upgrade Sekarang</Link>
               </Button>
             </div>
           </CardContent>

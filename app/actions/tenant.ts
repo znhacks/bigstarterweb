@@ -157,6 +157,41 @@ export async function createTenant(formData: FormData) {
       return { error: membershipError.message || "Gagal membuat akses membership." };
     }
 
+    // Buat langganan trial 1 tahun otomatis tepat setelah tenant dibuat
+    try {
+      const now = new Date();
+      const endsAt = new Date(now);
+      endsAt.setFullYear(endsAt.getFullYear() + 1);
+
+      // Cek apakah plan_id ada di database plans (jika tidak, isi null agar tidak kena foreign key error)
+      let finalPlanId: string | null = null;
+      if (requestedPlan) {
+        const { data: validPlan } = await supabaseAdmin
+          .from("plans")
+          .select("id")
+          .eq("id", requestedPlan)
+          .maybeSingle();
+        if (validPlan) finalPlanId = validPlan.id;
+      }
+
+      const { error: subInsertErr } = await supabaseAdmin.from("subscriptions").insert({
+        tenant_id: newTenant.id,
+        user_id: user.id,
+        plan_id: finalPlanId,
+        status: "trialing",
+        provider: "trial",
+        starts_at: now.toISOString(),
+        ends_at: endsAt.toISOString(),
+        cancel_at_period_end: true
+      });
+
+      if (subInsertErr) {
+        console.error("Gagal insert trial subscriptions di createTenant:", subInsertErr);
+      }
+    } catch (subErr) {
+      console.warn("Gagal membuat data trial subscription otomatis:", subErr);
+    }
+
     if (finalModel === "ISOLATED") {
       const { error: rpcError } = await supabaseAdmin.rpc("create_new_tenant_schema", {
         tenant_subdomain: slug
@@ -285,6 +320,31 @@ export async function setupRegistrationTenant(params: {
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax"
       });
+
+      // Buat langganan trial 1 tahun otomatis tepat setelah tenant dibuat
+      try {
+        const { supabaseAdmin } = await import("@/lib/api/supabase-server");
+        const now = new Date();
+        const endsAt = new Date(now);
+        endsAt.setFullYear(endsAt.getFullYear() + 1);
+
+        const { error: subInsertErr } = await supabaseAdmin.from("subscriptions").insert({
+          tenant_id: newTenant.id,
+          user_id: userId,
+          plan_id: null,
+          status: "trialing",
+          provider: "trial",
+          starts_at: now.toISOString(),
+          ends_at: endsAt.toISOString(),
+          cancel_at_period_end: true
+        });
+
+        if (subInsertErr) {
+          console.error("Gagal insert trial subscriptions di setupRegistrationTenant:", subInsertErr);
+        }
+      } catch (subErr) {
+        console.warn("Gagal membuat data trial subscription otomatis:", subErr);
+      }
 
       // Catat WEB_REGISTER ke audit_logs
       try {
@@ -764,11 +824,39 @@ export async function getTenantDashboardDataAction(
     const membersList = Array.from(membersMap.values());
 
     // 4. Fetch Subscription
-    const { data: subData } = await systemSupabase
+    let { data: subData } = await systemSupabase
       .from("subscriptions")
       .select("*")
       .eq("tenant_id", resolvedTenantId)
       .maybeSingle();
+
+    if (!subData && targetTenant) {
+      try {
+        const now = new Date();
+        const endsAt = new Date(now);
+        endsAt.setFullYear(endsAt.getFullYear() + 1);
+
+        const { data: newSub } = await systemSupabase
+          .from("subscriptions")
+          .insert({
+            tenant_id: resolvedTenantId,
+            plan_id: null,
+            status: "trialing",
+            provider: "trial",
+            starts_at: now.toISOString(),
+            ends_at: endsAt.toISOString(),
+            cancel_at_period_end: true
+          })
+          .select("*")
+          .maybeSingle();
+
+        if (newSub) {
+          subData = newSub;
+        }
+      } catch (autoSubErr) {
+        console.warn("Gagal auto-provision subscription di getTenantDashboardDataAction:", autoSubErr);
+      }
+    }
 
     // 5. Fetch Transactions
     const { data: txsData } = await systemSupabase
@@ -786,6 +874,71 @@ export async function getTenantDashboardDataAction(
   } catch (err) {
     console.error("Error pada getTenantDashboardDataAction:", err);
     return { members: [], subscription: null, transactions: [] };
+  }
+}
+
+export async function getTenantSubscriptionStatusAction(tenantSlug: string) {
+  try {
+    const { data: tenant } = await supabaseAdmin
+      .from("tenants")
+      .select("id, name, slug")
+      .ilike("slug", tenantSlug)
+      .maybeSingle();
+
+    if (!tenant) {
+      return { ok: true, isExpired: false, isActive: true };
+    }
+
+    let { data: sub } = await supabaseAdmin
+      .from("subscriptions")
+      .select("id, status, ends_at, starts_at")
+      .eq("tenant_id", tenant.id)
+      .maybeSingle();
+
+    // Auto-create 1-year trial if missing
+    if (!sub) {
+      const now = new Date();
+      const endsAt = new Date(now);
+      endsAt.setFullYear(endsAt.getFullYear() + 1);
+
+      const { data: newSub, error: createErr } = await supabaseAdmin
+        .from("subscriptions")
+        .insert({
+          tenant_id: tenant.id,
+          plan_id: null,
+          status: "trialing",
+          provider: "trial",
+          starts_at: now.toISOString(),
+          ends_at: endsAt.toISOString(),
+          cancel_at_period_end: true
+        })
+        .select("id, status, ends_at, starts_at")
+        .maybeSingle();
+
+      if (!createErr && newSub) {
+        sub = newSub;
+      }
+    }
+
+    if (!sub) {
+      return { ok: true, isExpired: false, isActive: true };
+    }
+
+    const endsAt = sub.ends_at ? new Date(sub.ends_at) : null;
+    const isExpired = endsAt ? new Date().getTime() > endsAt.getTime() : false;
+    const isActive = (sub.status === "active" || sub.status === "trialing") && !isExpired;
+
+    return {
+      ok: true,
+      tenantId: tenant.id,
+      status: sub.status,
+      endsAt: sub.ends_at,
+      isExpired,
+      isActive
+    };
+  } catch (err: any) {
+    console.error("Error in getTenantSubscriptionStatusAction:", err);
+    return { ok: true, isExpired: false, isActive: true };
   }
 }
 

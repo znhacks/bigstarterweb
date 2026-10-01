@@ -219,17 +219,11 @@ export function ManageBillingView() {
 
       {/* Rincian Langganan Saat Ini */}
       <Card className="overflow-hidden border border-border shadow-xs">
-        <CardHeader className="bg-muted/20 border-b pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <CardTitle className="text-base font-bold flex items-center gap-2">
-                <CreditCard className="h-5 w-5 text-primary" />
-                Langganan Saat Ini
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Informasi status, masa aktif, dan perpanjangan paket.
-              </CardDescription>
-            </div>
+        <CardHeader className="bg-muted/20 border-b py-3">
+          <div className="flex flex-row items-center justify-between gap-3">
+            <CardTitle className="text-sm font-bold">
+              Langganan Saat Ini
+            </CardTitle>
             {activeSub && (
               <Badge
                 className={
@@ -243,7 +237,7 @@ export function ManageBillingView() {
             )}
           </div>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent className="p-4">
           {isLoading ? (
             <div className="flex min-h-[140px] items-center justify-center">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

@@ -10,13 +10,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/hooks/use-session";
-import { MultiSelectSchools } from "@/components/ui/multi-select-schools";
-
 export function CreateTenantForm({ hasExistingTenant = false }: { hasExistingTenant?: boolean }) {
   const { user } = useSession();
   const [regType, setRegType] = useState<"create" | "join">(hasExistingTenant ? "join" : "create");
   const [orgName, setOrgName] = useState("");
-  const [selectedSchools, setSelectedSchools] = useState<string[]>([]);
   const [inviteCode, setInviteCode] = useState("");
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -55,10 +52,6 @@ export function CreateTenantForm({ hasExistingTenant = false }: { hasExistingTen
 
         const formData = new FormData();
         formData.append("name", orgName.trim());
-        if (selectedSchools.length > 0) {
-          formData.append("school_code", selectedSchools.join(","));
-          formData.append("school_ids", JSON.stringify(selectedSchools));
-        }
         const result = await createTenant(formData);
 
         if (result?.error) {
@@ -193,17 +186,6 @@ export function CreateTenantForm({ hasExistingTenant = false }: { hasExistingTen
                 required
                 disabled={isLoading}
                 className="border-border/80 h-10"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="school_code" className="text-xs text-muted-foreground font-medium">
-                Sekolah Terhubung (Multi-Sekolah Monitoring)
-              </Label>
-              <MultiSelectSchools
-                value={selectedSchools}
-                onChange={setSelectedSchools}
-                disabled={isLoading}
-                placeholder="Pilih atau cari 2+ sekolah..."
               />
             </div>
           </div>
