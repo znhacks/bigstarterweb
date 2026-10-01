@@ -202,13 +202,13 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
           <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <AlertTitle className="font-semibold text-sm flex items-center gap-2">
-              <span>Transaksi Dinonaktifkan (Demo Environment)</span>
+              <span>Fitur dinonaktifkan</span>
               <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] uppercase font-bold tracking-wider">
                 Demo Mode
               </Badge>
             </AlertTitle>
             <AlertDescription className="text-xs text-amber-800/90 dark:text-amber-300/90">
-              Fitur pembelian paket dan pembayaran sedang dinonaktifkan di environment ini (Vercel / Demo).
+              Fitur pembelian paket dan pembayaran sedang dinonaktifkan sementara.
             </AlertDescription>
           </div>
         </Alert>
@@ -414,7 +414,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                             disabled
                             variant="outline"
                             className="w-full font-semibold cursor-not-allowed opacity-75 border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/5">
-                            Pembelian Dinonaktifkan (Demo)
+                            Tidak Tersedia
                           </Button>
                         ) : getPlanActionType(plan.id) === "upgrade_cycle" ? (
                           <Button

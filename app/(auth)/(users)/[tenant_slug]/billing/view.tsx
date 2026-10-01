@@ -214,13 +214,13 @@ export function ManageBillingView() {
           <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <AlertTitle className="font-semibold text-sm flex items-center gap-2">
-              <span>Transaksi Dinonaktifkan (Demo Environment)</span>
+              <span>Fitur dinonaktifkan</span>
               <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] uppercase font-bold tracking-wider">
                 Demo Mode
               </Badge>
             </AlertTitle>
             <AlertDescription className="text-xs text-amber-800/90 dark:text-amber-300/90">
-              Fitur perpanjangan dan pembelian paket sedang dinonaktifkan di environment ini (Vercel / Demo).
+              Fitur pembelian paket dan pembayaran sedang dinonaktifkan sementara.
             </AlertDescription>
           </div>
         </Alert>
@@ -458,11 +458,10 @@ export function ManageBillingView() {
                           setBillingCycle("monthly");
                           setCheckoutCycle("monthly");
                         }}
-                        className={`py-2 px-3 rounded-lg text-xs transition-all flex flex-col items-center justify-center gap-0.5 border ${
-                          checkoutCycle === "monthly"
-                            ? "bg-card text-foreground border-border shadow-xs font-bold"
-                            : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
+                        className={`py-2 px-3 rounded-lg text-xs transition-all flex flex-col items-center justify-center gap-0.5 border ${checkoutCycle === "monthly"
+                          ? "bg-card text-foreground border-border shadow-xs font-bold"
+                          : "border-transparent text-muted-foreground hover:text-foreground"
+                          }`}
                       >
                         <span className="font-semibold">
                           Bulanan (+30 Hari)
@@ -478,11 +477,10 @@ export function ManageBillingView() {
                           setBillingCycle("yearly");
                           setCheckoutCycle("yearly");
                         }}
-                        className={`py-2 px-3 rounded-lg text-xs transition-all flex flex-col items-center justify-center gap-0.5 border ${
-                          checkoutCycle === "yearly"
-                            ? "bg-card text-foreground border-border shadow-xs font-bold"
-                            : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
+                        className={`py-2 px-3 rounded-lg text-xs transition-all flex flex-col items-center justify-center gap-0.5 border ${checkoutCycle === "yearly"
+                          ? "bg-card text-foreground border-border shadow-xs font-bold"
+                          : "border-transparent text-muted-foreground hover:text-foreground"
+                          }`}
                       >
                         <span className="font-semibold text-primary">
                           Tahunan (+1 Tahun)
