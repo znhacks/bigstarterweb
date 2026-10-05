@@ -13,20 +13,20 @@ export const VIRTUAL_PLANS_CONFIG = {
         en: [
           "Control 1 school",
           "30 Teachers in Jurnal Mengajarku",
-          "1 User per organization",
-          "1 Organization"
+          "1 User in organization",
+          "Free tier activation code"
         ],
         id: [
           "Kontrol 1 sekolah",
           "30 Guru di Jurnal Mengajarku",
           "1 Pengguna di organisasi",
-          "1 Organisasi"
+          "Kode aktivasi tier Gratis"
         ],
         ar: [
           "تحكم في مدرسة واحدة",
           "30 معلمًا في Jurnal Mengajarku",
-          "مستخدم واحد لكل منظمة",
-          "منظمة واحدة"
+          "مستخدم واحد في المنظمة",
+          "رمز تفعيل الخطة المجانية"
         ]
       }
     }
@@ -37,24 +37,29 @@ export const VIRTUAL_PLANS_CONFIG = {
       id: "enterprise",
       name: { en: "Enterprise", id: "Enterprise", ar: "Enterprise" },
       description: {
-        en: "Custom solutions for large teams",
-        id: "Solusi khusus untuk tim besar",
-        ar: "حلول مخصصة للفرق الكبيرة"
+        en: "Custom solutions for large school networks",
+        id: "Solusi khusus untuk jaringan sekolah besar",
+        ar: "حلول مخصصة لشبكات المدارس الكبيرة"
       },
       displayFeatures: {
         en: [
-          "Unlimited members",
-          "Priority support",
-          "Dedicated account manager",
-          "Custom integrations"
+          "Unlimited schools control",
+          "Custom teacher capacity",
+          "Unlimited organization users",
+          "Custom activation codes & licensing"
         ],
         id: [
-          "Anggota tak terbatas",
-          "Dukungan prioritas",
-          "Manajer akun khusus",
-          "Integrasi kustom"
+          "Kontrol sekolah tanpa batas",
+          "Kapasitas guru kustom",
+          "Pengguna organisasi tanpa batas",
+          "Kode aktivasi kustom & lisensi khusus"
         ],
-        ar: ["أعضاء غير محدود", "دعم ذو أولوية", "مدير حساب مخصص", "تكاملات مخصصة"]
+        ar: [
+          "تحكم غير محدود في المدارس",
+          "سعة معلمين مخصصة",
+          "مستخدمين غير محدودين في المنظمة",
+          "رموز تفعيل وترخيص مخصص"
+        ]
       }
     }
   }

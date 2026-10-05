@@ -28,7 +28,7 @@ export async function checkSeatLimit(tenantId: string): Promise<LimitCheckResult
   if (error) throw error;
 
   const currentSeats = count || 0;
-  const maxSeats = plan.featureGates.maxUsers ?? 2;
+  const maxSeats = plan.featureGates.maxUsers ?? 1;
 
   return {
     allowed: currentSeats < maxSeats,

@@ -72,7 +72,13 @@ export async function generateJurnalActivationCode(
 
     // Kuota kode berdasarkan paket organisasi
     if (activeTier === "free" && currentCodeCount >= 1) {
-      return { success: false, error: "Paket Gratis hanya dapat membuat maksimal 1 kode. Upgrade ke Pro atau Ultra untuk menambah batas." };
+      return { success: false, error: "Paket Gratis hanya dapat membuat maksimal 1 kode sekolah. Upgrade ke Pro atau Ultra untuk menambah batas." };
+    }
+    if (activeTier === "pro" && currentCodeCount >= 2) {
+      return { success: false, error: "Paket Pro hanya dapat membuat maksimal 2 kode sekolah. Upgrade ke Ultra untuk menambah batas." };
+    }
+    if (activeTier === "ultra" && currentCodeCount >= 10) {
+      return { success: false, error: "Paket Ultra dapat membuat maksimal 10 kode sekolah. Hubungi Enterprise untuk batas lebih besar." };
     }
 
     // 2. Generate a standard UUID as activation code
