@@ -3,13 +3,33 @@
 import { useMemo } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useDataGrid, textCol, dateCol } from "@/components/data-table";
+import {
+  MapPin,
+  Globe,
+  ShieldCheck,
+  ShieldAlert,
+  Shield,
+  AlertTriangle,
+  Smartphone,
+  Laptop,
+  Eye
+} from "lucide-react";
 import { type ActivityLogItem } from "./actions";
+
+interface LogicOptions {
+  activeTab?: "keamanan" | "aktivitas";
+  onSelectLog?: (log: ActivityLogItem) => void;
+}
 
 export function useActivityLogsLogic(
   data: ActivityLogItem[],
-  activeTab: "keamanan" | "aktivitas" = "keamanan"
+  options: LogicOptions = {}
 ) {
+  const activeTab = options.activeTab || "keamanan";
+  const onSelectLog = options.onSelectLog;
+
   const columns = useMemo<ColumnDef<ActivityLogItem>[]>(() => {
     if (activeTab === "aktivitas") {
       return [
@@ -28,11 +48,13 @@ export function useActivityLogsLogic(
           header: "Platform",
           cell: (row) => (
             row.platform === "MOBILE" ? (
-              <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[9px] font-semibold gap-1">
+              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 text-[10px] font-medium gap-1">
+                <Smartphone className="h-3 w-3" />
                 Mobile
               </Badge>
             ) : (
-              <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 text-[9px] font-semibold gap-1">
+              <Badge variant="outline" className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20 text-[10px] font-medium gap-1">
+                <Laptop className="h-3 w-3" />
                 Web
               </Badge>
             )
@@ -44,12 +66,12 @@ export function useActivityLogsLogic(
           cell: (row) => {
             const op = row.crud_operation || "UPDATE";
             let color = "bg-secondary text-secondary-foreground";
-            if (op === "CREATE") color = "bg-emerald-500/10 text-emerald-600 border-emerald-500/20";
-            if (op === "UPDATE") color = "bg-blue-500/10 text-blue-600 border-blue-500/20";
-            if (op === "DELETE") color = "bg-red-500/10 text-red-600 border-red-500/20";
+            if (op === "CREATE") color = "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20";
+            if (op === "UPDATE") color = "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20";
+            if (op === "DELETE") color = "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20";
 
             return (
-              <Badge className={`font-bold text-[9px] uppercase ${color}`}>
+              <Badge variant="outline" className={`font-semibold text-[10px] uppercase ${color}`}>
                 {op}
               </Badge>
             );
@@ -57,34 +79,52 @@ export function useActivityLogsLogic(
         }),
         textCol<ActivityLogItem>({
           key: "activity_type",
-          header: "Aksi / Modul",
+          header: "Aktivitas & Modul",
           cell: (row) => (
-            <div className="space-y-0.5">
+            <div className="space-y-1 max-w-[280px]">
               <span className="text-xs font-semibold text-foreground block">
                 {row.activity_type}
               </span>
-              <span className="text-[10px] text-muted-foreground font-mono">
-                {row.school_code}
-              </span>
+              <p className="text-[11px] text-muted-foreground line-clamp-1" title={row.human_description}>
+                {row.human_description}
+              </p>
             </div>
           )
         }),
         textCol<ActivityLogItem>({
-          key: "payload_changes",
-          header: "Rincian Data",
+          key: "risk_level",
+          header: "Risiko",
           cell: (row) => {
-            const payload = row.payload_changes;
-            if (!payload || Object.keys(payload).length === 0) {
-              return <span className="text-muted-foreground text-[11px]">-</span>;
+            const level = row.risk_level;
+            if (level === "KRITIS") {
+              return (
+                <Badge variant="destructive" className="text-[10px] font-semibold gap-1">
+                  <AlertTriangle className="h-3 w-3" />
+                  Kritis
+                </Badge>
+              );
             }
-            const preview = JSON.stringify(payload).slice(0, 70);
+            if (level === "TINGGI") {
+              return (
+                <Badge variant="outline" className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20 text-[10px] font-semibold gap-1">
+                  <ShieldAlert className="h-3 w-3" />
+                  Tinggi
+                </Badge>
+              );
+            }
+            if (level === "SEDANG") {
+              return (
+                <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20 text-[10px] font-semibold gap-1">
+                  <Shield className="h-3 w-3" />
+                  Sedang
+                </Badge>
+              );
+            }
             return (
-              <span
-                className="font-mono text-[10px] text-muted-foreground max-w-[220px] truncate block"
-                title={JSON.stringify(payload, null, 2)}
-              >
-                {preview}...
-              </span>
+              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 text-[10px] font-semibold gap-1">
+                <ShieldCheck className="h-3 w-3" />
+                Rendah
+              </Badge>
             );
           }
         }),
@@ -94,7 +134,7 @@ export function useActivityLogsLogic(
           cell: (row) => (
             <div className="space-y-0.5">
               <span className="text-xs text-foreground font-mono">{row.ip_address}</span>
-              <span className="text-[10px] text-muted-foreground truncate block max-w-[150px]" title={row.device_info}>
+              <span className="text-[11px] text-muted-foreground truncate block max-w-[150px]" title={row.device_info}>
                 {row.device_info}
               </span>
             </div>
@@ -104,6 +144,21 @@ export function useActivityLogsLogic(
           key: "created_at",
           header: "Waktu Aksi",
           includeTime: true
+        }),
+        textCol<ActivityLogItem>({
+          key: "id",
+          header: "Rincian",
+          cell: (row) => (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onSelectLog?.(row)}
+              className="h-7 px-2 text-xs font-medium gap-1 text-muted-foreground hover:text-foreground"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Detail
+            </Button>
+          )
         })
       ];
     }
@@ -125,11 +180,13 @@ export function useActivityLogsLogic(
         header: "Platform",
         cell: (row) => (
           row.platform === "MOBILE" ? (
-            <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[9px] font-semibold gap-1">
+            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 text-[10px] font-medium gap-1">
+              <Smartphone className="h-3 w-3" />
               Mobile
             </Badge>
           ) : (
-            <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 text-[9px] font-semibold gap-1">
+            <Badge variant="outline" className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20 text-[10px] font-medium gap-1">
+              <Laptop className="h-3 w-3" />
               Web
             </Badge>
           )
@@ -137,64 +194,41 @@ export function useActivityLogsLogic(
       }),
       textCol<ActivityLogItem>({
         key: "activity_type",
-        header: "Tipe Event",
-        cell: (row) => (
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-medium">{row.activity_type}</span>
-            <Badge
-              className={`w-fit font-bold text-[9px] uppercase ${row.event_type === "LOGIN"
-                  ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
-                  : row.event_type === "REGISTER"
-                    ? "bg-purple-500/10 text-purple-600 border-purple-500/20"
-                    : row.event_type === "LOGOUT"
-                      ? "bg-gray-500/10 text-gray-600 border-gray-500/20"
-                      : row.event_type === "SUSPICIOUS_ATTEMPT"
-                        ? "bg-red-500/20 text-red-600 border-red-500/30"
-                        : "bg-secondary text-secondary-foreground"
-                }`}
-            >
-              {row.event_type}
-            </Badge>
-          </div>
-        )
-      }),
-      textCol<ActivityLogItem>({
-        key: "device_info",
-        header: "Perangkat & Hardware ID",
+        header: "Aktivitas Keamanan",
         cell: (row) => (
           <div className="space-y-1 max-w-[260px]">
-            <span className="text-foreground text-xs font-medium truncate block" title={row.device_info}>
-              {row.device_info || "-"}
+            <span className="text-xs font-semibold text-foreground block">
+              {row.activity_type}
             </span>
-            {row.device_id && row.device_id !== "UNKNOWN" && (
-              <Badge variant="outline" className="text-[9px] font-mono px-1.5 py-0 bg-muted/50 text-muted-foreground break-all whitespace-normal h-auto">
-                ID: {row.device_id}
-              </Badge>
-            )}
+            <p className="text-[11px] text-muted-foreground line-clamp-1" title={row.human_description}>
+              {row.human_description}
+            </p>
           </div>
         )
       }),
       textCol<ActivityLogItem>({
         key: "ip_address",
-        header: "IP & Lokasi Fisik",
+        header: "Jaringan & Lokasi",
         cell: (row) => (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
-              <span className="font-mono text-xs font-semibold">{row.ip_address}</span>
+              <span className="font-mono text-xs font-medium">{row.ip_address}</span>
               {row.is_vpn && (
-                <Badge variant="destructive" className="text-[9px] px-1.5 py-0 font-bold uppercase">
-                  VPN / Proxy
+                <Badge variant="destructive" className="text-[9px] px-1 py-0 font-semibold uppercase">
+                  VPN
                 </Badge>
               )}
             </div>
-            <div>
+            <div className="flex items-center gap-1">
               {row.location_type === "GPS_PRECISE" ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                  📍 {row.location}
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  {row.location}
                 </span>
               ) : (
-                <span className="text-[10px] text-muted-foreground">
-                  🌐 {row.location || "Indonesia"}
+                <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <Globe className="h-3 w-3 shrink-0" />
+                  {row.location || "Indonesia"}
                 </span>
               )}
             </div>
@@ -202,36 +236,78 @@ export function useActivityLogsLogic(
         )
       }),
       textCol<ActivityLogItem>({
-        key: "status",
-        header: "Status Keamanan",
-        cell: (row) => (
-          row.is_suspicious ? (
-            <div className="flex flex-col">
-              <Badge variant="destructive" className="w-fit text-[10px] font-bold gap-1">
-                ⚠️ PERHATIAN
+        key: "risk_level",
+        header: "Tingkat Risiko",
+        cell: (row) => {
+          const level = row.risk_level;
+          if (level === "KRITIS") {
+            return (
+              <div className="flex flex-col gap-0.5">
+                <Badge variant="destructive" className="w-fit text-[10px] font-semibold gap-1">
+                  <AlertTriangle className="h-3 w-3" />
+                  Kritis
+                </Badge>
+                {row.suspicious_reason && (
+                  <span className="text-[10px] text-destructive max-w-[140px] truncate" title={row.suspicious_reason}>
+                    {row.suspicious_reason}
+                  </span>
+                )}
+              </div>
+            );
+          }
+          if (level === "TINGGI") {
+            return (
+              <div className="flex flex-col gap-0.5">
+                <Badge variant="outline" className="w-fit bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20 text-[10px] font-semibold gap-1">
+                  <ShieldAlert className="h-3 w-3" />
+                  Tinggi
+                </Badge>
+                {row.suspicious_reason && (
+                  <span className="text-[10px] text-rose-600 dark:text-rose-400 max-w-[140px] truncate" title={row.suspicious_reason}>
+                    {row.suspicious_reason}
+                  </span>
+                )}
+              </div>
+            );
+          }
+          if (level === "SEDANG") {
+            return (
+              <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20 text-[10px] font-semibold gap-1">
+                <Shield className="h-3 w-3" />
+                Sedang
               </Badge>
-              {row.suspicious_reason && (
-                <span className="text-[9px] text-destructive mt-0.5 max-w-[150px] leading-tight">
-                  {row.suspicious_reason}
-                </span>
-              )}
-            </div>
-          ) : (
-            <Badge
-              className="rounded-full px-2 py-0.5 text-[10px] uppercase font-bold bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-            >
-              ✓ AMAN
+            );
+          }
+          return (
+            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 text-[10px] font-semibold gap-1">
+              <ShieldCheck className="h-3 w-3" />
+              Rendah
             </Badge>
-          )
-        )
+          );
+        }
       }),
       dateCol<ActivityLogItem>({
         key: "created_at",
         header: "Waktu Sesi",
         includeTime: true
+      }),
+      textCol<ActivityLogItem>({
+        key: "id",
+        header: "Rincian",
+        cell: (row) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onSelectLog?.(row)}
+            className="h-7 px-2 text-xs font-medium gap-1 text-muted-foreground hover:text-foreground"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Detail
+          </Button>
+        )
       })
     ];
-  }, [activeTab]);
+  }, [activeTab, onSelectLog]);
 
   const table = useDataGrid({ columns, data });
 

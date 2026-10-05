@@ -4,13 +4,19 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { jurnalMengajarSupabaseAdmin } from "@/lib/jurnalmengajar-supabase";
+import { parseAuditForHumans, type FormattedChangeItem } from "@/lib/audit-formatters";
 
 export interface ActivityLogItem {
   id: string;
   school_code: string;
   user_name: string;
   user_role: string;
+  user_email?: string;
   activity_type: string;
+  technical_action?: string;
+  human_description: string;
+  risk_level: "RENDAH" | "SEDANG" | "TINGGI" | "KRITIS";
+  risk_explanation?: string;
   category: "KEAMANAN" | "AKTIVITAS_PENGGUNA";
   crud_operation?: "CREATE" | "UPDATE" | "DELETE" | "OTHER";
   event_type: "LOGIN" | "LOGOUT" | "REGISTER" | "PASSWORD_RESET" | "SUSPICIOUS_ATTEMPT" | "ACTIVITY";
@@ -28,10 +34,12 @@ export interface ActivityLogItem {
   suspicious_reason?: string;
   status: "success" | "warning" | "error";
   payload_changes?: Record<string, any>;
+  formatted_changes: FormattedChangeItem[];
   created_at: string;
 }
 
 export async function getActivityLogsData(tenantSlug: string): Promise<{
+
   schoolCode: string | null;
   tenantName: string | null;
   connectedSchools: { id: string; name: string; code: string }[];
@@ -230,12 +238,26 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
           else crudOp = "OTHER";
         }
 
+        const humanDetail = parseAuditForHumans(
+          ml.activity_type || "Aktivitas Mobile",
+          "Mobile",
+          ml.id,
+          null,
+          { isSuspicious: isFailed, userAgent: ml.device_info, ip: ml.ip_address }
+        );
+
         logs.push({
           id: `mobile-act-${ml.id}`,
           school_code: schoolLabel,
           user_name: ml.user_name || "Guru Mobile",
           user_role: ml.user_role || "Guru Pengajar",
-          activity_type: ml.activity_type || "Aktivitas Mobile",
+          activity_type: humanDetail.actionLabel,
+          technical_action: ml.activity_type || "MOBILE_ACTIVITY",
+          human_description: isFailed
+            ? `Percobaan aktivitas pada aplikasi mobile tidak berhasil dijalankan (${ml.activity_type || "Aktivitas"}).`
+            : `Aktivitas tercatat dari aplikasi mobile guru: ${humanDetail.actionLabel}.`,
+          risk_level: isFailed ? "TINGGI" : humanDetail.riskLevel,
+          risk_explanation: isFailed ? "Terjadi kegagalan atau galat saat melakukan aksi pada aplikasi mobile." : humanDetail.riskExplanation,
           category,
           crud_operation: crudOp,
           event_type: eventType,
@@ -249,6 +271,7 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
           is_suspicious: isFailed,
           suspicious_reason: isFailed ? "Percobaan Aksi Mobile Gagal" : undefined,
           status: isFailed ? "error" : "success",
+          formatted_changes: [],
           created_at: ml.created_at || new Date().toISOString()
         });
       });
@@ -272,12 +295,22 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
         const sInfo = schoolMap.get(j.school_id);
         const schoolLabel = sInfo ? `${sInfo.name} (${sInfo.code})` : tenantNameDisplay;
 
+        const payloadChanges = {
+          tanggal: j.date,
+          materi: j.material,
+          status: j.status
+        };
+        const humanDetail = parseAuditForHumans("JOURNAL_CREATED", "Journal", j.id, payloadChanges);
+
         logs.push({
           id: `journal-${j.id}`,
           school_code: schoolLabel,
           user_name: uInfo.full_name,
           user_role: uInfo.role,
-          activity_type: `Pengisian Jurnal: ${j.material || "Materi Pembelajaran"}`,
+          activity_type: humanDetail.actionLabel,
+          technical_action: "JOURNAL_CREATED",
+          human_description: `Guru mencatat pengisian jurnal pembelajaran pada tanggal ${j.date || "kegiatan"} dengan materi: "${j.material || "Materi Pembelajaran"}".`,
+          risk_level: "RENDAH",
           category: "AKTIVITAS_PENGGUNA",
           crud_operation: "CREATE",
           event_type: "ACTIVITY",
@@ -290,11 +323,8 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
           location_type: "UNKNOWN",
           is_suspicious: false,
           status: j.status === "rejected" ? "warning" : "success",
-          payload_changes: {
-            tanggal: j.date,
-            materi: j.material,
-            status: j.status
-          },
+          payload_changes: payloadChanges,
+          formatted_changes: humanDetail.formattedChanges,
           created_at: j.created_at || new Date().toISOString()
         });
       });
@@ -399,12 +429,32 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
         locationText = "Lokasi Samaran (VPN)";
       }
 
+      const humanDetail = parseAuditForHumans(
+        actionText,
+        dl.entity,
+        dl.entity_id,
+        dl.payload_changes,
+        {
+          isVpn,
+          isSuspicious,
+          userAgent: dl.user_agent,
+          ip: dl.ip_address
+        }
+      );
+
+      const isHighRisk = humanDetail.riskLevel === "TINGGI" || humanDetail.riskLevel === "KRITIS";
+
       logs.push({
         id: dl.id,
         school_code: schoolLabel,
         user_name: uInfo.full_name,
         user_role: uInfo.role,
-        activity_type: actionText.replace(/_/g, " "),
+        user_email: dl.payload_changes?.email,
+        activity_type: humanDetail.actionLabel,
+        technical_action: humanDetail.technicalAction,
+        human_description: humanDetail.summary,
+        risk_level: humanDetail.riskLevel,
+        risk_explanation: humanDetail.riskExplanation || (isFailed ? "Aksi Gagal Dilakukan" : undefined),
         category,
         crud_operation: crudOp,
         event_type: eventType,
@@ -418,10 +468,11 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
         city: dl.city,
         is_vpn: isVpn,
         location_type: dl.location_type || "IP_ESTIMATE",
-        is_suspicious: isSuspicious || isFailed,
-        suspicious_reason: reason || (isFailed ? "Aksi Gagal" : undefined),
-        status: isFailed || isSuspicious ? "error" : "success",
+        is_suspicious: isSuspicious || isFailed || isHighRisk,
+        suspicious_reason: humanDetail.riskExplanation || reason || (isFailed ? "Aksi Gagal" : undefined),
+        status: isFailed || humanDetail.riskLevel === "KRITIS" ? "error" : isSuspicious || isHighRisk ? "warning" : "success",
         payload_changes: dl.payload_changes || undefined,
+        formatted_changes: humanDetail.formattedChanges,
         created_at: dl.created_at
       });
     });
