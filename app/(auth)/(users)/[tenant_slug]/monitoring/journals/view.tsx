@@ -2,10 +2,32 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, GraduationCap, AlertCircle, Link as LinkIcon } from "lucide-react";
+import {
+  BookOpen,
+  CheckCircle2,
+  GraduationCap,
+  AlertCircle,
+  Link as LinkIcon,
+  Loader2,
+  Calendar,
+  Clock,
+  User,
+  School,
+  FileText
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
 import { DataGrid, DataGridTable, DataGridPagination } from "@/components/data-table";
 import { type JournalLogItem } from "./actions";
 import { useJournalLogsLogic } from "./logic";
@@ -62,7 +84,43 @@ export function JournalLogsView({
     );
   }, [journals, selectedSchoolIds, connectedSchools]);
 
-  const { table, columns, editingJournal, setEditingJournal, deletingJournal, setDeletingJournal } = useJournalLogsLogic(filteredJournals);
+  const {
+    table,
+    columns,
+    editingJournal,
+    setEditingJournal,
+    deletingJournal,
+    setDeletingJournal,
+    isSubmitting,
+    errorMsg,
+    handleUpdateJournal,
+    handleDeleteJournal
+  } = useJournalLogsLogic(tenantSlug, filteredJournals);
+
+  // Form states untuk modal Edit Jurnal
+  const [editDate, setEditDate] = React.useState("");
+  const [editHour, setEditHour] = React.useState(1);
+  const [editTopic, setEditTopic] = React.useState("");
+  const [editStatus, setEditStatus] = React.useState<"terverifikasi" | "pending" | "draf" | "rejected">("terverifikasi");
+  const [editSick, setEditSick] = React.useState(0);
+  const [editPerm, setEditPerm] = React.useState(0);
+  const [editAlpha, setEditAlpha] = React.useState(0);
+  const [editNote, setEditNote] = React.useState("");
+  const [editTeacherAttendance, setEditTeacherAttendance] = React.useState("hadir");
+
+  React.useEffect(() => {
+    if (editingJournal) {
+      setEditDate(editingJournal.teaching_date || new Date().toISOString().split("T")[0]);
+      setEditHour(editingJournal.teaching_hour || 1);
+      setEditTopic(editingJournal.topic || "");
+      setEditStatus(editingJournal.status || "terverifikasi");
+      setEditSick(editingJournal.sick_count || 0);
+      setEditPerm(editingJournal.permission_count || 0);
+      setEditAlpha(editingJournal.alpha_count || 0);
+      setEditNote(editingJournal.note || "");
+      setEditTeacherAttendance(editingJournal.teacher_attendance_status || "hadir");
+    }
+  }, [editingJournal]);
 
   if (!schoolCode) {
     return (
@@ -82,6 +140,21 @@ export function JournalLogsView({
       </div>
     );
   }
+
+  const onSubmitEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await handleUpdateJournal({
+      date: editDate,
+      teachingHour: Number(editHour),
+      material: editTopic,
+      status: editStatus,
+      sickCount: Number(editSick),
+      permissionCount: Number(editPerm),
+      alphaCount: Number(editAlpha),
+      note: editNote,
+      teacherAttendanceStatus: editTeacherAttendance
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -140,38 +213,228 @@ export function JournalLogsView({
         <DataGridPagination />
       </DataGrid>
 
-      {/* DIALOG EDIT (DUMMY) */}
+      {/* MODAL EDIT JURNAL */}
       <Dialog open={!!editingJournal} onOpenChange={(open) => !open && setEditingJournal(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Edit Jurnal Mengajar</DialogTitle>
-            <DialogDescription>
-              Fitur edit jurnal sedang dalam pengembangan. Saat ini Anda sedang melihat data untuk topik <strong className="text-foreground">{editingJournal?.topic}</strong>.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="mt-4">
-            <Button variant="outline" onClick={() => setEditingJournal(null)}>
-              Tutup
-            </Button>
-          </DialogFooter>
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+          <form onSubmit={onSubmitEdit}>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
+                <FileText className="h-5 w-5 text-primary" /> Edit Jurnal Mengajar
+              </DialogTitle>
+              <DialogDescription className="text-xs">
+                Perbarui rincian topik materi, jam mengajar, status verifikasi, dan rekapitulasi kehadiran siswa.
+              </DialogDescription>
+            </DialogHeader>
+
+            {errorMsg && (
+              <div className="p-3 bg-destructive/10 text-destructive text-xs rounded-md my-2">
+                {errorMsg}
+              </div>
+            )}
+
+            {editingJournal && (
+              <div className="my-3 p-3 bg-muted/40 rounded-lg border border-border/60 text-xs space-y-1.5">
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <span className="flex items-center gap-1.5 font-medium text-foreground">
+                    <User className="h-3.5 w-3.5 text-muted-foreground" /> {editingJournal.teacher_name}
+                  </span>
+                  <Badge variant="outline" className="font-semibold text-[11px]">
+                    {editingJournal.class_name} • {editingJournal.subject}
+                  </Badge>
+                </div>
+                <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <School className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{editingJournal.school_code}</span>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-4 py-2">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="journal-date" className="text-xs flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5 text-muted-foreground" /> Tanggal Mengajar
+                  </Label>
+                  <Input
+                    id="journal-date"
+                    type="date"
+                    required
+                    value={editDate}
+                    onChange={(e) => setEditDate(e.target.value)}
+                    className="h-9 text-xs"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="journal-hour" className="text-xs flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5 text-muted-foreground" /> Jam Mengajar Ke-
+                  </Label>
+                  <Select
+                    value={editHour.toString()}
+                    onValueChange={(val) => setEditHour(parseInt(val, 10))}>
+                    <SelectTrigger id="journal-hour" className="h-9 text-xs">
+                      <SelectValue placeholder="Pilih jam" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
+                        <SelectItem key={hour} value={hour.toString()} className="text-xs">
+                          Jam Ke-{hour} (s/d Jam Ke-{hour + 1})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="journal-topic" className="text-xs">
+                  Topik / Materi Pembelajaran *
+                </Label>
+                <Input
+                  id="journal-topic"
+                  required
+                  value={editTopic}
+                  onChange={(e) => setEditTopic(e.target.value)}
+                  placeholder="Contoh: Pembahasan Soal UTS Bab 2"
+                  className="h-9 text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="journal-status" className="text-xs">
+                    Status Jurnal
+                  </Label>
+                  <Select
+                    value={editStatus}
+                    onValueChange={(val) => setEditStatus(val as any)}>
+                    <SelectTrigger id="journal-status" className="h-9 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="terverifikasi" className="text-xs text-emerald-600">
+                        Terverifikasi (Verified)
+                      </SelectItem>
+                      <SelectItem value="pending" className="text-xs text-amber-600">
+                        Pending (Menunggu)
+                      </SelectItem>
+                      <SelectItem value="draf" className="text-xs text-muted-foreground">
+                        Draf
+                      </SelectItem>
+                      <SelectItem value="rejected" className="text-xs text-rose-600">
+                        Ditolak (Rejected)
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="journal-teacher-att" className="text-xs">
+                    Kehadiran Guru
+                  </Label>
+                  <Select
+                    value={editTeacherAttendance}
+                    onValueChange={setEditTeacherAttendance}>
+                    <SelectTrigger id="journal-teacher-att" className="h-9 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="hadir" className="text-xs">Hadir</SelectItem>
+                      <SelectItem value="izin" className="text-xs">Izin</SelectItem>
+                      <SelectItem value="sakit" className="text-xs">Sakit</SelectItem>
+                      <SelectItem value="tugas_luar" className="text-xs">Tugas Luar</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Rekapitulasi Absensi Siswa */}
+              <div className="space-y-1.5 pt-1">
+                <Label className="text-xs font-semibold text-foreground">
+                  Rekapitulasi Kehadiran Siswa
+                </Label>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="space-y-1">
+                    <span className="text-[11px] text-muted-foreground">Sakit</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={editSick}
+                      onChange={(e) => setEditSick(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[11px] text-muted-foreground">Izin</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={editPerm}
+                      onChange={(e) => setEditPerm(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[11px] text-muted-foreground">Alfa</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={editAlpha}
+                      onChange={(e) => setEditAlpha(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="journal-note" className="text-xs">
+                  Catatan / Keterangan Absensi Siswa
+                </Label>
+                <Textarea
+                  id="journal-note"
+                  rows={3}
+                  value={editNote}
+                  onChange={(e) => setEditNote(e.target.value)}
+                  placeholder="Keterangan siswa izin / nama siswa yang berhalangan..."
+                  className="text-xs resize-none"
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="mt-4 pt-2 border-t border-border/60">
+              <Button type="button" variant="outline" size="sm" onClick={() => setEditingJournal(null)}>
+                Batal
+              </Button>
+              <Button type="submit" size="sm" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="me-2 h-4 w-4 animate-spin" />} Simpan Perubahan
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
-      {/* DIALOG HAPUS (DUMMY) */}
+      {/* DIALOG HAPUS JURNAL */}
       <Dialog open={!!deletingJournal} onOpenChange={(open) => !open && setDeletingJournal(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Hapus Jurnal</DialogTitle>
-            <DialogDescription>
-              Fitur hapus jurnal sedang dalam pengembangan. Apakah Anda yakin ingin menghapus data jurnal ini?
+            <DialogTitle>Hapus Jurnal Mengajar</DialogTitle>
+            <DialogDescription className="text-xs">
+              Apakah Anda yakin ingin menghapus data jurnal untuk materi <strong className="text-foreground">{deletingJournal?.topic}</strong>? Tindakan ini tidak dapat dibatalkan.
             </DialogDescription>
           </DialogHeader>
+
+          {errorMsg && (
+            <div className="p-3 bg-destructive/10 text-destructive text-xs rounded-md my-2">
+              {errorMsg}
+            </div>
+          )}
+
           <DialogFooter className="mt-4">
-            <Button variant="outline" onClick={() => setDeletingJournal(null)}>
+            <Button variant="outline" size="sm" onClick={() => setDeletingJournal(null)}>
               Batal
             </Button>
-            <Button variant="destructive" onClick={() => setDeletingJournal(null)}>
-              Hapus
+            <Button variant="destructive" size="sm" onClick={handleDeleteJournal} disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="me-2 h-4 w-4 animate-spin" />} Hapus Jurnal
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -65,7 +65,7 @@ export function SchoolMultiFilter({
           </Badge>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[260px] p-3 space-y-3">
+      <PopoverContent align="start" className="w-[300px] p-3 space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-border/60">
           <span className="text-xs font-bold text-foreground">Filter Pemantauan</span>
           <Button
@@ -89,13 +89,19 @@ export function SchoolMultiFilter({
             </Label>
           </div>
 
-          <div className="border-t border-border/40 my-1 pt-1 space-y-1 max-h-[200px] overflow-y-auto">
+          <div className="border-t border-border/40 my-1 pt-1 space-y-1 max-h-[220px] overflow-y-auto">
             {schools.map((school) => {
               const checked = isAllSelected || selectedIds.includes(school.id);
+              const displayCode = school.code
+                ? school.code.length > 12
+                  ? `${school.code.slice(0, 6)}...`
+                  : school.code
+                : "";
+
               return (
                 <div
                   key={school.id}
-                  className="flex items-center space-x-2 py-1.5 px-1 rounded hover:bg-accent/40">
+                  className="flex items-center space-x-2 py-1.5 px-1 rounded hover:bg-accent/40 min-w-0">
                   <Checkbox
                     id={`school-${school.id}`}
                     checked={checked}
@@ -103,12 +109,14 @@ export function SchoolMultiFilter({
                   />
                   <Label
                     htmlFor={`school-${school.id}`}
-                    className="text-xs flex items-center gap-1.5 cursor-pointer font-normal truncate">
+                    className="text-xs flex items-center gap-1.5 cursor-pointer font-normal truncate min-w-0 flex-1">
                     <School className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="truncate">{school.name}</span>
+                    <span className="truncate font-medium">{school.name}</span>
                     {school.code && (
-                      <span className="text-[10px] text-muted-foreground font-mono">
-                        ({school.code})
+                      <span
+                        className="text-[10px] text-muted-foreground font-mono shrink-0"
+                        title={school.code}>
+                        ({displayCode})
                       </span>
                     )}
                   </Label>

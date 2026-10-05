@@ -6,11 +6,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDataGrid, textCol, dateCol, actionCol } from "@/components/data-table";
 import { Pencil, Trash2 } from "lucide-react";
-import { type JournalLogItem } from "./actions";
+import {
+  type JournalLogItem,
+  type UpdateJournalPayload,
+  updateJournalAction,
+  deleteJournalAction
+} from "./actions";
 
-export function useJournalLogsLogic(data: JournalLogItem[]) {
+export function useJournalLogsLogic(tenantSlug: string, initialData: JournalLogItem[]) {
+  const [journals, setJournals] = useState<JournalLogItem[]>(initialData);
   const [editingJournal, setEditingJournal] = useState<JournalLogItem | null>(null);
   const [deletingJournal, setDeletingJournal] = useState<JournalLogItem | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Sync state if initialData changes
+  useMemo(() => {
+    setJournals(initialData);
+  }, [initialData]);
 
   const columns = useMemo<ColumnDef<JournalLogItem>[]>(
     () => [
@@ -57,18 +70,26 @@ export function useJournalLogsLogic(data: JournalLogItem[]) {
       textCol<JournalLogItem>({
         key: "status",
         header: "Status Jurnal",
-        cell: (row) => (
-          <Badge
-            className={`rounded-full px-2.5 py-0.5 text-[10px] uppercase font-bold ${
-              row.status === "terverifikasi"
-                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-                : row.status === "pending"
-                ? "bg-amber-500/10 text-amber-600 border-amber-500/20"
-                : "bg-muted text-muted-foreground border-border"
-            }`}>
-            {row.status}
-          </Badge>
-        )
+        cell: (row) => {
+          const isVerif = row.status === "terverifikasi";
+          const isPending = row.status === "pending";
+          const isRejected = row.status === "rejected";
+
+          return (
+            <Badge
+              className={`rounded-full px-2.5 py-0.5 text-[10px] uppercase font-bold ${
+                isVerif
+                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                  : isPending
+                  ? "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                  : isRejected
+                  ? "bg-rose-500/10 text-rose-600 border-rose-500/20"
+                  : "bg-muted text-muted-foreground border-border"
+              }`}>
+              {row.status}
+            </Badge>
+          );
+        }
       }),
       dateCol<JournalLogItem>({
         key: "created_at",
@@ -106,7 +127,83 @@ export function useJournalLogsLogic(data: JournalLogItem[]) {
     []
   );
 
-  const table = useDataGrid({ columns, data });
+  const table = useDataGrid({ columns, data: journals });
 
-  return { table, columns, editingJournal, setEditingJournal, deletingJournal, setDeletingJournal };
+  const handleUpdateJournal = async (payload: UpdateJournalPayload) => {
+    if (!editingJournal) return false;
+    setIsSubmitting(true);
+    setErrorMsg(null);
+
+    const res = await updateJournalAction(tenantSlug, editingJournal.id, payload);
+    setIsSubmitting(false);
+
+    if (res.error) {
+      setErrorMsg(res.error);
+      return false;
+    }
+
+    // Optimistically update local journals
+    setJournals((prev) =>
+      prev.map((j) => {
+        if (j.id === editingJournal.id) {
+          const sick = payload.sickCount || 0;
+          const perm = payload.permissionCount || 0;
+          const alpha = payload.alphaCount || 0;
+          const attendanceSummary = `Sakit: ${sick}, Izin: ${perm}, Alfa: ${alpha}`;
+
+          return {
+            ...j,
+            teaching_date: payload.date,
+            teaching_hour: payload.teachingHour,
+            start_time: `Jam Ke-${payload.teachingHour}`,
+            end_time: `Jam Ke-${payload.teachingHour + 1}`,
+            topic: payload.material,
+            status: payload.status,
+            sick_count: sick,
+            permission_count: perm,
+            alpha_count: alpha,
+            attendance_summary: attendanceSummary,
+            note: payload.note || "",
+            teacher_attendance_status: payload.teacherAttendanceStatus || j.teacher_attendance_status
+          };
+        }
+        return j;
+      })
+    );
+
+    setEditingJournal(null);
+    return true;
+  };
+
+  const handleDeleteJournal = async () => {
+    if (!deletingJournal) return;
+    setIsSubmitting(true);
+    setErrorMsg(null);
+
+    const res = await deleteJournalAction(tenantSlug, deletingJournal.id);
+    setIsSubmitting(false);
+
+    if (res.error) {
+      setErrorMsg(res.error);
+      return;
+    }
+
+    setJournals((prev) => prev.filter((j) => j.id !== deletingJournal.id));
+    setDeletingJournal(null);
+  };
+
+  return {
+    table,
+    columns,
+    journals,
+    editingJournal,
+    setEditingJournal,
+    deletingJournal,
+    setDeletingJournal,
+    isSubmitting,
+    errorMsg,
+    setErrorMsg,
+    handleUpdateJournal,
+    handleDeleteJournal
+  };
 }

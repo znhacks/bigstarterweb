@@ -201,3 +201,38 @@ export async function getOrganizationMembersAction(tenantId: string) {
     return { members: [] };
   }
 }
+
+/** Dapatkan tautan undangan bergabung untuk dibagikan secara manual */
+export async function getInvitationLinkAction(
+  tenantId: string,
+  inviteId: string
+): Promise<{ joinLink?: string; error?: string }> {
+  try {
+    const { supabase, user, authority } = await resolveAuthority(tenantId);
+    if (!supabase || !authority || !user) return { error: "Tidak terautentikasi." };
+    if (!hasPermission(authority.permissions, PERMISSIONS.membersInvite)) {
+      return { error: "Akses ditolak: butuh permission members.invite." };
+    }
+
+    const { supabaseAdmin } = await import("@/lib/api/supabase-server");
+    const { data: invite } = await supabaseAdmin
+      .from("invitations")
+      .select("id, email, tenant_id, role_id, roles(name), tenants(name)")
+      .eq("id", inviteId)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+
+    if (!invite) return { error: "Undangan tidak ditemukan." };
+
+    const orgName = (invite.tenants as any)?.name || "Organisasi";
+    const roleName = (invite.roles as any)?.name || "Member";
+    const { signInviteToken } = await import("@/lib/invite/token");
+    const token = signInviteToken(invite.id, invite.email, orgName, roleName);
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const joinLink = `${appUrl}/join?token=${token}`;
+
+    return { joinLink };
+  } catch (e: any) {
+    return { error: e?.message || "Gagal membuat tautan undangan." };
+  }
+}

@@ -90,6 +90,12 @@ export function ManageUsersView({
   const [editSchoolId, setEditSchoolId] = React.useState("");
 
   React.useEffect(() => {
+    if (!addSchoolId && connectedSchools.length > 0) {
+      setAddSchoolId(connectedSchools[0].id);
+    }
+  }, [connectedSchools, addSchoolId]);
+
+  React.useEffect(() => {
     if (editingUser) {
       setEditFullName(editingUser.full_name || "");
       setEditEmail(editingUser.email || "");
@@ -288,21 +294,33 @@ export function ManageUsersView({
                 </div>
               </div>
 
-              {connectedSchools.length > 1 && (
+              {connectedSchools.length > 0 && (
                 <div className="space-y-1">
-                  <Label htmlFor="add-school">Pilih Sekolah *</Label>
+                  <Label htmlFor="add-school">Pilih Sekolah Penempatan *</Label>
                   <Select value={addSchoolId} onValueChange={setAddSchoolId}>
-                    <SelectTrigger id="add-school">
-                      <SelectValue />
+                    <SelectTrigger id="add-school" className="w-full text-left truncate">
+                      <SelectValue placeholder="Pilih sekolah terhubung" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-w-[380px] max-h-[260px]">
                       {connectedSchools.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          {s.name} ({s.code})
+                        <SelectItem key={s.id} value={s.id} textValue={s.name} className="cursor-pointer py-2">
+                          <div className="flex flex-col min-w-0 max-w-[320px] text-left">
+                            <span className="font-medium text-foreground text-xs truncate">
+                              {s.name}
+                            </span>
+                            <span
+                              className="text-[10px] text-muted-foreground font-mono truncate"
+                              title={s.code}>
+                              Kode: {s.code.length > 20 ? `${s.code.slice(0, 8)}...${s.code.slice(-6)}` : s.code}
+                            </span>
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  <p className="text-[11px] text-muted-foreground">
+                    Hanya menampilkan sekolah yang telah terhubung dengan kode aktivasi JM Panel.
+                  </p>
                 </div>
               )}
             </div>
@@ -389,21 +407,33 @@ export function ManageUsersView({
                 </div>
               </div>
 
-              {connectedSchools.length > 1 && (
+              {connectedSchools.length > 0 && (
                 <div className="space-y-1">
-                  <Label htmlFor="edit-school">Pilih Sekolah</Label>
+                  <Label htmlFor="edit-school">Pilih Sekolah Penempatan</Label>
                   <Select value={editSchoolId} onValueChange={setEditSchoolId}>
-                    <SelectTrigger id="edit-school">
-                      <SelectValue />
+                    <SelectTrigger id="edit-school" className="w-full text-left truncate">
+                      <SelectValue placeholder="Pilih sekolah terhubung" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-w-[380px] max-h-[260px]">
                       {connectedSchools.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          {s.name} ({s.code})
+                        <SelectItem key={s.id} value={s.id} textValue={s.name} className="cursor-pointer py-2">
+                          <div className="flex flex-col min-w-0 max-w-[320px] text-left">
+                            <span className="font-medium text-foreground text-xs truncate">
+                              {s.name}
+                            </span>
+                            <span
+                              className="text-[10px] text-muted-foreground font-mono truncate"
+                              title={s.code}>
+                              Kode: {s.code.length > 20 ? `${s.code.slice(0, 8)}...${s.code.slice(-6)}` : s.code}
+                            </span>
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  <p className="text-[11px] text-muted-foreground">
+                    Hanya menampilkan sekolah yang telah terhubung dengan kode aktivasi JM Panel.
+                  </p>
                 </div>
               )}
             </div>

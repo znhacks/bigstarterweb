@@ -86,7 +86,11 @@ export function MultiSelectSchools({
 
   const getLabel = (codeOrId: string) => {
     const found = availableSchools.find((s) => s.code === codeOrId || s.id === codeOrId);
-    return found ? `${found.name} (${found.code})` : codeOrId;
+    if (!found) {
+      return codeOrId.length > 16 ? `${codeOrId.slice(0, 8)}...${codeOrId.slice(-6)}` : codeOrId;
+    }
+    const shortCode = found.code && found.code.length > 16 ? `${found.code.slice(0, 6)}...` : found.code;
+    return `${found.name} (${shortCode})`;
   };
 
   return (
@@ -143,7 +147,7 @@ export function MultiSelectSchools({
                       variant="outline"
                       onClick={addCustomCode}
                       className="h-8 text-xs font-medium gap-1">
-                      <Plus className="h-3.5 w-3.5" /> Tambah Kode Kode &quot;{customInput}&quot;
+                      <Plus className="h-3.5 w-3.5" /> Tambah Kode &quot;{customInput.length > 16 ? `${customInput.slice(0, 10)}...` : customInput}&quot;
                     </Button>
                   </div>
                 ) : (
@@ -155,6 +159,11 @@ export function MultiSelectSchools({
                 {availableSchools.map((school) => {
                   const key = school.code || school.id;
                   const isSelected = value.includes(key) || value.includes(school.id);
+                  const displayCode =
+                    school.code && school.code.length > 20
+                      ? `${school.code.slice(0, 8)}...${school.code.slice(-6)}`
+                      : school.code;
+
                   return (
                     <CommandItem
                       key={school.id}
@@ -165,8 +174,8 @@ export function MultiSelectSchools({
                         <span className="font-semibold text-foreground truncate">
                           {school.name}
                         </span>
-                        <span className="text-[11px] text-muted-foreground font-mono">
-                          Kode: {school.code}
+                        <span className="text-[11px] text-muted-foreground font-mono" title={school.code}>
+                          Kode: {displayCode}
                         </span>
                       </div>
                       {isSelected && <Check className="h-4 w-4 text-primary shrink-0 ms-2" />}

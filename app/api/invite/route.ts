@@ -1,19 +1,17 @@
 import { NextResponse } from "next/server";
-import { MailerSend, EmailParams, Sender, Recipient } from "mailersend";
 import { checkSeatLimit } from "@/lib/billing/enforcer";
 import { getUser } from "@/lib/auth";
 import { resolveTenantPermissions } from "@/lib/billing/tenant-auth";
 import { signInviteToken } from "@/lib/invite/token";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { roleRepository } from "@/supabase/repositories/roles";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { invitationRepository } from "@/supabase/repositories/invitations";
 import { hasPermission } from "@/modules/rbac/shared";
 import { PERMISSIONS } from "@/modules/rbac/shared";
-
-const mailersend = new MailerSend({
-  apiKey: process.env.MAILERSEND_API_KEY || ""
-});
+import { sendEmail } from "@/lib/mail/dispatcher";
+import { recordAuditLog } from "@/lib/audit";
 
 export async function POST(req: Request) {
   const user = await getUser();
@@ -23,14 +21,17 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { email, roleId, orgName } = await req.json();
+    const body = await req.json();
+    const { email, roleId, orgName, tenantId, tenantSlug } = body;
 
-    if (!email || !roleId || !orgName) {
-      return NextResponse.json({ error: "Missing email, roleId, or orgName" }, { status: 400 });
+    if (!email || !roleId) {
+      return NextResponse.json({ error: "Email dan role wajib diisi." }, { status: 400 });
     }
 
     const supabase = await createClient();
+    const dbClient = supabaseAdmin || supabase;
 
+    // 1. Validasi Role
     const { data: roleData, error: roleError } = await (
       await roleRepository(supabase)
     )
@@ -44,55 +45,66 @@ export async function POST(req: Request) {
     }
     const role = roleData.name;
 
-    const { data: tenantData, error: tenantError } = await (
-      await tenantRepository(supabase)
-    )
-      .query()
-      .select("id")
-      .eq("name", orgName)
-      .single();
+    // 2. Temukan tenant berbasis tenantId, tenantSlug, atau orgName
+    let tenantQuery = (await tenantRepository(dbClient)).query().select("id, name, slug");
+    if (tenantId) {
+      tenantQuery = tenantQuery.eq("id", tenantId);
+    } else if (tenantSlug) {
+      tenantQuery = tenantQuery.eq("slug", tenantSlug);
+    } else if (orgName) {
+      tenantQuery = tenantQuery.eq("name", orgName);
+    } else {
+      return NextResponse.json({ error: "Data organisasi tidak lengkap." }, { status: 400 });
+    }
+
+    const { data: tenantData, error: tenantError } = await tenantQuery.maybeSingle();
 
     if (tenantError || !tenantData) {
       return NextResponse.json(
-        { error: `Organisasi '${orgName}' tidak ditemukan di database.` },
+        { error: "Organisasi tidak ditemukan di database." },
         { status: 404 }
       );
     }
 
+    const effectiveOrgName = tenantData.name || orgName || "Organisasi";
+
+    // 3. Validasi Otorisasi (Permission check)
     const permissions = await resolveTenantPermissions(supabase, user.id, tenantData.id);
     const canInvite = hasPermission(permissions, PERMISSIONS.membersInvite);
     if (!canInvite) {
       return NextResponse.json(
-        { error: "Forbidden: hanya pengguna dengan permission members.invite yang dapat mengundang anggota." },
+        { error: "Akses ditolak: hanya pengguna dengan izin members.invite yang dapat mengundang anggota." },
         { status: 403 }
       );
     }
 
+    // 4. Periksa Batas Kuota Anggota
     const seatCheck = await checkSeatLimit(tenantData.id);
-
     if (!seatCheck.allowed) {
       return NextResponse.json(
         {
           error: "Limit Terlampaui",
-          message: `Paket ${seatCheck.planName} Anda hanya mengizinkan maksimal ${seatCheck.max} anggota. Saat ini organisasi Anda sudah memiliki ${seatCheck.current} anggota. Silakan lakukan upgrade paket di halaman penagihan untuk mengundang lebih banyak anggota.`
+          message: `Paket ${seatCheck.planName} Anda hanya mengizinkan maksimal ${seatCheck.max} anggota. Saat ini organisasi Anda sudah memiliki ${seatCheck.current} anggota. Silakan lakukan upgrade paket untuk mengundang lebih banyak anggota.`
         },
         { status: 403 }
       );
     }
 
-    const invitationRepo = await invitationRepository(supabase);
+    // 5. Simpan / Perbarui Undangan di Database
+    const invitationRepo = await invitationRepository(dbClient);
+    const normalizedEmail = email.trim().toLowerCase();
+
     const { data: existingInvite } = await invitationRepo
       .query()
       .select("id")
       .eq("tenant_id", tenantData.id)
-      .eq("email", email)
+      .eq("email", normalizedEmail)
       .maybeSingle();
 
     let invitationId: string;
     if (existingInvite) {
       const { error: updateError } = await invitationRepo
         .query()
-
         .update({ role_id: roleId, invited_by: user.id })
         .eq("id", existingInvite.id);
 
@@ -103,7 +115,7 @@ export async function POST(req: Request) {
         .query()
         .insert({
           tenant_id: tenantData.id,
-          email: email.trim().toLowerCase(),
+          email: normalizedEmail,
           role_id: roleId,
           invited_by: user.id
         })
@@ -114,44 +126,73 @@ export async function POST(req: Request) {
       invitationId = inserted.id;
     }
 
+    // 6. Buat Token & Tautan Bergabung (Join Link)
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    const token = signInviteToken(invitationId, email.trim().toLowerCase(), orgName, role);
+    const token = signInviteToken(invitationId, normalizedEmail, effectiveOrgName, role);
     const joinLink = `${appUrl}/join?token=${token}`;
 
     const htmlContent = `
-      <div style="font-family: sans-serif; padding: 20px; max-width: 500px; border: 1px solid #eaeaea; border-radius: 8px;">
-        <h2>Undangan Masuk Organisasi</h2>
-        <p>Halo,</p>
-        <p>Anda telah diundang untuk bergabung dengan organisasi <strong>${orgName}</strong> sebagai <strong>${role}</strong>.</p>
-        <p style="margin: 24px 0;">
-          <a href="${joinLink}" style="background-color: #000; color: #fff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-block;">
-            Terima Undangan & Gabung
-          </a>
+      <div style="font-family: sans-serif; padding: 24px; max-width: 520px; border: 1px solid #eaeaea; border-radius: 12px; background-color: #ffffff; color: #111111;">
+        <h2 style="margin-top: 0; font-size: 20px; color: #111111;">Undangan Bergabung ke ${effectiveOrgName}</h2>
+        <p style="font-size: 14px; line-height: 1.6; color: #444444;">Halo,</p>
+        <p style="font-size: 14px; line-height: 1.6; color: #444444;">
+          Anda telah diundang untuk bergabung dengan organisasi <strong>${effectiveOrgName}</strong> dengan peran sebagai <strong>${role}</strong>.
         </p>
-        <p style="color: #666; font-size: 12px;">Jika Anda merasa tidak melakukan pendaftaran ini, abaikan email ini.</p>
+        <div style="margin: 28px 0;">
+          <a href="${joinLink}" style="background-color: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">
+            Terima Undangan &amp; Bergabung
+          </a>
+        </div>
+        <p style="font-size: 12px; color: #777777; line-height: 1.5; margin-top: 24px; border-top: 1px solid #eeeeee; pt: 16px;">
+          Atau salin tautan berikut ke peramban Anda:<br />
+          <a href="${joinLink}" style="color: #2563eb; word-break: break-all;">${joinLink}</a>
+        </p>
+        <p style="color: #999999; font-size: 11px; margin-top: 16px;">
+          Jika Anda merasa tidak mengenali undangan ini, Anda dapat mengabaikan email ini.
+        </p>
       </div>
     `;
 
-    // 5. Konfigurasi Pengirim MailerSend
-    const senderEmail = process.env.MAILERSEND_SENDER_EMAIL || "MS_test@trial-xxxxx.mlsender.net";
-    const sentFrom = new Sender(senderEmail, "Acme Support");
+    // 7. Pengiriman Email via Dispatcher (Resend / MailerSend / Nodemailer)
+    let emailSent = false;
+    let emailWarning: string | null = null;
 
-    // Konfigurasi Penerima
-    const recipients = [new Recipient(email, "Invitee User")];
+    try {
+      await sendEmail({
+        to: normalizedEmail,
+        subject: `Undangan bergabung ke ${effectiveOrgName}`,
+        html: htmlContent
+      });
+      emailSent = true;
+    } catch (mailErr: any) {
+      console.warn("[InviteAPI] Pengiriman email gagal:", mailErr?.message || mailErr);
+      emailWarning = mailErr?.message || "Email otomatis tidak dapat dikirim.";
+    }
 
-    // Buat parameter pengiriman email MailerSend
-    const emailParams = new EmailParams()
-      .setFrom(sentFrom)
-      .setTo(recipients)
-      .setSubject(`Undangan bergabung ke ${orgName}`)
-      .setHtml(htmlContent);
+    // 8. Catat Log Audit Keamanan
+    recordAuditLog({
+      tenantId: tenantData.id,
+      userId: user.id,
+      action: "MEMBER_INVITED",
+      entity: "invitation",
+      entityId: invitationId,
+      payloadChanges: {
+        email: normalizedEmail,
+        role_id: roleId,
+        role_name: role,
+        email_sent: emailSent
+      }
+    }).catch(console.warn);
 
-    // Proses pengiriman email
-    const data = await mailersend.email.send(emailParams);
-
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({
+      success: true,
+      emailSent,
+      joinLink,
+      warning: emailSent ? undefined : emailWarning,
+      invitationId
+    });
   } catch (error: any) {
     console.error("CRITICAL_INVITE_API_ERROR:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: error.message || "Terjadi kesalahan saat memproses undangan." }, { status: 500 });
   }
 }

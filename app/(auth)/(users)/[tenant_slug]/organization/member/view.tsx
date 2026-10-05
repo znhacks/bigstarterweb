@@ -51,6 +51,7 @@ import { useOrganizationMembers } from "./logic";
 
 export function OrganizationMembers() {
   const [copiedCode, setCopiedCode] = React.useState(false);
+  const [copiedLink, setCopiedLink] = React.useState(false);
 
   const {
     t,
@@ -70,6 +71,8 @@ export function OrganizationMembers() {
     setAlertMessage,
     memberToDelete,
     setMemberToDelete,
+    lastInviteLink,
+    handleCopyPendingLink,
     handleRoleChange,
     handleConfirmRemoveMember,
     handleCancelInvitation,
@@ -228,6 +231,30 @@ export function OrganizationMembers() {
                   </Button>
                 </div>
               </form>
+
+              {lastInviteLink && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-primary/10 border border-primary/20 rounded-xl text-xs">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="font-semibold text-primary">Tautan Undangan Siap Dibagikan</span>
+                    <span className="text-muted-foreground truncate font-mono text-[11px]" title={lastInviteLink}>
+                      {lastInviteLink}
+                    </span>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard.writeText(lastInviteLink);
+                      setCopiedLink(true);
+                      setTimeout(() => setCopiedLink(false), 2000);
+                    }}
+                    className="shrink-0 h-8 gap-1.5 text-xs">
+                    {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedLink ? "Tersalin!" : "Salin Tautan"}
+                  </Button>
+                </div>
+              )}
 
               {/* Sub-section: Kode Undangan Organisasi */}
               {orgSlug && (
@@ -428,16 +455,27 @@ export function OrganizationMembers() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                          <div className="border-border/40 bg-muted/20 text-muted-foreground flex h-9 items-center justify-between rounded-lg border px-3 py-1 text-xs select-none">
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            type="button"
+                            onClick={() => handleCopyPendingLink(invite.id)}
+                            className="h-8 px-2.5 text-xs gap-1.5 border-border/80"
+                            title="Salin tautan pendaftaran untuk anggota">
+                            <Copy className="h-3.5 w-3.5 text-muted-foreground" />
+                            <span className="hidden sm:inline">Salin Tautan</span>
+                          </Button>
+                          <div className="border-border/40 bg-muted/20 text-muted-foreground flex h-8 items-center justify-between rounded-lg border px-2.5 text-xs select-none">
                             {t("placeholders.statusPending")}
                           </div>
                           <Button
                             variant="ghost"
                             size="icon"
+                            type="button"
                             onClick={() => handleCancelInvitation(invite.id, invite.email)}
-                            className="text-muted-foreground hover:text-destructive h-9 w-9"
-                            title={t("placeholders.statusPending")}>
+                            className="text-muted-foreground hover:text-destructive h-8 w-8"
+                            title="Batalkan Undangan">
                             <Ban className="h-4 w-4" />
                           </Button>
                         </div>

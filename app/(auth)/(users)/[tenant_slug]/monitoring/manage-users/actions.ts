@@ -7,6 +7,8 @@ import { jurnalMengajarSupabase, jurnalMengajarSupabaseAdmin } from "@/lib/jurna
 import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
 import { PERMISSIONS, hasPermission } from "@/modules/rbac/shared";
 
+import { recordAuditLog } from "@/lib/audit";
+
 export interface ManageUserItem {
   id: string;
   school_id: string;
@@ -88,37 +90,34 @@ export async function getManageUsersData(tenantSlug: string): Promise<{
 
     const schoolCodes = Array.from(schoolCodeSet);
 
+    // Ambil hanya sekolah yang terdaftar di basis data Jurnal Mengajar
     const { data: schools } = await jurnalMengajarSupabaseAdmin
       .from("schools")
       .select("id, name, code, npsn");
 
-    let matchedSchools = (schools || []).filter((s: any) =>
-      schoolCodes.some((code: string) => {
-        const cLower = code.toLowerCase();
-        return (
-          (s.code && s.code.toLowerCase() === cLower) ||
-          (s.id && s.id.toString().toLowerCase() === cLower) ||
-          (s.npsn && s.npsn.toString().toLowerCase() === cLower) ||
-          (s.name && s.name.toLowerCase().includes(cLower)) ||
-          cLower.includes((s.name || "").toLowerCase())
-        );
-      })
-    );
+    // Hanya pilih sekolah yang kodenya terhubung dengan kode aktivasi JM Panel tenant ini
+    const matchedSchools = (schools || []).filter((s: any) => {
+      if (!s.name) return false;
+      const sCode = (s.code || "").trim().toLowerCase();
+      const sId = (s.id || "").toString().trim().toLowerCase();
+      const sNpsn = (s.npsn || "").toString().trim().toLowerCase();
 
-    if (matchedSchools.length === 0 && (schools || []).length > 0) {
-      matchedSchools = schools || [];
-    }
+      return schoolCodes.some((code: string) => {
+        const cLower = code.trim().toLowerCase();
+        return cLower && (sCode === cLower || sId === cLower || sNpsn === cLower);
+      });
+    });
 
     const schoolIds = matchedSchools.map((s: any) => s.id);
     const tenantNameDisplay = matchedSchools.map((s: any) => s.name).join(", ") || tenant.name;
     const connectedSchools: ConnectedSchoolOption[] = matchedSchools.map((s: any) => ({
       id: s.id,
       name: s.name || s.code,
-      code: s.code
+      code: s.code || ""
     }));
 
     const schoolMap = new Map<string, { name: string; code: string }>();
-    matchedSchools.forEach((s) => schoolMap.set(s.id, { name: s.name, code: s.code }));
+    matchedSchools.forEach((s) => schoolMap.set(s.id, { name: s.name, code: s.code || "" }));
 
     const users: ManageUserItem[] = [];
 
@@ -130,7 +129,7 @@ export async function getManageUsersData(tenantSlug: string): Promise<{
         .order("created_at", { ascending: false });
 
       (jUsers || []).forEach((u: any) => {
-        const sInfo = schoolMap.get(u.school_id) || { name: tenantNameDisplay, code: schoolCodes[0] };
+        const sInfo = schoolMap.get(u.school_id) || { name: tenantNameDisplay, code: schoolCodes[0] || "" };
         users.push({
           id: u.id,
           school_id: u.school_id,
@@ -200,7 +199,7 @@ export async function createJurnalUserAction(
       return { error: "Akses ditolak: Anda tidak memiliki izin untuk mengelola pengguna." };
     }
 
-    const { error: dbErr } = await supabaseAdmin.from("users").insert({
+    const { error: dbErr } = await jurnalMengajarSupabaseAdmin.from("users").insert({
       full_name: data.fullName.trim(),
       email: data.email?.trim() || null,
       phone: data.phone?.trim() || null,
@@ -210,6 +209,21 @@ export async function createJurnalUserAction(
     });
 
     if (dbErr) return { error: dbErr.message };
+
+    recordAuditLog({
+      tenantId: tenant.id,
+      schoolId: data.schoolId,
+      userId: user.id,
+      userRole: authority.isSuperadmin ? "superadmin" : "member",
+      action: "TEACHER_CREATED",
+      entity: "user",
+      payloadChanges: {
+        full_name: data.fullName.trim(),
+        role: data.role.trim(),
+        school_id: data.schoolId
+      }
+    }).catch(console.warn);
+
     return { success: true };
   } catch (e: any) {
     return { error: e?.message || "Gagal menambahkan pengguna baru." };
@@ -260,12 +274,24 @@ export async function updateJurnalUserAction(
       updatePayload.school_id = data.schoolId;
     }
 
-    const { error: dbErr } = await supabaseAdmin
+    const { error: dbErr } = await jurnalMengajarSupabaseAdmin
       .from("users")
       .update(updatePayload)
       .eq("id", userId);
 
     if (dbErr) return { error: dbErr.message };
+
+    recordAuditLog({
+      tenantId: tenant.id,
+      schoolId: data.schoolId || null,
+      userId: user.id,
+      userRole: authority.isSuperadmin ? "superadmin" : "member",
+      action: "TEACHER_UPDATED",
+      entity: "user",
+      entityId: userId,
+      payloadChanges: updatePayload
+    }).catch(console.warn);
+
     return { success: true };
   } catch (e: any) {
     return { error: e?.message || "Gagal memperbarui data pengguna." };
@@ -296,12 +322,22 @@ export async function deleteJurnalUserAction(
       return { error: "Akses ditolak: Anda tidak memiliki izin untuk menghapus pengguna." };
     }
 
-    const { error: dbErr } = await supabaseAdmin
+    const { error: dbErr } = await jurnalMengajarSupabaseAdmin
       .from("users")
       .delete()
       .eq("id", userId);
 
     if (dbErr) return { error: dbErr.message };
+
+    recordAuditLog({
+      tenantId: tenant.id,
+      userId: user.id,
+      userRole: authority.isSuperadmin ? "superadmin" : "member",
+      action: "TEACHER_DELETED",
+      entity: "user",
+      entityId: userId
+    }).catch(console.warn);
+
     return { success: true };
   } catch (e: any) {
     return { error: e?.message || "Gagal menghapus pengguna." };

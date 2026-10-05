@@ -3,21 +3,55 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
-import { jurnalMengajarSupabase, jurnalMengajarSupabaseAdmin } from "@/lib/jurnalmengajar-supabase";
+import { jurnalMengajarSupabaseAdmin } from "@/lib/jurnalmengajar-supabase";
+import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
+import { PERMISSIONS, hasPermission } from "@/modules/rbac/shared";
+import { recordAuditLog } from "@/lib/audit";
 
 export interface JournalLogItem {
   id: string;
   school_code: string;
+  school_id?: string;
+  teacher_id?: string;
+  class_id?: string;
+  subject_id?: string;
   teacher_name: string;
   class_name: string;
   subject: string;
   teaching_date: string;
+  teaching_hour: number;
   start_time: string;
   end_time: string;
   topic: string;
   attendance_summary: string;
-  status: "terverifikasi" | "pending" | "draf";
+  sick_count: number;
+  permission_count: number;
+  alpha_count: number;
+  note: string;
+  teacher_attendance_status: string;
+  status: "terverifikasi" | "pending" | "draf" | "rejected";
   created_at: string;
+}
+
+export interface JournalEditOptions {
+  classes: { id: string; name: string }[];
+  subjects: { id: string; name: string }[];
+  teachers: { id: string; name: string }[];
+}
+
+export interface UpdateJournalPayload {
+  date: string;
+  teachingHour: number;
+  material: string;
+  classId?: string;
+  subjectId?: string;
+  teacherId?: string;
+  status: "terverifikasi" | "pending" | "draf" | "rejected";
+  sickCount: number;
+  permissionCount: number;
+  alphaCount: number;
+  note?: string;
+  teacherAttendanceStatus?: string;
 }
 
 export async function getJournalLogsData(tenantSlug: string): Promise<{
@@ -35,7 +69,7 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
     const supabase = await createClient();
     const dbClient = supabaseAdmin || supabase;
 
-    // 1. Ambil data tenant dari Bigstarter DB via dbClient (bypasses RLS)
+    // 1. Ambil data tenant dari Bigstarter DB via dbClient
     const { data: tenant } = await (await tenantRepository(dbClient))
       .query()
       .select("id, name, school_code")
@@ -84,40 +118,34 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
 
     const schoolCodes = Array.from(schoolCodeSet);
 
-    // 2. Cari data sekolah di DB Jurnal Mengajar berdasar `schoolCodes`
+    // 2. Cari data sekolah di DB Jurnal Mengajar berdasar `schoolCodes` (hanya yang terhubung)
     const { data: schools } = await jurnalMengajarSupabaseAdmin
       .from("schools")
       .select("id, name, code, npsn");
 
-    let matchedSchools = (schools || []).filter((s: any) =>
-      schoolCodes.some((code: string) => {
-        const cLower = code.toLowerCase();
-        return (
-          (s.code && s.code.toLowerCase() === cLower) ||
-          (s.id && s.id.toString().toLowerCase() === cLower) ||
-          (s.npsn && s.npsn.toString().toLowerCase() === cLower) ||
-          (s.name && s.name.toLowerCase().includes(cLower)) ||
-          cLower.includes((s.name || "").toLowerCase())
-        );
-      })
-    );
+    const matchedSchools = (schools || []).filter((s: any) => {
+      if (!s.name) return false;
+      const sCode = (s.code || "").trim().toLowerCase();
+      const sId = (s.id || "").toString().trim().toLowerCase();
+      const sNpsn = (s.npsn || "").toString().trim().toLowerCase();
 
-    // Fallback: Jika matchedSchools kosong tetapi DB Jurnal Mengajar punya sekolah, tampilkan sekolah yang ada
-    if (matchedSchools.length === 0 && (schools || []).length > 0) {
-      matchedSchools = schools || [];
-    }
+      return schoolCodes.some((code: string) => {
+        const cLower = code.trim().toLowerCase();
+        return cLower && (sCode === cLower || sId === cLower || sNpsn === cLower);
+      });
+    });
 
     const schoolIds = matchedSchools.map((s: any) => s.id);
     const tenantNameDisplay = matchedSchools.map((s: any) => s.name).join(", ") || tenant.name;
     const schoolMap = new Map<string, { name: string; code: string }>();
-    matchedSchools.forEach((s: any) => schoolMap.set(s.id, { name: s.name, code: s.code }));
+    matchedSchools.forEach((s: any) => schoolMap.set(s.id, { name: s.name, code: s.code || "" }));
 
     const journals: JournalLogItem[] = [];
 
     const connectedSchools = matchedSchools.map((s: any) => ({
       id: s.id,
       name: s.name || s.code,
-      code: s.code
+      code: s.code || ""
     }));
 
     if (schoolIds.length === 0) {
@@ -148,7 +176,7 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
     // 3. Query data jurnal mengajar asli dari DB Jurnal Mengajar (`journals`)
     const { data: dbJournals } = await jurnalMengajarSupabaseAdmin
       .from("journals")
-      .select("id, date, teaching_hour, material, sick_count, permission_count, alpha_count, status, teacher_id, class_id, subject_id, created_at, school_id")
+      .select("id, date, teaching_hour, material, sick_count, permission_count, alpha_count, note, teacher_attendance_status, status, teacher_id, class_id, subject_id, created_at, school_id")
       .in("school_id", schoolIds)
       .order("date", { ascending: false })
       .limit(3000);
@@ -165,12 +193,15 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
       const alpha = j.alpha_count || 0;
       const attendanceSummary = `Sakit: ${sick}, Izin: ${perm}, Alfa: ${alpha}`;
 
-      const statusFormatted: "terverifikasi" | "pending" | "draf" =
-        j.status === "verified" || j.status === "terverifikasi"
-          ? "terverifikasi"
-          : j.status === "pending"
-          ? "pending"
-          : "draf";
+      let statusFormatted: JournalLogItem["status"] = "draf";
+      const stLower = (j.status || "").toLowerCase();
+      if (stLower === "verified" || stLower === "terverifikasi") {
+        statusFormatted = "terverifikasi";
+      } else if (stLower === "pending") {
+        statusFormatted = "pending";
+      } else if (stLower === "rejected" || stLower === "ditolak") {
+        statusFormatted = "rejected";
+      }
 
       const tHour = j.teaching_hour || 1;
       const startTime = `Jam Ke-${tHour}`;
@@ -179,14 +210,24 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
       journals.push({
         id: j.id,
         school_code: schoolLabel,
+        school_id: j.school_id,
+        teacher_id: j.teacher_id,
+        class_id: j.class_id,
+        subject_id: j.subject_id,
         teacher_name: teacherName,
         class_name: className,
         subject: subjectName,
         teaching_date: j.date || new Date().toISOString().split("T")[0],
+        teaching_hour: tHour,
         start_time: startTime,
         end_time: endTime,
         topic: j.material || "Materi Pembelajaran",
         attendance_summary: attendanceSummary,
+        sick_count: sick,
+        permission_count: perm,
+        alpha_count: alpha,
+        note: j.note || "",
+        teacher_attendance_status: j.teacher_attendance_status || "hadir",
         status: statusFormatted,
         created_at: j.created_at || new Date().toISOString()
       });
@@ -212,5 +253,152 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
       journals: [],
       stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 }
     };
+  }
+}
+
+export async function getJournalEditOptionsAction(
+  tenantSlug: string,
+  schoolId?: string
+): Promise<JournalEditOptions> {
+  try {
+    const [classesRes, subjectsRes, teachersRes] = await Promise.all([
+      schoolId
+        ? jurnalMengajarSupabaseAdmin.from("classes").select("id, name").eq("school_id", schoolId)
+        : jurnalMengajarSupabaseAdmin.from("classes").select("id, name").limit(100),
+      jurnalMengajarSupabaseAdmin.from("subjects").select("id, name").limit(100),
+      schoolId
+        ? jurnalMengajarSupabaseAdmin
+            .from("users")
+            .select("id, full_name")
+            .eq("school_id", schoolId)
+        : jurnalMengajarSupabaseAdmin.from("users").select("id, full_name").limit(100)
+    ]);
+
+    return {
+      classes: (classesRes.data || []).map((c: any) => ({ id: c.id, name: c.name || "Kelas" })),
+      subjects: (subjectsRes.data || []).map((s: any) => ({ id: s.id, name: s.name || "Mata Pelajaran" })),
+      teachers: (teachersRes.data || []).map((t: any) => ({ id: t.id, name: t.full_name || "Guru" }))
+    };
+  } catch (error) {
+    console.error("Failed to fetch journal edit options:", error);
+    return { classes: [], subjects: [], teachers: [] };
+  }
+}
+
+export async function updateJournalAction(
+  tenantSlug: string,
+  journalId: string,
+  payload: UpdateJournalPayload
+): Promise<{ success?: boolean; error?: string }> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+    if (!user) return { error: "Tidak terautentikasi." };
+
+    const { data: tenant } = await (await tenantRepository(supabase))
+      .query()
+      .select("id")
+      .eq("slug", tenantSlug)
+      .maybeSingle();
+
+    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+
+    const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
+    if (!hasPermission(authority.permissions, PERMISSIONS.monitoringJournals)) {
+      return { error: "Akses ditolak: Anda tidak memiliki izin untuk mengubah jurnal." };
+    }
+
+    const statusDb =
+      payload.status === "terverifikasi"
+        ? "verified"
+        : payload.status === "draf"
+        ? "draft"
+        : payload.status;
+
+    const updateData: Record<string, any> = {
+      date: payload.date,
+      teaching_hour: payload.teachingHour,
+      material: payload.material.trim(),
+      status: statusDb,
+      sick_count: Math.max(0, payload.sickCount || 0),
+      permission_count: Math.max(0, payload.permissionCount || 0),
+      alpha_count: Math.max(0, payload.alphaCount || 0),
+      note: payload.note?.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+
+    if (payload.classId) updateData.class_id = payload.classId;
+    if (payload.subjectId) updateData.subject_id = payload.subjectId;
+    if (payload.teacherId) updateData.teacher_id = payload.teacherId;
+    if (payload.teacherAttendanceStatus) updateData.teacher_attendance_status = payload.teacherAttendanceStatus;
+
+    const { error: updateErr } = await jurnalMengajarSupabaseAdmin
+      .from("journals")
+      .update(updateData)
+      .eq("id", journalId);
+
+    if (updateErr) return { error: updateErr.message };
+
+    recordAuditLog({
+      tenantId: tenant.id,
+      userId: user.id,
+      userRole: authority.isSuperadmin ? "superadmin" : "member",
+      action: "JOURNAL_UPDATED",
+      entity: "journal",
+      entityId: journalId,
+      payloadChanges: updateData
+    }).catch(console.warn);
+
+    return { success: true };
+  } catch (e: any) {
+    return { error: e?.message || "Gagal memperbarui jurnal." };
+  }
+}
+
+export async function deleteJournalAction(
+  tenantSlug: string,
+  journalId: string
+): Promise<{ success?: boolean; error?: string }> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+    if (!user) return { error: "Tidak terautentikasi." };
+
+    const { data: tenant } = await (await tenantRepository(supabase))
+      .query()
+      .select("id")
+      .eq("slug", tenantSlug)
+      .maybeSingle();
+
+    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+
+    const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
+    if (!hasPermission(authority.permissions, PERMISSIONS.monitoringJournals)) {
+      return { error: "Akses ditolak: Anda tidak memiliki izin untuk menghapus jurnal." };
+    }
+
+    const { error: delErr } = await jurnalMengajarSupabaseAdmin
+      .from("journals")
+      .delete()
+      .eq("id", journalId);
+
+    if (delErr) return { error: delErr.message };
+
+    recordAuditLog({
+      tenantId: tenant.id,
+      userId: user.id,
+      userRole: authority.isSuperadmin ? "superadmin" : "member",
+      action: "JOURNAL_DELETED",
+      entity: "journal",
+      entityId: journalId
+    }).catch(console.warn);
+
+    return { success: true };
+  } catch (e: any) {
+    return { error: e?.message || "Gagal menghapus jurnal." };
   }
 }

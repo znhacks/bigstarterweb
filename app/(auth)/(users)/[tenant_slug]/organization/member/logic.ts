@@ -75,6 +75,7 @@ export function useOrganizationMembers() {
   const [isInviting, setIsInviting] = useState(false);
   const [alertMessage, setAlertMessage] = useState<AlertState | null>(null);
   const [memberToDelete, setMemberToDelete] = useState<Member | null>(null);
+  const [lastInviteLink, setLastInviteLink] = useState<string | null>(null);
 
   const params = useParams();
   const tenantSlug = (params as any)?.tenant_slug as string | undefined;
@@ -415,17 +416,31 @@ export function useOrganizationMembers() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          email: inviteEmail,
+          email: inviteEmail.trim(),
           roleId: inviteRoleId,
-          orgName: orgName
+          orgName: orgName,
+          tenantId: activeOrgId,
+          tenantSlug: orgSlug
         })
       });
 
-      if (!response.ok) throw new Error("Failed to send invitation");
+      const resData = await response.json();
+      if (!response.ok) {
+        throw new Error(resData.error || resData.message || "Gagal mengirimkan undangan.");
+      }
 
+      if (resData.joinLink) {
+        setLastInviteLink(resData.joinLink);
+      }
+
+      const isEmailSent = !!resData.emailSent;
       setAlertMessage({
-        title: locale === "en" ? "Invitation Sent" : "Undangan Dikirim",
-        description: t("alerts.inviteSent", { email: inviteEmail }),
+        title: locale === "en" ? "Invitation Ready" : "Undangan Berhasil",
+        description: isEmailSent
+          ? (locale === "en" ? `Undangan dikirim ke ${inviteEmail}.` : `Undangan telah dikirimkan ke ${inviteEmail}.`)
+          : (locale === "en"
+              ? `Undangan dibuat untuk ${inviteEmail}. Anda dapat menyalin tautan undangan.`
+              : `Undangan dibuat untuk ${inviteEmail}. Silakan salin tautan undangan yang tersedia.`),
         variant: "default"
       });
 
@@ -433,12 +448,35 @@ export function useOrganizationMembers() {
       await fetchPendingInvites(activeOrgId);
     } catch (error: any) {
       setAlertMessage({
-        title: "Error Sending Email",
-        description: t("alerts.errorInvite"),
+        title: locale === "en" ? "Failed to Invite" : "Gagal Mengundang",
+        description: error.message || t("alerts.errorInvite"),
         variant: "destructive"
       });
     } finally {
       setIsInviting(false);
+    }
+  };
+
+  const handleCopyPendingLink = async (inviteId: string) => {
+    if (!activeOrgId) return;
+    try {
+      const { getInvitationLinkAction } = await import("./actions");
+      const res = await getInvitationLinkAction(activeOrgId, inviteId);
+      if (res.error || !res.joinLink) {
+        throw new Error(res.error || "Gagal mendapatkan tautan undangan.");
+      }
+      await navigator.clipboard.writeText(res.joinLink);
+      setAlertMessage({
+        title: locale === "en" ? "Copied" : "Tersalin",
+        description: locale === "en" ? "Join link copied to clipboard." : "Tautan undangan berhasil disalin ke clipboard.",
+        variant: "default"
+      });
+    } catch (err: any) {
+      setAlertMessage({
+        title: "Error",
+        description: err.message || "Gagal menyalin tautan undangan.",
+        variant: "destructive"
+      });
     }
   };
 
@@ -470,6 +508,9 @@ export function useOrganizationMembers() {
     setAlertMessage,
     memberToDelete,
     setMemberToDelete,
+    lastInviteLink,
+    setLastInviteLink,
+    handleCopyPendingLink,
     handleRoleChange,
     handleConfirmRemoveMember,
     handleCancelInvitation,
