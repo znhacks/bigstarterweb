@@ -411,41 +411,58 @@ export function ActivationView({
                   {loading ? t("buttonCreating") : t("buttonCreate")} <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
-                <DropdownMenuItem onClick={() => handleGenerate("free")}>
-                  <div className="flex flex-col">
-                    <span className="font-medium">Paket Free</span>
-                    <span className="text-[10px] text-muted-foreground">Maks 30 guru</span>
+              <DropdownMenuContent align="start" className="w-60 p-1.5 shadow-md">
+                <DropdownMenuItem 
+                  className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
+                  onClick={() => handleGenerate("free")}
+                >
+                  <div className="flex flex-col w-full gap-0.5">
+                    <span className="font-semibold text-xs text-foreground">Paket Free</span>
+                    <span className="text-[11px] text-muted-foreground">Maks 30 guru</span>
                   </div>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => {
-                  if (canCreatePro) {
-                    handleGenerate("pro");
-                  } else {
-                    router.push(`/${tenantSlug}/pricing`);
-                  }
-                }}>
-                  <div className="flex flex-col">
-                    <span className="font-medium flex items-center justify-between">
-                      Paket Pro
-                      {!canCreatePro && <Badge variant="outline" className="text-[9px] py-0 h-4 border-primary text-primary">Upgrade</Badge>}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">Maks 50 guru</span>
+                <DropdownMenuItem 
+                  className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
+                  onClick={() => {
+                    if (canCreatePro) {
+                      handleGenerate("pro");
+                    } else {
+                      router.push(`/${tenantSlug}/pricing`);
+                    }
+                  }}
+                >
+                  <div className="flex flex-col w-full gap-0.5">
+                    <div className="flex items-center justify-between w-full gap-2">
+                      <span className="font-semibold text-xs text-foreground">Paket Pro</span>
+                      {!canCreatePro && (
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-primary/40 text-primary font-medium shrink-0">
+                          Upgrade
+                        </Badge>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-muted-foreground">Maks 50 guru</span>
                   </div>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => {
-                  if (canCreateUltra) {
-                    handleGenerate("ultra");
-                  } else {
-                    router.push(`/${tenantSlug}/pricing`);
-                  }
-                }}>
-                  <div className="flex flex-col">
-                    <span className="font-medium flex items-center justify-between">
-                      Paket Ultra
-                      {!canCreateUltra && <Badge variant="outline" className="text-[9px] py-0 h-4 border-purple-500 text-purple-600 dark:text-purple-400">Upgrade</Badge>}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">Maks 150 guru</span>
+                <DropdownMenuItem 
+                  className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
+                  onClick={() => {
+                    if (canCreateUltra) {
+                      handleGenerate("ultra");
+                    } else {
+                      router.push(`/${tenantSlug}/pricing`);
+                    }
+                  }}
+                >
+                  <div className="flex flex-col w-full gap-0.5">
+                    <div className="flex items-center justify-between w-full gap-2">
+                      <span className="font-semibold text-xs text-foreground">Paket Ultra</span>
+                      {!canCreateUltra && (
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-purple-500/40 text-purple-600 dark:text-purple-400 font-medium shrink-0">
+                          Upgrade
+                        </Badge>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-muted-foreground">Maks 150 guru</span>
                   </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -540,51 +557,54 @@ export function ActivationView({
                                   <ChevronDown className="h-3 w-3 opacity-60" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-md">
                                 {canCreateUltra && (
                                   <DropdownMenuItem
+                                    className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
                                     onClick={() => handleUpdateTier(codeObj.code, "ultra")}
                                     disabled={codeTier === "ultra" && codeObj.status}
                                   >
-                                    <div className="flex flex-col">
-                                      <span className="font-medium flex items-center justify-between">
-                                        Paket Ultra
+                                    <div className="flex flex-col w-full gap-0.5">
+                                      <div className="flex items-center justify-between w-full gap-2">
+                                        <span className="font-semibold text-xs text-foreground">Paket Ultra</span>
                                         {codeTier === "ultra" && codeObj.status && (
-                                          <Badge variant="outline" className="text-[9px] py-0 h-4 border-purple-500 text-purple-600 dark:text-purple-400">Aktif</Badge>
+                                          <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-purple-500/40 text-purple-600 dark:text-purple-400 font-medium shrink-0">Aktif</Badge>
                                         )}
-                                      </span>
-                                      <span className="text-[10px] text-muted-foreground">Maks 150 guru</span>
+                                      </div>
+                                      <span className="text-[11px] text-muted-foreground">Maks 150 guru</span>
                                     </div>
                                   </DropdownMenuItem>
                                 )}
                                 {canCreatePro && (
                                   <DropdownMenuItem
+                                    className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
                                     onClick={() => handleUpdateTier(codeObj.code, "pro")}
                                     disabled={codeTier === "pro" && codeObj.status}
                                   >
-                                    <div className="flex flex-col">
-                                      <span className="font-medium flex items-center justify-between">
-                                        Paket Pro
+                                    <div className="flex flex-col w-full gap-0.5">
+                                      <div className="flex items-center justify-between w-full gap-2">
+                                        <span className="font-semibold text-xs text-foreground">Paket Pro</span>
                                         {codeTier === "pro" && codeObj.status && (
-                                          <Badge variant="outline" className="text-[9px] py-0 h-4 border-orange-500 text-orange-600">Aktif</Badge>
+                                          <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-orange-500/40 text-orange-600 font-medium shrink-0">Aktif</Badge>
                                         )}
-                                      </span>
-                                      <span className="text-[10px] text-muted-foreground">Maks 50 guru</span>
+                                      </div>
+                                      <span className="text-[11px] text-muted-foreground">Maks 50 guru</span>
                                     </div>
                                   </DropdownMenuItem>
                                 )}
                                 <DropdownMenuItem
+                                  className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
                                   onClick={() => handleUpdateTier(codeObj.code, "free")}
                                   disabled={codeTier === "free" && codeObj.status}
                                 >
-                                  <div className="flex flex-col">
-                                    <span className="font-medium flex items-center justify-between">
-                                      Paket Free
+                                  <div className="flex flex-col w-full gap-0.5">
+                                    <div className="flex items-center justify-between w-full gap-2">
+                                      <span className="font-semibold text-xs text-foreground">Paket Free</span>
                                       {codeTier === "free" && codeObj.status && (
-                                        <Badge variant="outline" className="text-[9px] py-0 h-4">Aktif</Badge>
+                                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 font-medium shrink-0">Aktif</Badge>
                                       )}
-                                    </span>
-                                    <span className="text-[10px] text-muted-foreground">Maks 30 guru</span>
+                                    </div>
+                                    <span className="text-[11px] text-muted-foreground">Maks 30 guru</span>
                                   </div>
                                 </DropdownMenuItem>
                               </DropdownMenuContent>

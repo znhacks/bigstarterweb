@@ -88,6 +88,7 @@ export async function generateJurnalActivationCode(
     // 4. Inisialisasi awal di tabel schools jika perlu
     const maxTeachers = planType === "ultra" ? 150 : planType === "pro" ? 50 : 30;
     await dbClient.from("schools").upsert({
+      name: "",
       code: generatedCode,
       subscription_plan: planType,
       status: "active",
@@ -168,7 +169,7 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
 
       codes = codesList.map((code: string) => {
         const schoolData = schoolsData?.find((s: any) => s.code === code);
-        const plan = (schoolData?.subscription_plan || (hasPaidPlan ? tenantTier : "free")).toLowerCase() as CodeTier;
+        const plan = (schoolData?.subscription_plan || "free").toLowerCase() as CodeTier;
         const finalTier: CodeTier = plan === "ultra" ? "ultra" : plan === "pro" ? "pro" : "free";
         return { 
           code, 
@@ -211,27 +212,6 @@ export async function toggleJurnalActivationCode(tenantSlug: string, codeToToggl
 
     const newStatus = isActive ? "active" : "inactive";
     const updatePayload: any = { status: newStatus };
-
-    // Jika diaktifkan kembali dan tenant memiliki langganan Pro aktif, pulihkan juga subscription_plan ke pro
-    if (isActive) {
-      const { data: subscription } = await dbClient
-        .from("subscriptions")
-        .select("status, ends_at")
-        .eq("tenant_id", tenant.id)
-        .maybeSingle();
-
-      let hasPro = false;
-      if (subscription) {
-        const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
-        const isExpired = endsAt ? new Date() > endsAt : false;
-        hasPro = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
-      }
-
-      if (hasPro) {
-        updatePayload.subscription_plan = "pro";
-        updatePayload.max_teachers = 50;
-      }
-    }
 
     const { error } = await dbClient.from("schools").update(updatePayload).eq("code", codeToToggle);
     if (error) return { success: false, error: error.message };
@@ -325,6 +305,7 @@ export async function updateCodeTierAction(
       if (error) return { success: false, error: error.message };
     } else {
       const { error } = await dbClient.from("schools").insert({
+        name: "",
         code: codeToUpdate,
         subscription_plan: targetPlan,
         status: "active",
