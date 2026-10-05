@@ -1,7 +1,7 @@
 // lib/push/web-push-server.ts
 //
 // Wrapper server-only untuk library `web-push` (VAPID). Hanya boleh dipakai di
-// server (Node runtime) — route handler / server action / cron. Konfigurasi
+// server (Node runtime)  -  route handler / server action / cron. Konfigurasi
 // VAPID di-set sekali secara lazy dari env (lihat config/notification.ts).
 
 import webpush from "web-push";
@@ -35,7 +35,7 @@ export interface PushSubscriptionLike {
 
 /**
  * Kirim payload push ke satu subscription. Melempar error bila subscription
- * sudah tidak valid (statusCode 404/410) — caller wajib menangani & menghapus.
+ * sudah tidak valid (statusCode 404/410)  -  caller wajib menangani & menghapus.
  */
 export async function sendPushNotification(
   subscription: PushSubscriptionLike,

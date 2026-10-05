@@ -7,10 +7,10 @@ import { tenantRepository } from "@/supabase/repositories/tenants";
 /**
  * Membuat Supabase SERVER client yang ter-scope ke schema data tenant
  * (tenant_shared untuk SHARED, tenant_<subdomain> untuk ISOLATED) dan
- * membawa sesi user (cookie) — sehingga RLS pada schema tersebut berlaku
+ * membawa sesi user (cookie)  -  sehingga RLS pada schema tersebut berlaku
  * (auth.uid() ter-resolve).
  *
- * Mengambil `tenantId` (UUID) — BUKAN slug/subdomain. Men-resolve schema
+ * Mengambil `tenantId` (UUID)  -  BUKAN slug/subdomain. Men-resolve schema
  * lewat query tenants by id. Ini menghindari ketidaksesuaian slug vs
  * subdomain (getActiveTenant match by slug; kolom subdomain bisa berbeda).
  */

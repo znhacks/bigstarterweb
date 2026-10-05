@@ -1,6 +1,6 @@
 // lib/jobs/registry.ts
 //
-// Registry handler job — SINGLE SOURCE OF TRUTH untuk eksekusi.
+// Registry handler job  -  SINGLE SOURCE OF TRUTH untuk eksekusi.
 // Tiap provider (trigger.dev task / BullMQ worker / Vercel route) memanggil runJob()
 // sehingga logika bisnis ditulis sekali di sini.
 

@@ -1,7 +1,7 @@
 // supabase/helper/desa.ts
 //
 // Helper pengambilan data tabel `desa` (schema public).
-// Desa / kelurahan (Indonesia) — turunan dari kecamatan.
+// Desa / kelurahan (Indonesia)  -  turunan dari kecamatan.
 // Kolom kunci: id_kecamatan (FK), nama_desa_kelurahan, kode_pos.
 
 import { getClient, type AnySupabaseClient } from "./client";

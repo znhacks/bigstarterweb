@@ -1,7 +1,7 @@
 // worker.ts
 //
 // BullMQ worker process. Jalankan: `npm run worker` (butuh REDIS_URL).
-// Untuk deployment dengan Redis (VM/container) — BUKAN serverless Vercel.
+// Untuk deployment dengan Redis (VM/container)  -  BUKAN serverless Vercel.
 // Memproses job dengan memanggil registry handler (single source of truth).
 
 import "@/lib/jobs/handlers"; // side-effect: registrasi handler di registry

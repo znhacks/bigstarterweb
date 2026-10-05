@@ -3,10 +3,10 @@
 // Procedure builder DX ala supastarter (di atas oRPC). Pakai `o.use(middleware)`
 // utk menjamin auth/session ter-inject di context + ter-tipe.
 //
-//   publicProcedure    — tanpa auth (mis. katalog plans).
-//   protectedProcedure — wajib auth (apikey ATAU dashboard session); context.auth.
-//   sessionProcedure   — wajib DASHBOARD SESSION (apikey ditolak); context.session.
-//   adminProcedure     — session + superadmin.
+//   publicProcedure     -  tanpa auth (mis. katalog plans).
+//   protectedProcedure  -  wajib auth (apikey ATAU dashboard session); context.auth.
+//   sessionProcedure    -  wajib DASHBOARD SESSION (apikey ditolak); context.session.
+//   adminProcedure      -  session + superadmin.
 //
 // Procedure mutasi tetap panggil `requirePermission(context, PERM)` utk cek RBAC per-aksi.
 

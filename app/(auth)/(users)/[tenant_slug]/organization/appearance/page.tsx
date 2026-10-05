@@ -16,7 +16,7 @@ export async function generateMetadata() {
 export default async function Page({ params }: PageProps) {
   const { tenant_slug } = await params;
   // Tampilan organisasi hanya boleh diubah Owner (hierarchy >= 100).
-  // Sebelumnya di-gate via permission `organizationUpdate` — tapi role Admin
+  // Sebelumnya di-gate via permission `organizationUpdate`, tetapi role Admin
   // juga memegang permission itu, sehingga bertentangan dengan aturan role.
   const ctx = await requireOrgRoute("appearance", tenant_slug);
   return <TenantAppearanceView tenantId={ctx.tenant.id} tenantName={ctx.tenant.name} />;

@@ -1,7 +1,7 @@
 // supabase/helper/otp-codes.ts
 //
 // Helper pengambilan data tabel `otp_codes` (schema public).
-// Tabel internal OTP (RLS deny client) — helper ini dipakai layer service-role.
+// Tabel internal OTP (RLS deny client)  -  helper ini dipakai layer service-role.
 // Kode disimpan sbg hash (code_hash + code_salt); verifikasi hash di luar helper.
 
 import { getClient, type AnySupabaseClient } from "./client";

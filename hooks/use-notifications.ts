@@ -25,7 +25,7 @@ export interface UseNotifications {
  * Hook inbox notifikasi: fetch awal via server action + subscribe Supabase
  * Realtime (public.notifications) untuk update live.
  *
- * Catatan RLS: TANPA filter user_id — Supabase Realtime menerapkan RLS pada
+ * Catatan RLS: TANPA filter user_id  -  Supabase Realtime menerapkan RLS pada
  * subscription browser, sehingga user HANYA menerima perubahan baris miliknya.
  * Ini lebih aman daripada filter sisi-client.
  *

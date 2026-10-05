@@ -901,7 +901,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
           dir={meta.dir}>
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-foreground">
-              {enterpriseTarget?.name ? `Hubungi Kami — ${enterpriseTarget.name}` : "Hubungi Kami"}
+              {enterpriseTarget?.name ? `Hubungi Kami: ${enterpriseTarget.name}` : "Hubungi Kami"}
             </DialogTitle>
             <DialogDescription>
               Sampaikan kebutuhan Anda; tim kami akan menghubungi Anda untuk penawaran enterprise.

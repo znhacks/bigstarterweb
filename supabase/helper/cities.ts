@@ -1,7 +1,7 @@
 // supabase/helper/cities.ts
 //
 // Helper pengambilan data tabel `cities` (schema public).
-// Kota / kabupaten — turunan dari states.
+// Kota / kabupaten  -  turunan dari states.
 
 import { getClient, type AnySupabaseClient } from "./client";
 import { cityRepository } from "@/supabase/repositories/cities";

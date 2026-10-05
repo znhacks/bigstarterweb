@@ -99,7 +99,7 @@ export class XenditAdapter implements PaymentProvider {
     const callbackToken = process.env.XENDIT_CALLBACK_TOKEN;
 
     if (!callbackToken) {
-      throw new Error("[xendit] XENDIT_CALLBACK_TOKEN belum diset — verifikasi webhook WAJIB.");
+      throw new Error("[xendit] XENDIT_CALLBACK_TOKEN belum diset  -  verifikasi webhook WAJIB.");
     }
     const tokenBuf = Buffer.from(token || "");
     const callbackBuf = Buffer.from(callbackToken);

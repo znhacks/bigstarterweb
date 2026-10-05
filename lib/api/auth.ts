@@ -10,7 +10,7 @@ import { hashApiKey } from "./crypto";
  *    Tenant is whatever the key is bound to (`api_keys.tenant_id`).
  *  - `session`: dashboard browser with a Supabase auth cookie. Tenant comes from
  *    the `x-tenant-id` header (the app already tracks `active_org_id` in
- *    localStorage on the client — the UI forwards it here).
+ *    localStorage on the client  -  the UI forwards it here).
  */
 export type Auth =
   | { kind: "apikey"; tenantId: string; apiKeyId: string }
@@ -68,7 +68,7 @@ async function resolveSessionAuth(req: Request): Promise<Extract<Auth, { kind: "
     {
       cookies: {
         getAll() {
-          // Parse cookie header manually — works in any runtime without Next's cookies().
+          // Parse cookie header manually  -  works in any runtime without Next's cookies().
           const raw = req.headers.get("cookie") ?? "";
           return raw
             .split(";")

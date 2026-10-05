@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       const emailParams = new EmailParams()
         .setFrom(new Sender(senderEmail, siteConfig.name))
         .setTo([new Recipient(superadminEmail, "Superadmin")])
-        .setSubject(`[Contact] ${subject || "Pesan Baru"} — ${name || email}`)
+        .setSubject(`[Contact] ${subject || "Pesan Baru"}  -  ${name || email}`)
         .setHtml(
           `<div style="font-family:sans-serif;padding:20px;">` +
             `<h3>Pesan Kontak Baru</h3>` +

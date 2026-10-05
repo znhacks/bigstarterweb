@@ -3,7 +3,7 @@
 // Resolver preferensi efektif per user: DEFAULT_PREFERENCES (config)
 //   ← default_channels (tabel notification_categories, bisa diubah superadmin)
 //   ← preferences (tabel notification_preferences, per user).
-// Cache in-memory 5 menit + invalidate-on-write — cerminan disiplin cache
+// Cache in-memory 5 menit + invalidate-on-write  -  cerminan disiplin cache
 // services/payment/billing/gating.ts.
 
 import { supabaseAdmin } from "@/lib/api/supabase-server";

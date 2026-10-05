@@ -5,7 +5,7 @@ import { planRepository } from "@/supabase/repositories/plans";
 import { planSchema } from "../schemas";
 import { notFound, dbError } from "../errors";
 
-/** Public — no authentication required. */
+/** Public  -  no authentication required. */
 export const listPlans = o
   .route({
     method: "GET",
@@ -26,7 +26,7 @@ export const listPlans = o
     return data ?? [];
   });
 
-/** Public — no authentication required. */
+/** Public  -  no authentication required. */
 export const getPlan = o
   .route({
     method: "GET",

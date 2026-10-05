@@ -122,7 +122,7 @@ export class StripeAdapter implements PaymentProvider {
   async handleWebhook(req: Request): Promise<UnifiedWebhookResult> {
     if (!process.env.STRIPE_WEBHOOK_SECRET) {
       throw new Error(
-        "[stripe] STRIPE_WEBHOOK_SECRET belum diset — verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
+        "[stripe] STRIPE_WEBHOOK_SECRET belum diset  -  verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
       );
     }
 

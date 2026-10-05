@@ -1,6 +1,6 @@
 // lib/invite/token.ts
 //
-// Token undangan yang ditandatangani (HMAC-SHA256) — menggantikan Base64 JSON
+// Token undangan yang ditandatangani (HMAC-SHA256)  -  menggantikan Base64 JSON
 // tanpa tanda yang sebelumnya dapat di-forging (Critical #5: invite hijack).
 //
 // Format: base64url(JSON(payload)) + "." + base64url(HMAC(body))
@@ -18,16 +18,16 @@ function getSecret(): string {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret) {
     throw new Error(
-      "[invite] BETTER_AUTH_SECRET belum diset — token undangan tidak dapat ditandatangani."
+      "[invite] BETTER_AUTH_SECRET belum diset  -  token undangan tidak dapat ditandatangani."
     );
   }
   return secret;
 }
 
 export interface InviteTokenPayload {
-  /** id baris invitation (otoritatif — di-lookup server-side saat accept) */
+  /** id baris invitation (otoritatif  -  di-lookup server-side saat accept) */
   i: string;
-  /** email undangan (lowercase) — dicocokkan dengan email sesi saat accept */
+  /** email undangan (lowercase)  -  dicocokkan dengan email sesi saat accept */
   e: string;
   /** nama organisasi (display only) */
   o: string;

@@ -1,6 +1,6 @@
 // services/notification/factory.ts
 //
-// Registry/dispatcher channel — cerminan services/payment/factory.ts.
+// Registry/dispatcher channel  -  cerminan services/payment/factory.ts.
 // Tambah channel baru (sms/whatsapp/...) = tambah case + adapter.
 
 import type {

@@ -1,6 +1,6 @@
 "use client";
 /**
- * data-grid.tsx — Sistem tabel compound. SEMUA komponen memakai nama DataGrid*.
+ * data-grid.tsx  -  Sistem tabel compound. SEMUA komponen memakai nama DataGrid*.
  * Pintu import publik: @/components/data-table (barrel index.ts).
  *
  * Struktur pemakaian:
@@ -121,9 +121,7 @@ const DENSITY_HEADER: Record<string, string> = {
   lg: "h-14"
 };
 
-/* =========================================================================
- * Context & root
- * ========================================================================= */
+/* Context & root */
 interface DataGridContextValue {
   table: TanstackTable<any>;
   columns?: ColumnDef<any>[];
@@ -167,9 +165,7 @@ export function DataGrid<TData, TValue = unknown>({
   );
 }
 
-/* =========================================================================
- * Hook: useDataGrid
- * ========================================================================= */
+/* Hook: useDataGrid */
 interface UseDataGridOptions<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
@@ -231,9 +227,7 @@ export function useDataGrid<TData, TValue>({
   return table;
 }
 
-/* =========================================================================
- * Filter & select helpers
- * ========================================================================= */
+/* Filter & select helpers */
 export const multiSelectFilterFn: FilterFn<any> = (row, columnId, filterValue: string[]) => {
   if (!filterValue || filterValue.length === 0) return true;
   const rowValue = String(row.getValue(columnId)).toLowerCase();
@@ -268,9 +262,7 @@ export function createSelectColumn<TData>(): ColumnDef<TData, unknown> {
   };
 }
 
-/* =========================================================================
- * Cells & header
- * ========================================================================= */
+/* Cells & header */
 interface NumericCellProps {
   value: number | string | null | undefined;
   format?: (v: number) => string;
@@ -580,9 +572,7 @@ export function ReadonlyCell({
   );
 }
 
-/* =========================================================================
- * Column factories
- * ========================================================================= */
+/* Column factories */
 interface BaseOpts {
   header: string;
   width?: number;
@@ -746,9 +736,7 @@ export function actionCol<T>(opts: ActionColOpts<T>): ColumnDef<T> {
   };
 }
 
-/* =========================================================================
- * Toolbar (DataGridToolbar + tools)
- * ========================================================================= */
+/* Toolbar (DataGridToolbar + tools) */
 export function DataGridToolbar({
   className,
   children
@@ -1065,9 +1053,7 @@ export function DataGridBulkActions<TData>({
   );
 }
 
-/* =========================================================================
- * Content (table + pagination wrapper)
- * ========================================================================= */
+/* Content (table + pagination wrapper) */
 export function DataGridContent({
   className,
   children
@@ -1078,9 +1064,7 @@ export function DataGridContent({
   return <div className={cn("space-y-3", className)}>{children}</div>;
 }
 
-/* =========================================================================
- * Table & pagination
- * ========================================================================= */
+/* Table & pagination */
 export function DataGridTable({
   density,
   noResultsText,

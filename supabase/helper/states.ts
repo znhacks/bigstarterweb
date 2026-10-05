@@ -1,7 +1,7 @@
 // supabase/helper/states.ts
 //
 // Helper pengambilan data tabel `states` (schema public).
-// Provinsi / negara bagian — turunan dari countries.
+// Provinsi / negara bagian  -  turunan dari countries.
 
 import { getClient, type AnySupabaseClient } from "./client";
 import { stateRepository } from "@/supabase/repositories/states";

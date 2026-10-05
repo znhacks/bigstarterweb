@@ -17,7 +17,7 @@ export async function getSubscription(
   return repo.query().select(select as "*").eq("id", id).single();
 }
 
-/** Ambil subscription sebuah tenant (maybeSingle — bisa belum berlangganan). */
+/** Ambil subscription sebuah tenant (maybeSingle  -  bisa belum berlangganan). */
 export async function getSubscriptionByTenant(
   tenantId: string,
   select = "*",

@@ -187,7 +187,7 @@ export function TemplatesView({
         const bodyText = getLocalizedValue(row.body, locale);
         return (
           <div className="flex flex-col gap-0.5 max-w-[320px]">
-            <span className="font-medium text-xs text-foreground truncate">{titleText || "—"}</span>
+            <span className="font-medium text-xs text-foreground truncate">{titleText || "-"}</span>
             {bodyText && (
               <span className="text-muted-foreground text-[11px] truncate" title={bodyText}>
                 {bodyText}

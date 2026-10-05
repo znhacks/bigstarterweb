@@ -93,7 +93,7 @@ export class MidtransAdapter implements PaymentProvider {
   async handleWebhook(req: Request): Promise<UnifiedWebhookResult> {
     if (!this.serverKey) {
       throw new Error(
-        "[midtrans] MIDTRANS_SERVER_KEY belum diset — verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
+        "[midtrans] MIDTRANS_SERVER_KEY belum diset  -  verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
       );
     }
 

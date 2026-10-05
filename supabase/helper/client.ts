@@ -10,8 +10,8 @@
 // di sini BUKAN server client.
 //
 // Konsekuensi pemakaian:
-//   - Client Component : `await getProfile(user.id)` — no-arg, otomatis pakai
-//                        browser `supabase` (@/lib/supabase). ✅
+//   - Client Component : `await getProfile(user.id)` (tanpa argumen, otomatis pakai
+//                        browser `supabase` (@/lib/supabase)).
 //   - Kode SERVER       : WAJIB teruskan client eksplisit pada argumen `client`:
 //                        - user session : `await createClient()`        (@/lib/supabase/server)
 //                        - service-role : `supabaseAdmin`              (@/lib/api/supabase-server)
@@ -26,7 +26,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * Tipe client yang menerima semua varian (SSR / service-role / tenant / browser).
- * Memakai `SupabaseClient` default (GenericSchema) — bukan `<any, any>` — supaya
+ * Memakai `SupabaseClient` default (GenericSchema)  -  bukan `<any, any>`  -  supaya
  * `select` berupa `string` generik mengembalikan `data: any` (bukan
  * `GenericStringError`) dan chaining builder (.order/.limit/.eq) tetap utuh.
  * Nilai `SupabaseClient<any, any>` (systemClient/tenant) tetap assignable ke sini.

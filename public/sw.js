@@ -1,4 +1,4 @@
-// public/sw.js — Service Worker untuk Web Push (background notifications)
+// public/sw.js  -  Service Worker untuk Web Push (background notifications)
 // Menerima push walau tab ditutup, selama user sudah grant permission.
 // Naikkan versi `?v=` saat register untuk bypass cache setelah perubahan.
 self.addEventListener("install", () => {

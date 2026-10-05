@@ -169,7 +169,7 @@ export class PaddleAdapter implements PaymentProvider {
 
     if (!secret) {
       throw new Error(
-        "[paddle] PADDLE_WEBHOOK_SECRET belum diset — verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
+        "[paddle] PADDLE_WEBHOOK_SECRET belum diset  -  verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
       );
     }
 
@@ -237,8 +237,8 @@ export class PaddleAdapter implements PaymentProvider {
       });
       // Di sandbox/dev, log hex lengkap utk perbandingan manual.
       if (isDevelopment || isSandbox) {
-        console.warn("[paddle] DEV/SANDBOX — expected:", expected);
-        console.warn("[paddle] DEV/SANDBOX — received:", h1);
+        console.warn("[paddle] DEV/SANDBOX  -  expected:", expected);
+        console.warn("[paddle] DEV/SANDBOX  -  received:", h1);
       }
       throw new Error(
         "Invalid Paddle signature. Pastikan PADDLE_WEBHOOK_SECRET benar (Paddle Dashboard → Developer Tools → Notifications → Preview, BUKAN API key). Sandbox & live punya secret berbeda."

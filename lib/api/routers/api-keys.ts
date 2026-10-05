@@ -9,7 +9,7 @@ import { generateApiKey, hashApiKey, apiKeyPrefix } from "../crypto";
 import { PERMISSIONS } from "@/modules/rbac/shared";
 
 /**
- * Lifecycle of an API key. For security, CREATE is dashboard-session-only — an
+ * Lifecycle of an API key. For security, CREATE is dashboard-session-only  -  an
  * API key can never mint another key. LIST and REVOKE are also available via an
  * existing API key (self-service), scoped to that key's tenant.
  */
@@ -40,7 +40,7 @@ export const listApiKeys = protectedProcedure
   });
 
 const createdApiKeyOutput = apiKeySchema.extend({
-  /** Full secret — returned exactly once, only at creation time. */
+  /** Full secret  -  returned exactly once, only at creation time. */
   key: z.string()
 });
 
@@ -50,12 +50,12 @@ export const createApiKey = sessionProcedure
     path: "/api-keys",
     tags: ["API Keys"],
     summary: "Create an API key",
-    description: "Dashboard session only. The full key is returned once — store it securely."
+    description: "Dashboard session only. The full key is returned once  -  store it securely."
   })
   .input(z.object({ name: z.string().min(1).max(80) }))
   .output(createdApiKeyOutput)
   .handler(async ({ input, context }) => {
-    const session = getSession(context); // session-only — prevents key-minting escalation
+    const session = getSession(context); // session-only  -  prevents key-minting escalation
     await requirePermission(context, PERMISSIONS.organizationUpdate);
     const fullKey = generateApiKey();
 

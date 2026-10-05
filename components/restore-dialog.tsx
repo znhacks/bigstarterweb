@@ -53,7 +53,7 @@ export function RestoreDialog({ open, onOpenChange, kind, onRestored }: RestoreD
       setRows(
         res.data.map((r: any) => ({
           id: r.id,
-          name: r.full_name || r.name || "—",
+          name: r.full_name || r.name || "-",
           deleted_at: r.deleted_at
         }))
       );

@@ -2,12 +2,12 @@
 //
 // Barrel untuk semua helper pengambilan data Supabase.
 //
-// Tiap helper menerima `select` (default "*") supaya fleksibel — Anda bebas
+// Tiap helper menerima `select` (default "*") supaya fleksibel  -  Anda bebas
 // memodifikasi kolom/relasi yang diambil. Argumen `client` opsional untuk
 // mengganti client default (SSR server client, schema public):
 //   - service-role  : supabaseAdmin / systemClient
 //   - tenant-scoped : client dari createTenantServerClient()
-//   - browser       : supabase (@/lib/supabase) — di Client Component
+//   - browser       : supabase (@/lib/supabase)  -  di Client Component
 //
 // Catatan: helper bersifat server-by-default (createClient memakai next/headers).
 // Lihat ./client.ts untuk detail.

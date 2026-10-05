@@ -68,7 +68,7 @@ export const inviteMember = sessionProcedure
     tags: ["Members"],
     summary: "Invite a member",
     description:
-      "Creates a pending invitation, enforcing the organization's seat limit. Does not send email from the API — deliver the invitation through your own channel."
+      "Creates a pending invitation, enforcing the organization's seat limit. Does not send email from the API  -  deliver the invitation through your own channel."
   })
   .input(inviteInput)
   .output(invitationOutput)

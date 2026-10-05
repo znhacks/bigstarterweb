@@ -2,7 +2,7 @@
 //
 // Channel in-app: menulis satu baris ke tabel `notifications` (inbox user).
 // Memakai service-role client karena insert notifikasi datang dari sistem
-// (bukan dari user sendiri) — RLS hanya mengizinkan read/update milik sendiri.
+// (bukan dari user sendiri)  -  RLS hanya mengizinkan read/update milik sendiri.
 
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { notificationRepository } from "@/supabase/repositories/notifications";

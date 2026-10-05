@@ -510,21 +510,10 @@ export function NavMain() {
                       tooltip={t(item.title)}
                       asChild>
                       <Link
-                        href={item.isComing ? "#" : getLocalizedHref(item.href, item.tenantScoped)}
-                        onClick={(e) => {
-                          if (item.isComing) {
-                            e.preventDefault();
-                            toast.info(locale === 'id' ? "Fitur ini sedang dalam tahap pengembangan." : "This feature is currently under development.");
-                          }
-                        }}
+                        href={getLocalizedHref(item.href, item.tenantScoped)}
                         target={item.newTab ? "_blank" : ""}>
                         {item.icon && <item.icon />}
                         <span>{t(item.title)}</span>
-                        {item.isComing && (
-                          <span className="ms-auto text-[9px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
-                            Dev
-                          </span>
-                        )}
                       </Link>
                     </SidebarMenuButton>
                   )}

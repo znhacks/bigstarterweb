@@ -102,9 +102,7 @@ export function useSuperadminMainDashboard() {
     [locale]
   );
 
-  // ==========================================
   // 1. KPI CARDS (8 CARDS METRICS)
-  // ==========================================
   const metrics = useMemo(() => {
     const activeTenants = tenants.filter((t) => !t.deleted_at).length;
     const activeSubs = subscriptions.filter((s) => s.status === "active").length;
@@ -163,9 +161,7 @@ export function useSuperadminMainDashboard() {
     };
   }, [tenants, subscriptions, transactions, profiles, plans, coupons]);
 
-  // ==========================================
   // 2. REVENUE CHART (7 Days, 30 Days, 12 Months)
-  // ==========================================
   const revenueChartData = useMemo(() => {
     const groups: { [key: string]: number } = {};
     const paidTxs = transactions.filter((tx) =>
@@ -238,9 +234,7 @@ export function useSuperadminMainDashboard() {
     return Object.entries(groups).map(([name, value]) => ({ name, Revenue: value }));
   }, [transactions, revenueFilter, locale]);
 
-  // ==========================================
   // 3. SUBSCRIPTION OVERVIEW (STATUS PIE)
-  // ==========================================
   const subscriptionStatusData = useMemo(() => {
     const counts: { [key: string]: number } = { active: 0, canceled: 0, expired: 0, trial: 0 };
     subscriptions.forEach((sub) => {
@@ -259,9 +253,7 @@ export function useSuperadminMainDashboard() {
     }));
   }, [subscriptions]);
 
-  // ==========================================
   // 4. NEW TENANT GROWTH (MONTHLY GROUP)
-  // ==========================================
   const tenantGrowthData = useMemo(() => {
     const groups: { [key: string]: number } = {};
     tenants.forEach((t) => {
@@ -277,9 +269,7 @@ export function useSuperadminMainDashboard() {
       .reverse();
   }, [tenants, locale]);
 
-  // ==========================================
   // 5. REVENUE BY PROVIDER (DONUT)
-  // ==========================================
   const revenueByProviderData = useMemo(() => {
     const providers: { [key: string]: number } = {};
     transactions
@@ -295,9 +285,7 @@ export function useSuperadminMainDashboard() {
     return Object.entries(providers).map(([name, value]) => ({ name, value }));
   }, [transactions]);
 
-  // ==========================================
   // 6. POPULAR PLANS
-  // ==========================================
   const popularPlansData = useMemo(() => {
     const plansCount: { [key: string]: number } = {};
     subscriptions.forEach((sub) => {
@@ -310,9 +298,7 @@ export function useSuperadminMainDashboard() {
       .sort((a, b) => b.Count - a.Count);
   }, [subscriptions]);
 
-  // ==========================================
   // 7. RECENT TRANSACTIONS (LIMIT 10)
-  // ==========================================
   const recentTransactions = useMemo(() => {
     const tenantMap = new Map(tenants.map((t) => [t.id, t.name]));
     return transactions.slice(0, 10).map((tx) => ({
@@ -326,9 +312,7 @@ export function useSuperadminMainDashboard() {
     }));
   }, [transactions, tenants]);
 
-  // ==========================================
   // 8. LATEST TENANTS
-  // ==========================================
   const latestTenants = useMemo(() => {
     return tenants.slice(0, 5).map((t) => ({
       ...t,
@@ -336,9 +320,7 @@ export function useSuperadminMainDashboard() {
     }));
   }, [tenants, getRelativeTime]);
 
-  // ==========================================
   // 9. EXPIRING SUBSCRIPTIONS (7 Days Limit)
-  // ==========================================
   const expiringSubscriptions = useMemo(() => {
     const now = new Date();
     const limit = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -358,9 +340,7 @@ export function useSuperadminMainDashboard() {
       .sort((a, b) => a.daysLeft - b.daysLeft);
   }, [subscriptions]);
 
-  // ==========================================
   // 10. COUPON STATS & ANALYTICS
-  // ==========================================
   const couponStats = useMemo(() => {
     const totalRedeemed = coupons.reduce((sum, c) => sum + (c.redeemed_count || 0), 0);
 
@@ -387,9 +367,7 @@ export function useSuperadminMainDashboard() {
     };
   }, [coupons]);
 
-  // ==========================================
   // 11. DATABASE MODEL DISTRIBUTION
-  // ==========================================
   const dbModelDistribution = useMemo(() => {
     const shared = tenants.filter((t) => t.db_model === "SHARED" && !t.deleted_at).length;
     const isolated = tenants.filter((t) => t.db_model === "ISOLATED" && !t.deleted_at).length;
@@ -401,9 +379,7 @@ export function useSuperadminMainDashboard() {
     ];
   }, [tenants]);
 
-  // ==========================================
   // 12. TENANT STATUS
-  // ==========================================
   const tenantStatusData = useMemo(() => {
     const counts = { active: 0, inactive: 0, suspended: 0, deleted: 0 };
     tenants.forEach((t) => {
@@ -432,9 +408,7 @@ export function useSuperadminMainDashboard() {
     return { active, deleted, banned, currentlyBanned };
   }, [profiles]);
 
-  // ==========================================
   // 14. CURRENCY DISTRIBUTION
-  // ==========================================
   const currencyDistribution = useMemo(() => {
     const counts: { [key: string]: number } = {};
     tenants.forEach((t) => {
@@ -446,9 +420,7 @@ export function useSuperadminMainDashboard() {
       .sort((a, b) => b.value - a.value);
   }, [tenants]);
 
-  // ==========================================
   // 15. TOP PAYING TENANTS
-  // ==========================================
   const topPayingTenants = useMemo(() => {
     const tenantMap = new Map(tenants.map((t) => [t.id, t.name]));
     const map: { [key: string]: { name: string; totalPaid: number } } = {};
@@ -475,9 +447,7 @@ export function useSuperadminMainDashboard() {
       .slice(0, 5);
   }, [transactions, tenants]);
 
-  // ==========================================
   // 17. NOTIFICATION PANEL DATA
-  // ==========================================
   const notifications = useMemo(() => {
     const now = new Date();
     const list: string[] = [];

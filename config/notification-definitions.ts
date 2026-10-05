@@ -18,7 +18,7 @@ export interface NotificationChannelMeta {
   key: NotificationChannelName;
   /** i18n key di namespace `notifications.channel.*`. */
   labelKey: string;
-  /** Butuh konfigurasi env (email/push) — nonaktif otomatis bila belum di-set. */
+  /** Butuh konfigurasi env (email/push)  -  nonaktif otomatis bila belum di-set. */
   needsConfig?: boolean;
 }
 

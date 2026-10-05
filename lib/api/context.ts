@@ -20,7 +20,7 @@ export function getAuth(context: ApiContext): NonNullable<Auth> {
   return context.auth;
 }
 
-/** A dashboard session specifically (used for API key creation — no key-minting via API key). */
+/** A dashboard session specifically (used for API key creation  -  no key-minting via API key). */
 export function getSession(context: ApiContext): {
   kind: "session";
   userId: string;

@@ -25,7 +25,7 @@ export interface ActionResult<T = unknown> {
 
 const nowIso = () => new Date().toISOString();
 
-// ============ SUPERADMIN: soft-delete / restore ============
+// SUPERADMIN: soft-delete / restore ======
 
 export async function softDeleteUser(userId: string): Promise<ActionResult> {
   await requireSuperadmin();
@@ -89,7 +89,7 @@ export async function listDeletedTenants(): Promise<ActionResult<DeletedTenantRo
   return { success: true, data: (data || []) as DeletedTenantRow[] };
 }
 
-// ============ SUPERADMIN: ban / unban (akun user saja) ============
+// SUPERADMIN: ban / unban (akun user saja) ======
 
 export async function banUser(args: {
   userId: string;
@@ -121,12 +121,12 @@ export async function unbanUser(userId: string): Promise<ActionResult> {
   return { success: true };
 }
 
-// ============ SELF-SERVICE: restore akun sendiri (dari halaman /restore) ============
+// SELF-SERVICE: restore akun sendiri (dari halaman /restore) ======
 
 /**
  * Memulihkan akun sendiri. Dipanggil dari /restore setelah user (yg
  * status='deleted') berhasil login. Pakai client user-session sehingga
- * RLS UPDATE (id = auth.uid()) berlaku — user hanya bisa pulihkan akunnya
+ * RLS UPDATE (id = auth.uid()) berlaku  -  user hanya bisa pulihkan akunnya
  * sendiri. Tidak butuh superadmin.
  */
 export async function restoreOwnAccount(): Promise<ActionResult> {

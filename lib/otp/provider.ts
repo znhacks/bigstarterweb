@@ -12,9 +12,9 @@ export interface OtpChannelProvider {
   send(opts: { target: string; code: string; purpose: OtpPurpose }): Promise<void>;
 }
 
-// ---------------------------------------------------------------------------
-// EMAIL — memakai lib/mail/dispatcher.ts (Resend / MailerSend / Nodemailer via MAIL_PROVIDER)
-// ---------------------------------------------------------------------------
+
+// EMAIL  -  memakai lib/mail/dispatcher.ts (Resend / MailerSend / Nodemailer via MAIL_PROVIDER)
+
 class EmailOtpProvider implements OtpChannelProvider {
   async send({ target, code, purpose }: { target: string; code: string; purpose: OtpPurpose }) {
     const subject =
@@ -38,11 +38,11 @@ class EmailOtpProvider implements OtpChannelProvider {
   }
 }
 
-// ---------------------------------------------------------------------------
-// WHATSAPP — STUB terdokumentasi.
+
+// WHATSAPP  -  STUB terdokumentasi.
 // Aktifkan: set OTP_CONFIG.channels.wa=true + WA_PROVIDER env (mis. "fonnte"|"wablas"|"twilio")
 // + implementasikan pengiriman di bawah (contoh: HTTP POST ke API provider pilihan Anda).
-// ---------------------------------------------------------------------------
+
 class WhatsAppOtpProvider implements OtpChannelProvider {
   async send({ target, code }: { target: string; code: string; purpose: OtpPurpose }) {
     const provider = process.env.WA_PROVIDER;
@@ -58,11 +58,11 @@ class WhatsAppOtpProvider implements OtpChannelProvider {
   }
 }
 
-// ---------------------------------------------------------------------------
-// SMS — STUB terdokumentasi.
+
+// SMS  -  STUB terdokumentasi.
 // Aktifkan: set OTP_CONFIG.channels.sms=true + SMS_PROVIDER env (mis. "twilio"|"messagebird")
 // + implementasikan pengiriman (biasanya via SDK provider).
-// ---------------------------------------------------------------------------
+
 class SmsOtpProvider implements OtpChannelProvider {
   async send({ target, code }: { target: string; code: string; purpose: OtpPurpose }) {
     const provider = process.env.SMS_PROVIDER;

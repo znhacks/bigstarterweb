@@ -180,7 +180,7 @@ export function AnnouncementsView({
     textCol<SuperadminAnnouncement>({
       key: "title",
       header: t("colTitle"),
-      cell: (row) => row.title?.en ?? row.title?.[Object.keys(row.title)[0]] ?? "—"
+      cell: (row) => row.title?.en ?? row.title?.[Object.keys(row.title)[0]] ?? "-"
     }),
     textCol<SuperadminAnnouncement>({
       key: "audience",

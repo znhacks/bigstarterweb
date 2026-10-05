@@ -58,7 +58,7 @@ export async function POST(req: Request) {
       const emailParams = new EmailParams()
         .setFrom(new Sender(senderEmail, siteConfig.name))
         .setTo([new Recipient(superadminEmail, "Superadmin")])
-        .setSubject(`[Enterprise Inquiry] ${name || "Unknown"} — ${planId || "N/A"}`)
+        .setSubject(`[Enterprise Inquiry] ${name || "Unknown"}  -  ${planId || "N/A"}`)
         .setHtml(
           `<div style="font-family:sans-serif;padding:20px;">` +
             `<h3>Enterprise Inquiry Baru</h3>` +

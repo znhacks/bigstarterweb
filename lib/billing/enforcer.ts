@@ -1,6 +1,6 @@
 // lib/billing/enforcer.ts
 //
-// Enforcer batas seat & usage — kini DB-driven via getTenantPlan (decode plans.features).
+// Enforcer batas seat & usage  -  kini DB-driven via getTenantPlan (decode plans.features).
 // FIX BUG sebelumnya: membaca planConfig.maxUsers dari root plan (undefined) sehingga
 // selalu fallback ke default (2 seat). Sekarang membaca featureGates.maxUsers.
 

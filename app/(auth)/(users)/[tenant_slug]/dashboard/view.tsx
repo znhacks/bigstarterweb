@@ -92,7 +92,7 @@ function UserWorkspaceDashboardView({
       </div>
 
 
-      {/* SECTION 2 — MAIN CONTENT SPLIT */}
+      {/* Main Content Split */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* LEFT COLUMN */}
         <div className="space-y-6 lg:col-span-2">

@@ -92,7 +92,7 @@ export class LemonSqueezyAdapter implements PaymentProvider {
 
     if (!secret) {
       throw new Error(
-        "[lemonsqueezy] LEMONSQUEEZY_WEBHOOK_SECRET belum diset — verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
+        "[lemonsqueezy] LEMONSQUEEZY_WEBHOOK_SECRET belum diset  -  verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
       );
     }
 

@@ -1,7 +1,7 @@
 // modules/rbac/shared/org-access.ts
 //
 // Aturan akses menu/halaman organisation berbasis permission, bukan hierarchy.
-// Sumber kebenaran terpusat — dipakai oleh:
+// Sumber kebenaran terpusat  -  dipakai oleh:
 //   - layout organisation (server) → menyembunyikan menu
 //   - komponen nav (client) → tipe route
 //   - gate `requireOrgRoute` di module auth (server) → memblokir akses langsung

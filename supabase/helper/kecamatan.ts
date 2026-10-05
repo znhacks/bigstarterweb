@@ -1,7 +1,7 @@
 // supabase/helper/kecamatan.ts
 //
 // Helper pengambilan data tabel `kecamatan` (schema public).
-// Khusus Indonesia — turunan dari cities (kabupaten/kota).
+// Khusus Indonesia  -  turunan dari cities (kabupaten/kota).
 // Kolom kunci: id_kab_kota (FK ke cities.id), nama_kecamatan.
 
 import { getClient, type AnySupabaseClient } from "./client";

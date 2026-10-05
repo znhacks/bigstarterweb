@@ -47,7 +47,7 @@ export function IntegrationSection() {
             </a>
           </h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Gunakan JM-Panel untuk mengontrol dan pantau jurnal mengajar guru — dari mana saja dan kapan saja
+            Gunakan JM-Panel untuk mengontrol dan pantau jurnal mengajar guru dari mana saja dan kapan saja.
           </p>
         </div>
 

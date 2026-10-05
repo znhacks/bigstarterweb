@@ -46,7 +46,7 @@ import { formatCurrency } from "@/lib/i18n/currency";
 import { useSuperadminMainDashboard } from "./logic";
 import { APP_BASE_CURRENCY } from "@/config/billing-rates";
 
-// Reusable table pieces — the same ones every other table in the app uses.
+// Komponen tabel transaksi dashboard
 import {
   useDataGrid,
   DataGrid,
@@ -100,7 +100,7 @@ function SuperadminMainDashboardView({
   const formatPrice = (amount: number, currency?: string) =>
     formatCurrency(amount, locale, { currencyCode: currency ?? APP_BASE_CURRENCY });
 
-  // Columns are hardcoded for this widget — nothing generic about them.
+  // Kolom transaksi terbaru
   const transactionColumns = useMemo<ColumnDef<RecentTransactionRow, unknown>[]>(
     () => [
       {
@@ -175,7 +175,6 @@ function SuperadminMainDashboardView({
     [locale]
   );
 
-  // You own this instance — read/mutate it however this widget needs.
   const transactionsTable = useDataGrid({
     columns: transactionColumns,
     data: recentTransactions as RecentTransactionRow[],

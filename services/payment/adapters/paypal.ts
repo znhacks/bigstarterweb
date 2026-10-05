@@ -194,7 +194,7 @@ export class PayPalAdapter implements PaymentProvider {
 
     if (!this.webhookId) {
       throw new Error(
-        "[paypal] PAYPAL_WEBHOOK_ID belum diset — verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
+        "[paypal] PAYPAL_WEBHOOK_ID belum diset  -  verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."
       );
     }
 

@@ -22,9 +22,9 @@ import type {
 
 const NOTIFICATIONS_BASE = "/superadmin/notifications";
 
-/* ------------------------------------------------------------------ */
+
 /* Seeds & Reads                                                       */
-/* ------------------------------------------------------------------ */
+
 
 async function ensureNotificationSeeds() {
   try {
@@ -178,9 +178,9 @@ export async function getDeliveryLogs(limit = 200): Promise<SuperadminDeliveryLo
   }));
 }
 
-/* ------------------------------------------------------------------ */
+
 /* Template mutations                                                  */
-/* ------------------------------------------------------------------ */
+
 
 export async function saveTemplate(input: {
   id: string;
@@ -252,9 +252,9 @@ export async function sendTestNotification(
   return { success: true, data: { results } };
 }
 
-/* ------------------------------------------------------------------ */
+
 /* Category defaults                                                   */
-/* ------------------------------------------------------------------ */
+
 
 export async function saveCategoryDefaults(
   id: string,
@@ -272,9 +272,9 @@ export async function saveCategoryDefaults(
   return { success: true };
 }
 
-/* ------------------------------------------------------------------ */
+
 /* Announcement mutations                                              */
-/* ------------------------------------------------------------------ */
+
 
 export async function createAnnouncement(input: {
   title: Record<string, string>;

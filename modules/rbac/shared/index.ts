@@ -1,4 +1,4 @@
-// modules/rbac/shared — barrel publik (PORTABEL: web & mobile).
+// modules/rbac/shared  -  barrel publik (PORTABEL: web & mobile).
 // Zona ini tidak boleh import dari server/ atau web/.
 export * from "./permissions";
 export * from "./types";

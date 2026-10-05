@@ -2,7 +2,7 @@ import type { PermissionName } from "./permissions";
 
 /**
  * Cek apakah himpunan permission memuat satu permission tertentu.
- * Pure function — aman dipakai server & client.
+ * Pure function  -  aman dipakai server & client.
  */
 export function hasPermission(
   perms: string[] | null | undefined,

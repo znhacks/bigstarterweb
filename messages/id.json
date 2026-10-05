@@ -345,7 +345,7 @@
     },
     "restore": {
       "title": "Pulihkan akun Anda",
-      "desc": "Akun Anda telah dihapus. Anda bisa memulihkannya sekarang — data Anda masih utuh.",
+      "desc": "Akun Anda telah dihapus. Anda bisa memulihkannya sekarang, data Anda masih utuh.",
       "deletedOn": "Dihapus pada",
       "restore": "Pulihkan akun saya"
     },

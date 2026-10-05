@@ -8,7 +8,7 @@ export function generateApiKey(): string {
   return PREFIX + randomBytes(24).toString("base64url");
 }
 
-/** SHA-256 hex digest of the full key — this is the only form we persist. */
+/** SHA-256 hex digest of the full key  -  this is the only form we persist. */
 export function hashApiKey(key: string): string {
   return createHash("sha256").update(key).digest("hex");
 }

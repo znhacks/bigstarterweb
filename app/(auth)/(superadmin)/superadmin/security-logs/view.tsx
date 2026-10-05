@@ -2,12 +2,11 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { ShieldAlert, Activity, Smartphone, Search, RefreshCw, AlertTriangle, Lock } from "lucide-react";
+import { ShieldAlert, ShieldCheck, Activity, Smartphone, Search, RefreshCw, AlertTriangle, Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { type SuperadminSecurityLogItem } from "./actions";
 
 interface ViewProps {
@@ -64,22 +63,12 @@ export function SuperadminSecurityLogsView({ logs: initialLogs, stats: initialSt
 
   return (
     <div className="space-y-6">
-      <Alert variant="default" className="bg-primary/10 text-primary border-primary/20">
-        <AlertTriangle className="h-4 w-4 stroke-primary" />
-        <AlertTitle>{isId ? "Sedang Dalam Pengembangan" : "Under Development"}</AlertTitle>
-        <AlertDescription>
-          {isId 
-            ? "Fitur ini masih dalam tahap awal pengembangan (Work in Progress). Fitur seperti filter dan refresh data mungkin belum berfungsi penuh." 
-            : "This feature is still in early development (Work in Progress). Features like filtering and refreshing may not be fully functional yet."}
-        </AlertDescription>
-      </Alert>
-
       {/* Header Page */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <ShieldAlert className="h-6 w-6 text-primary" />
-            {isId ? "Log Keamanan  Web" : "Security Logs & Intrusion Detection Web Portal (JM-Panel)"}
+            {isId ? "Log Keamanan Web Portal" : "Security Logs & Intrusion Detection Web Portal (JM-Panel)"}
           </h1>
           <p className="text-muted-foreground text-xs mt-1">
             {isId ? "Pusat pemantauan log autentikasi (Login, Logout, Register) dan deteksi percobaan akses tidak sah secara khusus di Web Portal JM-Panel." : "Monitoring center for authentication logs (Login, Logout, Register) and detection of unauthorized access attempts specifically on the JM-Panel Web Portal."}
@@ -179,8 +168,9 @@ export function SuperadminSecurityLogsView({ logs: initialLogs, stats: initialSt
                     <td className="p-3.5 text-right whitespace-nowrap">
                       {log.isSuspicious ? (
                         <div className="inline-flex flex-col items-end">
-                          <Badge variant="destructive" className="text-[10px] font-bold gap-1">
-                            ⚠️  RISK
+                          <Badge variant="destructive" className="text-[10px] font-semibold gap-1">
+                            <ShieldAlert className="h-3 w-3" />
+                            {isId ? "PERHATIAN" : "RISK"}
                           </Badge>
                           {log.suspiciousReason && (
                             <span className="text-[9px] text-destructive mt-0.5 max-w-[150px] leading-tight">
@@ -189,8 +179,9 @@ export function SuperadminSecurityLogsView({ logs: initialLogs, stats: initialSt
                           )}
                         </div>
                       ) : (
-                        <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px] font-bold">
-                          ✓ SAFE
+                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 text-[10px] font-semibold gap-1">
+                          <ShieldCheck className="h-3 w-3" />
+                          {isId ? "AMAN" : "SAFE"}
                         </Badge>
                       )}
                     </td>

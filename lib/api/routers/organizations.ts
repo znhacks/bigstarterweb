@@ -9,7 +9,7 @@ import { PERMISSIONS } from "@/modules/rbac/shared";
 
 /**
  * The API key (or dashboard session) is bound to a single tenant, so these
- * operate on "the current organization" — no path id.
+ * operate on "the current organization"  -  no path id.
  */
 export const getOrganization = protectedProcedure
   .route({

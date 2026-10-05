@@ -114,7 +114,7 @@ export async function middleware(request: NextRequest) {
       return response;
     }
 
-    // ALUR 2: USER SUDAH LOGIN — cek status akun (active/deleted/banned).
+    // ALUR 2: USER SUDAH LOGIN  -  cek status akun (active/deleted/banned).
     // Profile SENDIRI selalu bisa dibaca (policy profiles mengizinkan id=auth.uid()
     // meski deleted/banned).
     const profileRepo = await profileRepository(supabase);
@@ -177,7 +177,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // (c) ACTIVE — alur normal.
+    // (c) ACTIVE  -  alur normal.
     if (isAuthPage) {
       url.pathname = isSuperadmin ? "/superadmin/dashboard" : DEFAULT_REDIRECT_ROUTE;
       url.search = "";

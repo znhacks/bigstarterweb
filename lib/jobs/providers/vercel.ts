@@ -2,7 +2,7 @@
 //
 // Dispatch via Vercel (serverless). Tidak ada queue native:
 //  - enqueue: POST ke /api/jobs/run/{id} (best-effort, dijalankan inline pada fungsi).
-//  - schedule: TIDAK didukung dinamis — cron statis di vercel.json (dokumentasikan manual).
+//  - schedule: TIDAK didukung dinamis  -  cron statis di vercel.json (dokumentasikan manual).
 
 import { vercelJobsConfig } from "@/config/jobs";
 import type { BackgroundJobsProvider } from "../types";

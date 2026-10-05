@@ -4,7 +4,7 @@ import { tenantRepository } from "@/supabase/repositories/tenants";
 
 /**
  * Membaca & memvalidasi env var service-role. Dipanggil LAZY (saat client
- * pertama kali benar-benar dipakai), BUKAN saat module dievaluasi — agar
+ * pertama kali benar-benar dipakai), BUKAN saat module dievaluasi  -  agar
  * modul ini aman di-import selama fase build Next.js (collect page config)
  * di Vercel, saat env var belum tentu tersedia. Mencegah throw
  * `supabaseUrl is required` yang menggagalkan build.

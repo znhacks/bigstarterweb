@@ -20,7 +20,7 @@ export interface ResolvedAuthority {
 }
 
 /**
- * Hasil `getActiveTenant` setelah refactor — otoritas + tenant aktif.
+ * Hasil `getActiveTenant` setelah refactor  -  otoritas + tenant aktif.
  * Dipakai oleh `requirePermission` dan komponen server/klien.
  */
 export interface ActiveTenantContext extends ResolvedAuthority {

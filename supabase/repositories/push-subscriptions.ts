@@ -11,7 +11,7 @@ export async function pushSubscriptionRepository(
       return supabase.from("push_subscriptions").insert(values);
     },
     upsert(values: Record<string, any>) {
-      // Idempoten per (endpoint, user_id) — re-subscribe browser sama tidak duplikat.
+      // Idempoten per (endpoint, user_id)  -  re-subscribe browser sama tidak duplikat.
       return supabase
         .from("push_subscriptions")
         .upsert(values, { onConflict: "endpoint,user_id" });

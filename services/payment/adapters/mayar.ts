@@ -64,7 +64,7 @@ export class MayarAdapter implements PaymentProvider {
   async handleWebhook(req: Request): Promise<UnifiedWebhookResult> {
     if (!process.env.MAYAR_WEBHOOK_TOKEN) {
       throw new Error(
-        "[mayar] MAYAR_WEBHOOK_TOKEN belum diset — verifikasi token webhook WAJIB. SET env ini sebelum menerima webhook."
+        "[mayar] MAYAR_WEBHOOK_TOKEN belum diset  -  verifikasi token webhook WAJIB. SET env ini sebelum menerima webhook."
       );
     }
 

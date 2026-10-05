@@ -2,7 +2,7 @@
 //
 // Helper pengambilan data tabel `api_keys` (schema public).
 // Umumnya diakses dengan service-role client (supabaseAdmin) karena di luar RLS
-// sesi browser — lewatkan `client` = supabaseAdmin.
+// sesi browser  -  lewatkan `client` = supabaseAdmin.
 
 import { getClient, type AnySupabaseClient } from "./client";
 import { apiKeyRepository } from "@/supabase/repositories/api-keys";

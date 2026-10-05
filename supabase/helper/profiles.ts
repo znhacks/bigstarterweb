@@ -1,7 +1,7 @@
 // supabase/helper/profiles.ts
 //
 // Helper pengambilan data tabel `profiles` (schema public).
-// Kolom `select` dibuat fleksibel & default "*" — biarkan pengguna memilih.
+// Kolom `select` dibuat fleksibel & default "*"  -  biarkan pengguna memilih.
 
 import { getClient, type AnySupabaseClient } from "./client";
 import { profileRepository } from "@/supabase/repositories/profiles";

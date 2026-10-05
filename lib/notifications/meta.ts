@@ -2,7 +2,7 @@
 //
 // Registry sisi-client untuk metadata notifikasi (ikon & href tujuan) per
 // category / source. Developer fitur baru bisa mendaftarkan meta-nya tanpa
-// menyentuh bell/inbox — notifikasi jadi punya ikon & tujuan klik yang relevan.
+// menyentuh bell/inbox  -  notifikasi jadi punya ikon & tujuan klik yang relevan.
 //
 // Pemakaian (di modul client fitur Anda):
 //   defineNotificationMeta("invitation", {

@@ -29,7 +29,7 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
     name: "Admin",
     label: "Admin",
     hierarchy: 50,
-    description: "Operational writes: manage members, billing — cannot delete org.",
+    description: "Operational writes: manage members, billing  -  cannot delete org.",
     color: "bg-amber-500/10 text-amber-600"
   },
   {

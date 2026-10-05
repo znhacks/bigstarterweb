@@ -168,18 +168,18 @@ export async function ensureProfile(user: {
 
 /**
  * Gate untuk area Superadmin. Jalur ini SENDIRI terpisah dari sistem
- * role/permission membership — superadmin dideteksi lewat auth metadata
+ * role/permission membership  -  superadmin dideteksi lewat auth metadata
  * ATAU kolom `profiles.is_superadmin` (sumber kebenaran yang dipakai
  * fungsi RLS `is_superadmin()`).
  *
  * Catatan keamanan: sebelum helper ini ditambahkan, TIDAK ada gate server
- * untuk `/superadmin/*` — siapa pun bisa me-render halaman superadmin.
+ * untuk `/superadmin/*`  -  siapa pun bisa me-render halaman superadmin.
  */
 export async function requireSuperadmin(redirectTo: string = "/") {
   const user = await requireAuth();
 
   // Fast path: app_metadata adalah SERVER-ONLY (tidak bisa ditulis client).
-  // AMAN sebagai jalan pintas. (Jangan pernah pakai user_metadata di sini —
+  // AMAN sebagai jalan pintas. (Jangan pernah pakai user_metadata di sini  - 
   // user_metadata BISA ditulis client via supabase.auth.updateUser, sehingga
   // memeriksanya untuk otorisasi = privilege escalation.)
   const appRole = (user.app_metadata as Record<string, unknown> | undefined)?.role;

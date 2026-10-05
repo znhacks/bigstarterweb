@@ -48,7 +48,7 @@ export function BillingHistory() {
     setIsInvoiceOpen
   } = useBillingHistory();
 
-  // Columns are hardcoded for this feature — nothing generic about them.
+  // Konfigurasi kolom tabel riwayat transaksi
   const columns: ColumnDef<Transaction, unknown>[] = [
     {
       accessorKey: "created_at",
@@ -125,7 +125,6 @@ export function BillingHistory() {
     }
   ];
 
-  // You own this instance — read/mutate it however this page needs.
   const table = useDataGrid({ columns, data: transactions });
 
   if (isLoading) {
@@ -158,7 +157,7 @@ export function BillingHistory() {
         </Alert>
       )}
 
-      {/* Toolbar is hardcoded here — free to add/remove/reorder anything. */}
+      {/* Toolbar dan tabel riwayat transaksi */}
       <DataGrid table={table} columns={columns} noResultsText={t("history.table.empty")}>
         <DataGridToolbar>
           <DataGridSearch columnId="order_id" placeholder={t("history.table.txId")} />

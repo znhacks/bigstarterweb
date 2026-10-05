@@ -80,7 +80,7 @@ export async function deleteNotificationAction(id: string): Promise<void> {
   revalidatePath("/notifications");
 }
 
-/** Preferensi efektif (config ← kategori ← user) — untuk menampilkan matriks. */
+/** Preferensi efektif (config ← kategori ← user)  -  untuk menampilkan matriks. */
 export async function getEffectivePrefsAction() {
   const user = await requireAuth();
   return getEffectivePreferences(user.id);

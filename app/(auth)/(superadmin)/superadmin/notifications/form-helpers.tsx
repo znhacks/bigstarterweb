@@ -45,7 +45,7 @@ export function Section({
   );
 }
 
-/** Tab bahasa dengan progress bar — persis seperti form Plans. */
+/** Tab bahasa dengan progress bar  -  persis seperti form Plans. */
 export function LanguageTabs({
   status,
   active,

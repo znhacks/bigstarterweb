@@ -68,7 +68,7 @@ export async function GET() {
       console.warn("DB plans query fallback to virtual plans:", dbErr);
     }
 
-    // Merge virtual plans (free/enterprise via config) — skip bila id sudah ada di DB.
+    // Merge virtual plans (free/enterprise via config)  -  skip bila id sudah ada di DB.
     const dbPlanIds = new Set(formattedPlans.map((p: any) => p.id));
     const virtualPlans = getActiveVirtualPlans().filter((p) => !dbPlanIds.has(p.id));
 

@@ -55,7 +55,7 @@ export function DeliveryLogsView({ logs }: { logs: SuperadminDeliveryLog[] }) {
     textCol<SuperadminDeliveryLog>({
       key: "title",
       header: t("colTitle"),
-      cell: (row) => <span className="line-clamp-1">{row.title ?? "—"}</span>
+      cell: (row) => <span className="line-clamp-1">{row.title ?? "-"}</span>
     }),
     textCol<SuperadminDeliveryLog>({
       key: "userEmail",

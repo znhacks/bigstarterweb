@@ -15,7 +15,7 @@ export interface JobCtx {
   };
 }
 
-/** Handler sebenarnya — single source of truth, dipanggil oleh semua provider. */
+/** Handler sebenarnya  -  single source of truth, dipanggil oleh semua provider. */
 export type JobHandler<T = unknown> = (payload: T, ctx: JobCtx) => Promise<unknown>;
 
 export interface EnqueueOptions {
