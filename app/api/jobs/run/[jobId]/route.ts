@@ -4,6 +4,7 @@
 // Dipanggil oleh lib/jobs/providers/vercel.ts (enqueue). Dilindungi JOBS_SECRET.
 
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import "@/lib/jobs/handlers"; // side-effect: registrasi handler
 import { runJob } from "@/lib/jobs/registry";
 import { vercelJobsConfig } from "@/config/jobs";
@@ -11,7 +12,14 @@ import { vercelJobsConfig } from "@/config/jobs";
 function authorized(req: NextRequest) {
   const secret = vercelJobsConfig.secret;
   if (!secret) return false;
-  return req.headers.get("authorization") === `Bearer ${secret}`;
+  const authHeader = req.headers.get("authorization") || "";
+  const expectedHeader = `Bearer ${secret}`;
+
+  const authBuf = Buffer.from(authHeader);
+  const expBuf = Buffer.from(expectedHeader);
+
+  if (authBuf.length !== expBuf.length) return false;
+  return crypto.timingSafeEqual(authBuf, expBuf);
 }
 
 export async function POST(

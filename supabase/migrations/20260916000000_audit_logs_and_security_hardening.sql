@@ -106,8 +106,9 @@ BEGIN
 END;
 $$;
 
--- Beri hak eksekusi kepada authenticated & anon (untuk proteksi endpoint login publik)
-GRANT EXECUTE ON FUNCTION public.check_rate_limit(TEXT, INT, BIGINT) TO anon, authenticated, service_role;
+-- Batasi hak eksekusi hanya untuk service_role (mencegah manipulasi rate limit dari publik via Supabase Anon RPC)
+REVOKE EXECUTE ON FUNCTION public.check_rate_limit(TEXT, INT, BIGINT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.check_rate_limit(TEXT, INT, BIGINT) TO service_role;
 
 -- 3. PERBAIKAN RLS: Mengunci kebocoran data multi-tenant
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;

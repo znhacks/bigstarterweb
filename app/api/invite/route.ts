@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     }
     const role = roleData.name;
 
-    // 2. Temukan tenant berbasis tenantId, tenantSlug, atau orgName
+    // 2. Temukan tenant berbasis tenantId atau tenantSlug (prioritas UUID / slug unik)
     let tenantQuery = (await tenantRepository(dbClient)).query().select("id, name, slug");
     if (tenantId) {
       tenantQuery = tenantQuery.eq("id", tenantId);
@@ -54,14 +54,14 @@ export async function POST(req: Request) {
     } else if (orgName) {
       tenantQuery = tenantQuery.eq("name", orgName);
     } else {
-      return NextResponse.json({ error: "Data organisasi tidak lengkap." }, { status: 400 });
+      return NextResponse.json({ error: "Identitas sekolah (tenantId atau tenantSlug) wajib disertakan." }, { status: 400 });
     }
 
     const { data: tenantData, error: tenantError } = await tenantQuery.maybeSingle();
 
     if (tenantError || !tenantData) {
       return NextResponse.json(
-        { error: "Organisasi tidak ditemukan di database." },
+        { error: "Sekolah tidak ditemukan di database." },
         { status: 404 }
       );
     }

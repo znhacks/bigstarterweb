@@ -184,8 +184,10 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // LOCATION & DEVICE VERIFICATION GATE (Server-Side Zero-Trust Enforcement)
-    const hasGeoVerification = request.cookies.has("jm_geo_lat");
+    // LOCATION & DEVICE VERIFICATION GATE (Validasi koordinat numerik)
+    const geoLatCookie = request.cookies.get("jm_geo_lat")?.value;
+    const latNum = geoLatCookie ? parseFloat(geoLatCookie) : NaN;
+    const hasGeoVerification = !isNaN(latNum) && latNum >= -90 && latNum <= 90;
     const isProtectedDashboard =
       !isVerifySecurityPage &&
       !isRestorePage &&

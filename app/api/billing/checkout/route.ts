@@ -182,20 +182,9 @@ export async function POST(req: Request) {
 
     const paymentProvider = PaymentFactory.getProvider(provider);
 
-    if (oldProviderSubscriptionId && activeSub?.provider) {
-      try {
-        const oldAdapter =
-          activeSub.provider === provider
-            ? paymentProvider
-            : PaymentFactory.getProvider(activeSub.provider);
-        await oldAdapter.cancelSubscription(oldProviderSubscriptionId);
-      } catch (cancelErr) {
-        console.warn(
-          `[checkout] Gagal membatalkan subscription lama (${oldProviderSubscriptionId}, provider ${activeSub.provider}):`,
-          cancelErr
-        );
-      }
-    }
+    // Keamanan: Langganan lama TIDAK dibatalkan prematur di sini agar akses aktif
+    // pengguna tidak hangus jika transaksi di gateway dibatalkan/ditolak.
+    // Transisi dan pembatalan id lama ditangani secara aman di webhook saat status 'paid'.
 
     const session = await paymentProvider.createCheckoutSession({
       tenantId,
@@ -246,6 +235,10 @@ export async function POST(req: Request) {
     return NextResponse.json(session);
   } catch (error: any) {
     console.error("Checkout API Error:", error);
-    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+    const safeError =
+      process.env.NODE_ENV === "production"
+        ? "Gagal memproses sesi checkout. Silakan coba kembali."
+        : error.message || "Internal Server Error";
+    return NextResponse.json({ error: safeError }, { status: 500 });
   }
 }

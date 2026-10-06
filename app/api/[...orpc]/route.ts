@@ -19,7 +19,26 @@ const openApiHandler = new OpenAPIHandler(apiRouter, {
 
 const app = new Hono();
 
-app.use("*", cors());
+const allowedOrigins = [
+  process.env.NEXT_PUBLIC_APP_URL,
+  "http://localhost:3000",
+  "http://localhost:3001"
+].filter(Boolean) as string[];
+
+app.use(
+  "*",
+  cors({
+    origin: (origin) => {
+      if (!origin) return allowedOrigins[0] || "*";
+      if (allowedOrigins.includes(origin)) return origin;
+      if (process.env.NODE_ENV !== "production") return origin;
+      return null;
+    },
+    credentials: true,
+    allowHeaders: ["Content-Type", "Authorization", "x-tenant-id"],
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+  })
+);
 
 app.use("/api/rpc/*", async (c, next) => {
   const { matched, response } = await rpcHandler.handle(c.req.raw, {
