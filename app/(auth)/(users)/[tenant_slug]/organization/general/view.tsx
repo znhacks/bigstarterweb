@@ -11,6 +11,16 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from "@/components/ui/alert-dialog";
 import { ImageCropperDialog } from "@/components/ui/image-cropper-dialog";
 import { AddressForm, AddressData } from "@/components/ui/address-form";
 
@@ -35,6 +45,9 @@ export function OrganizationGeneralSettings() {
     isUploadingLogo,
     isSaving,
     isDeleting,
+    isLeaving,
+    isLeaveConfirmOpen,
+    setIsLeaveConfirmOpen,
     alertMessage,
     setAlertMessage,
     isConfirmOpen,
@@ -42,6 +55,7 @@ export function OrganizationGeneralSettings() {
     handleCropComplete,
     handleSaveName,
     handleDeleteOrganization,
+    handleLeaveOrganization,
     isReadOnly,
     canDeleteOrg,
     description,
@@ -384,6 +398,25 @@ export function OrganizationGeneralSettings() {
               </div>
             </div>
           )}
+
+          {/* Section 6: Leave Organization */}
+          <div className="flex flex-col items-start justify-between gap-6 border-t border-border/60 bg-muted/20 p-8 md:flex-row md:items-center">
+            <div className="space-y-1.5 md:max-w-xl">
+              <h2 className="text-foreground text-base font-semibold">Keluar dari Organisasi</h2>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Tinggalkan organisasi ini jika Anda sudah tidak bertugas di sini. Akses ke pemantauan sekolah, entri jurnal, dan dashboard organisasi ini akan dilepaskan dari akun Anda.
+              </p>
+            </div>
+
+            <div className="flex shrink-0">
+              <Button
+                onClick={() => setIsLeaveConfirmOpen(true)}
+                variant="outline"
+                className="h-auto rounded-full border-destructive/50 text-destructive hover:bg-destructive hover:text-white px-6 py-2 text-sm font-medium transition-colors">
+                Keluar Organisasi
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -398,6 +431,32 @@ export function OrganizationGeneralSettings() {
         loading={isDeleting}
         onConfirm={handleDeleteOrganization}
       />
+
+      {/* DIALOG KONFIRMASI KELUAR ORGANISASI */}
+      <AlertDialog open={isLeaveConfirmOpen} onOpenChange={setIsLeaveConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Keluar dari Organisasi</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah Anda yakin ingin keluar dari organisasi <strong>{orgName}</strong>? Tindakan ini akan melepaskan keanggotaan Anda di organisasi ini.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isLeaving}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleLeaveOrganization();
+              }}
+              disabled={isLeaving}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isLeaving ? <Loader2 className="h-4 w-4 animate-spin me-2" /> : null}
+              Ya, Keluar Organisasi
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* REUSABLE IMAGE CROPPER DIALOG */}
       <ImageCropperDialog

@@ -940,3 +940,154 @@ export async function getTenantSubscriptionStatusAction(tenantSlug: string) {
   }
 }
 
+/**
+ * Server Action agar pengguna dapat keluar dari organisasi (Leave Organization) atas inisiatif sendiri.
+ */
+export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
+  success?: boolean;
+  redirectUrl?: string;
+  error?: string;
+}> {
+  try {
+    const defaultSupabase = await createServerClient();
+    const {
+      data: { user }
+    } = await defaultSupabase.auth.getUser();
+
+    if (!user) {
+      return { error: "Tidak terautentikasi." };
+    }
+
+    const dbClient = systemSupabase || supabaseAdmin || defaultSupabase;
+
+    // 1. Cari data tenant secara aman (hindari error syntax UUID postgresql)
+    const cleanIdentifier = (tenantSlugOrId || "").trim();
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanIdentifier);
+    
+    let tenantQuery = dbClient.from("tenants").select("id, name, slug");
+    if (isUuid) {
+      tenantQuery = tenantQuery.eq("id", cleanIdentifier);
+    } else {
+      tenantQuery = tenantQuery.ilike("slug", cleanIdentifier);
+    }
+
+    let { data: tenant } = await tenantQuery.maybeSingle();
+
+    // Fallback: jika tidak ketemu dan bukan UUID, coba cari dari cookie active_tenant_id
+    if (!tenant) {
+      const cookieStore = await cookies();
+      const activeId = cookieStore.get("active_tenant_id")?.value;
+      if (activeId) {
+        const { data: fallbackTenant } = await dbClient
+          .from("tenants")
+          .select("id, name, slug")
+          .eq("id", activeId)
+          .maybeSingle();
+        if (fallbackTenant) {
+          tenant = fallbackTenant;
+        }
+      }
+    }
+
+    if (!tenant) {
+      return { error: "Organisasi tidak ditemukan." };
+    }
+
+    // 2. Cari membership user ini di tenant tersebut
+    const { data: myMembership } = await dbClient
+      .from("memberships")
+      .select("id, role_id, roles(id, name)")
+      .eq("user_id", user.id)
+      .eq("tenant_id", tenant.id)
+      .maybeSingle();
+
+    if (!myMembership) {
+      return { error: "Anda bukan anggota dari organisasi ini." };
+    }
+
+    const roleName = ((myMembership as any)?.roles?.name || "").toLowerCase();
+
+    // 3. Jika user adalah Owner, periksa apakah ada Owner lain
+    if (roleName === "owner") {
+      const { data: ownerRole } = await dbClient
+        .from("roles")
+        .select("id")
+        .ilike("name", "owner")
+        .maybeSingle();
+
+      if (ownerRole) {
+        const { count: ownerCount } = await dbClient
+          .from("memberships")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenant.id)
+          .eq("role_id", ownerRole.id);
+
+        if ((ownerCount ?? 1) <= 1) {
+          return {
+            error:
+              "Sebagai satu-satunya Pemilik (Owner), Anda tidak dapat keluar dari organisasi ini. Silakan transfer kepemilikan ke anggota lain terlebih dahulu, atau hapus organisasi jika sudah tidak digunakan."
+          };
+        }
+      }
+    }
+
+    // 4. Hapus keanggotaan user dari organisasi
+    const { error: delErr } = await dbClient
+      .from("memberships")
+      .delete()
+      .eq("id", myMembership.id);
+
+    if (delErr) {
+      return { error: delErr.message || "Gagal keluar dari organisasi." };
+    }
+
+    // 5. Catat audit log
+    try {
+      const { recordAuditLog } = await import("@/lib/audit");
+      await recordAuditLog({
+        tenantId: tenant.id,
+        userId: user.id,
+        action: "MEMBER_LEFT",
+        entity: "membership",
+        entityId: myMembership.id,
+        payloadChanges: {
+          tenant_name: tenant.name,
+          tenant_slug: tenant.slug
+        }
+      });
+    } catch (auditErr) {
+      console.warn("Gagal mencatat audit log saat member keluar:", auditErr);
+    }
+
+    // 6. Cari organisasi lain yang masih dimiliki / diikuti oleh user
+    const { data: otherMemberships } = await dbClient
+      .from("memberships")
+      .select("tenant_id, tenants(id, slug, status)")
+      .eq("user_id", user.id);
+
+    const validOtherTenants = (otherMemberships || [])
+      .map((m: any) => m.tenants)
+      .filter((t: any) => t && t.status !== "deleted" && t.id !== tenant.id);
+
+    const cookieStore = await cookies();
+
+    if (validOtherTenants.length > 0) {
+      const nextTenant = validOtherTenants[0];
+      cookieStore.set("active_tenant_id", nextTenant.id, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax"
+      });
+      return { success: true, redirectUrl: `/${nextTenant.slug}/dashboard` };
+    } else {
+      cookieStore.delete("active_tenant_id");
+      return { success: true, redirectUrl: "/create-tenant" };
+    }
+  } catch (err: any) {
+    console.error("Error pada leaveTenantAction:", err);
+    return { error: err?.message || "Terjadi kesalahan internal pada server." };
+  }
+}
+

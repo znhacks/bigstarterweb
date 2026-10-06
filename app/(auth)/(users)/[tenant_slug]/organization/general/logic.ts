@@ -332,6 +332,41 @@ export function useOrganizationGeneral() {
     }
   };
 
+  const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  const handleLeaveOrganization = async () => {
+    const targetIdentifier = activeOrgId || tenantSlug;
+    if (!targetIdentifier) return;
+    setIsLeaving(true);
+    setAlertMessage(null);
+
+    try {
+      const { leaveTenantAction } = await import("@/app/actions/tenant");
+      const res = await leaveTenantAction(targetIdentifier);
+      if (res.error) throw new Error(res.error);
+
+      localStorage.removeItem("active_org_id");
+
+      setAlertMessage({
+        title: locale === "en" ? "Success" : "Sukses",
+        description: "Berhasil keluar dari organisasi.",
+        variant: "default"
+      });
+
+      setTimeout(() => {
+        window.location.assign(res.redirectUrl || "/create-tenant");
+      }, 1000);
+    } catch (error: any) {
+      setAlertMessage({
+        title: "Error",
+        description: error.message || "Gagal keluar dari organisasi.",
+        variant: "destructive"
+      });
+      setIsLeaving(false);
+    }
+  };
+
   // Read-only hanya jika BUKAN Superadmin/Owner dan permission organization.update tidak ada
   const isReadOnly = !isSuperadmin && !isOwnerOrAdmin && userPermissions !== null && !hasPermission(userPermissions, PERMISSIONS.organizationUpdate);
   // Hapus organisasi hanya utk Superadmin atau Owner
@@ -352,6 +387,9 @@ export function useOrganizationGeneral() {
     isUploadingLogo,
     isSaving,
     isDeleting,
+    isLeaving,
+    isLeaveConfirmOpen,
+    setIsLeaveConfirmOpen,
     alertMessage,
     setAlertMessage,
     isConfirmOpen,
@@ -359,6 +397,7 @@ export function useOrganizationGeneral() {
     handleCropComplete,
     handleSaveName,
     handleDeleteOrganization,
+    handleLeaveOrganization,
     isReadOnly,
     canDeleteOrg,
     description,
