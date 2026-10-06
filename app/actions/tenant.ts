@@ -458,7 +458,16 @@ export async function setupRegistrationTenant(params: {
         return { error: "Kode atau token organisasi tidak valid atau tidak ditemukan." };
       }
 
+      // ── Cek batas kuota anggota berdasarkan paket organisasi aktual ──
+      const { checkSeatLimit } = await import("@/lib/billing/enforcer");
+      const seatCheck = await checkSeatLimit(targetTenantId);
+
       if (isPrecheck) {
+        if (!seatCheck.allowed) {
+          return {
+            error: `Organisasi ini sudah mencapai batas maksimal ${seatCheck.max} anggota pada paket ${seatCheck.planName}. Silakan hubungi pemilik organisasi untuk meningkatkan paket.`
+          };
+        }
         return { success: true };
       }
 
@@ -471,22 +480,11 @@ export async function setupRegistrationTenant(params: {
         .maybeSingle();
 
       if (!existingMembership) {
-        // ── Cek batas anggota (free plan limit) ──────────────────────
-        const { tenantConfig } = await import("@/config/tenant");
-        const limit = tenantConfig.organizations.freeMemberLimit;
-        if (limit > 0) {
-          const { count: currentCount } = await membershipsRepo
-            .query()
-            .select("id", { count: "exact", head: true })
-            .eq("tenant_id", targetTenantId);
-
-          if ((currentCount ?? 0) >= limit) {
-            return {
-              error: `Organisasi ini sudah mencapai batas maksimal ${limit} anggota pada paket Free. Silakan hubungi pemilik organisasi untuk meningkatkan paket.`
-            };
-          }
+        if (!seatCheck.allowed) {
+          return {
+            error: `Organisasi ini sudah mencapai batas maksimal ${seatCheck.max} anggota pada paket ${seatCheck.planName}. Silakan hubungi pemilik organisasi untuk meningkatkan paket.`
+          };
         }
-        // ─────────────────────────────────────────────────────────────
 
         const { error: memErr } = await membershipsRepo.insert({
           user_id: userId,

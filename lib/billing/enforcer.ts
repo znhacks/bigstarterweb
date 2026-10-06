@@ -30,11 +30,17 @@ export async function checkSeatLimit(tenantId: string): Promise<LimitCheckResult
   const currentSeats = count || 0;
   const maxSeats = plan.featureGates.maxUsers ?? 1;
 
+  const rawName = plan.name;
+  const planNameStr =
+    typeof rawName === "object" && rawName !== null
+      ? (rawName as any).id || (rawName as any).en || plan.id
+      : String(rawName || plan.id);
+
   return {
     allowed: currentSeats < maxSeats,
     current: currentSeats,
     max: maxSeats,
-    planName: plan.name
+    planName: planNameStr
   };
 }
 

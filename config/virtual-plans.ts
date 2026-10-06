@@ -13,13 +13,13 @@ export const VIRTUAL_PLANS_CONFIG = {
         en: [
           "Control 1 school",
           "30 Teachers in Jurnal Mengajarku",
-          "1 User in organization",
+          "1 Admin user",
           "Free tier activation code"
         ],
         id: [
           "Kontrol 1 sekolah",
           "30 Guru di Jurnal Mengajarku",
-          "1 Pengguna di organisasi",
+          "1 Pengguna Admin",
           "Kode aktivasi tier Gratis"
         ],
         ar: [

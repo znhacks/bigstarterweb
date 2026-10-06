@@ -64,6 +64,7 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
     verifiedJournals: number;
     totalClasses: number;
   };
+  canExport: boolean;
 }> {
   try {
     const supabase = await createClient();
@@ -82,8 +83,27 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
         tenantName: null,
         connectedSchools: [],
         journals: [],
-        stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 }
+        stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 },
+        canExport: false
       };
+    }
+
+    // Periksa paket langganan tenant apakah berhak ekspor data (Pro / Ultra / Enterprise)
+    const { data: subscription } = await dbClient
+      .from("subscriptions")
+      .select("status, ends_at, plan_id")
+      .eq("tenant_id", tenant.id)
+      .maybeSingle();
+
+    let canExport = false;
+    if (subscription) {
+      const endsAt = subscription.ends_at ? new Date(subscription.ends_at) : null;
+      const isExpired = endsAt ? new Date() > endsAt : false;
+      const isActive = (subscription.status === "active" || subscription.status === "trialing") && !isExpired;
+      if (isActive) {
+        const planId = (subscription.plan_id || "").toLowerCase();
+        canExport = planId === "pro" || planId === "ultra" || planId === "enterprise";
+      }
     }
 
     // Ambil dari junction table tenant_schools & user_schools
@@ -154,7 +174,8 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
         tenantName: tenantNameDisplay,
         connectedSchools: [],
         journals: [],
-        stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 }
+        stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 },
+        canExport
       };
     }
 
@@ -242,7 +263,8 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
       tenantName: tenantNameDisplay,
       connectedSchools,
       journals,
-      stats: { totalJournals, verifiedJournals, totalClasses }
+      stats: { totalJournals, verifiedJournals, totalClasses },
+      canExport
     };
   } catch (error) {
     console.error("Failed to fetch journal logs from Jurnal Mengajar DB:", error);
@@ -251,7 +273,8 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
       tenantName: null,
       connectedSchools: [],
       journals: [],
-      stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 }
+      stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 },
+      canExport: false
     };
   }
 }

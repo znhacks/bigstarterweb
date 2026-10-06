@@ -13,7 +13,9 @@ import {
   Clock,
   User,
   School,
-  FileText
+  FileText,
+  Download,
+  Sparkles
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -55,6 +57,7 @@ interface ViewProps {
     verifiedJournals: number;
     totalClasses: number;
   };
+  canExport?: boolean;
 }
 
 export function JournalLogsView({
@@ -62,7 +65,8 @@ export function JournalLogsView({
   tenantName,
   connectedSchools = [],
   journals,
-  stats
+  stats,
+  canExport = false
 }: ViewProps) {
   const params = useParams();
   const tenantSlug = (params?.tenant_slug as string) || "";
@@ -122,6 +126,73 @@ export function JournalLogsView({
     }
   }, [editingJournal]);
 
+  const [isExportUpgradeModalOpen, setIsExportUpgradeModalOpen] = React.useState(false);
+
+  const handleExportData = () => {
+    if (!canExport) {
+      setIsExportUpgradeModalOpen(true);
+      return;
+    }
+
+    if (filteredJournals.length === 0) {
+      alert("Tidak ada data jurnal untuk diekspor.");
+      return;
+    }
+
+    // Header kolom ekspor
+    const headers = [
+      "Tanggal",
+      "Jam Ke",
+      "Guru Pengajar",
+      "Kelas",
+      "Mata Pelajaran",
+      "Materi / Topik",
+      "Status Kehadiran Guru",
+      "Sakit",
+      "Izin",
+      "Alpa",
+      "Catatan",
+      "Status Verifikasi",
+      "Kode Sekolah"
+    ];
+
+    const escapeCsv = (str: any) => {
+      const val = str === null || str === undefined ? "" : String(str);
+      if (val.includes(",") || val.includes('"') || val.includes("\n") || val.includes("\r")) {
+        return `"${val.replace(/"/g, '""')}"`;
+      }
+      return val;
+    };
+
+    const rows = filteredJournals.map((j) => [
+      escapeCsv(j.teaching_date),
+      escapeCsv(j.teaching_hour),
+      escapeCsv(j.teacher_name),
+      escapeCsv(j.class_name),
+      escapeCsv(j.subject),
+      escapeCsv(j.topic),
+      escapeCsv(j.teacher_attendance_status),
+      escapeCsv(j.sick_count),
+      escapeCsv(j.permission_count),
+      escapeCsv(j.alpha_count),
+      escapeCsv(j.note),
+      escapeCsv(j.status),
+      escapeCsv(j.school_code)
+    ]);
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const dateStr = new Date().toISOString().split("T")[0];
+    link.href = url;
+    link.setAttribute("download", `rekap-jurnal-${tenantSlug}-${dateStr}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (!schoolCode) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed rounded-xl bg-card">
@@ -165,11 +236,27 @@ export function JournalLogsView({
             Pemantauan entri jurnal mengajar harian, materi pembelajaran, dan rekapitulasi kehadiran siswa di {tenantName || ""}.
           </p>
         </div>
-        <SchoolMultiFilter
-          schools={connectedSchools}
-          selectedIds={selectedSchoolIds}
-          onChange={setSelectedSchoolIds}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportData}
+            className="h-9 gap-1.5 font-medium border-border/80 hover:bg-accent"
+          >
+            <Download className="h-4 w-4 text-primary" />
+            <span>Ekspor Excel / CSV</span>
+            {!canExport && (
+              <Badge variant="secondary" className="ms-1 py-0 px-1 text-[10px] font-semibold bg-primary/10 text-primary">
+                PRO
+              </Badge>
+            )}
+          </Button>
+          <SchoolMultiFilter
+            schools={connectedSchools}
+            selectedIds={selectedSchoolIds}
+            onChange={setSelectedSchoolIds}
+          />
+        </div>
       </div>
 
       {/* Ringkasan Statistik */}
@@ -435,6 +522,55 @@ export function JournalLogsView({
             </Button>
             <Button variant="destructive" size="sm" onClick={handleDeleteJournal} disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="me-2 h-4 w-4 animate-spin" />} Hapus Jurnal
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL UPGRADE EKSPOR DATA (UNTUK PAKET GRATIS) */}
+      <Dialog open={isExportUpgradeModalOpen} onOpenChange={setIsExportUpgradeModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-3">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <DialogTitle className="text-center text-lg font-bold">
+              Tingkatkan ke Pro untuk Ekspor Data
+            </DialogTitle>
+            <DialogDescription className="text-center text-xs text-muted-foreground mt-1">
+              Fitur unduh rekapitulasi data jurnal mengajar ke format <strong>Excel & CSV</strong> tersedia mulai dari paket <strong>Pro</strong> dan <strong>Ultra</strong>.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="p-3 my-2 rounded-lg bg-muted/50 border text-xs space-y-2">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+              <span>Ekspor entri jurnal lengkap: materi, jam mengajar, dan absensi</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+              <span>Buka langsung di Microsoft Excel, Google Sheets, atau Calc</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+              <span>Kapasitas hingga 50 guru dan kontrol 2 sekolah</span>
+            </div>
+          </div>
+
+          <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              onClick={() => setIsExportUpgradeModalOpen(false)}
+            >
+              Nanti Saja
+            </Button>
+            <Button asChild size="sm" className="w-full sm:w-auto">
+              <Link href={`/${tenantSlug}/pricing`}>
+                <Sparkles className="me-1.5 h-3.5 w-3.5" />
+                Lihat Paket Langganan
+              </Link>
             </Button>
           </DialogFooter>
         </DialogContent>

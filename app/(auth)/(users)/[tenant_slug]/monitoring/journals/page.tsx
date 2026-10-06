@@ -18,6 +18,7 @@ export default async function JournalLogsPage({ params }: PageProps) {
       connectedSchools={data.connectedSchools}
       journals={data.journals}
       stats={data.stats}
+      canExport={data.canExport}
     />
   );
 }
