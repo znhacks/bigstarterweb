@@ -54,7 +54,7 @@ export function printInvoiceDocument({
   const prepaidLabel = labels.prepaidService || "Layanan Prabayar";
   const dateLabel = labels.date || "Tanggal";
   const billedToLabel = labels.billedTo || "DITAGIHKAN KE:";
-  const orgIdLabel = labels.orgId || "ID Organisasi";
+  const orgIdLabel = labels.orgId || "ID Sekolah";
   const paymentMethodLabel = labels.paymentMethod || "METODE PEMBAYARAN:";
   const provider = invoice.provider ? invoice.provider.toUpperCase() : "GATEWAY PAYMENT";
   const refIdLabel = labels.refId || "Ref ID";

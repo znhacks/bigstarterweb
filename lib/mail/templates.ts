@@ -12,9 +12,9 @@ export const emailTranslations = {
   },
   "Bahasa Indonesia": {
     subject: "Undangan bergabung ke ",
-    title: "Undangan Organisasi",
+    title: "Undangan Sekolah",
     salutation: "Halo,",
-    body: "Anda telah diundang untuk bergabung dengan organisasi <strong style='color: #000;'>{orgName}</strong> sebagai <strong style='color: #000;'>{role}</strong>.",
+    body: "Anda telah diundang untuk bergabung dengan sekolah <strong style='color: #000;'>{orgName}</strong> sebagai <strong style='color: #000;'>{role}</strong>.",
     btn: "Terima Undangan & Gabung",
     ignore: "Jika Anda merasa tidak melakukan pendaftaran ini, abaikan email ini."
   },

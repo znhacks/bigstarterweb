@@ -43,7 +43,7 @@ const FIELD_LABEL_MAP: Record<string, string> = {
   catatan: "Catatan Khusus",
   address: "Alamat Fisik",
   max_teachers: "Batas Jumlah Guru",
-  tenant_id: "ID Organisasi",
+  tenant_id: "ID Sekolah",
   is_vpn: "Koneksi VPN atau Proxy",
   city: "Kota Terdeteksi",
   region: "Provinsi / Wilayah",
@@ -51,7 +51,7 @@ const FIELD_LABEL_MAP: Record<string, string> = {
   impossible_travel: "Deteksi Perpindahan Mustahil",
   impossible_travel_details: "Keterangan Anomali Lokasi",
   invited_by: "Diundang Oleh",
-  member_id: "ID Anggota",
+  member_id: "ID Pengurus",
   token: "Token Autorisasi"
 };
 
@@ -198,28 +198,28 @@ export function parseAuditForHumans(
       riskExplanation = "Menghapus catatan kehadiran siswa dan histori pembelajaran yang telah terdokumentasi.";
     }
   } else if (normAction.includes("MEMBER_INVITED") || normAction.includes("INVITATION_CREATED")) {
-    actionLabel = "Undangan Anggota Organisasi";
+    actionLabel = "Undangan Pengurus Sekolah";
     const email = payload.email || "pengguna";
     const role = payload.role || "Member";
     summary = `Mengirimkan tautan undangan resmi ke alamat email ${email} untuk peran ${role}.`;
     if (riskLevel === "RENDAH") {
       riskLevel = "SEDANG";
-      riskExplanation = "Membuat kredensial izin baru untuk mengakses panel organisasi.";
+      riskExplanation = "Membuat kredensial izin baru untuk mengakses panel sekolah.";
     }
   } else if (normAction.includes("INVITATION_REVOKED") || normAction.includes("INVITATION_DELETED")) {
     actionLabel = "Pembatalan Undangan";
     summary = `Membatalkan tautan undangan keanggotaan untuk ${payload.email || "-"}.`;
     if (riskLevel === "RENDAH") riskLevel = "SEDANG";
   } else if (normAction.includes("MEMBER_REMOVED")) {
-    actionLabel = "Pencabutan Akses Anggota";
-    summary = `Menghapus anggota ${payload.email || entityId || "-"} dari keanggotaan organisasi.`;
+    actionLabel = "Pencabutan Akses Pengurus";
+    summary = `Menghapus pengurus ${payload.email || entityId || "-"} dari keanggotaan sekolah.`;
     if (riskLevel !== "KRITIS") {
       riskLevel = "TINGGI";
-      riskExplanation = "Mencabut seluruh hak kelola dan wewenang pengguna pada organisasi ini.";
+      riskExplanation = "Mencabut seluruh hak kelola dan wewenang pengguna pada sekolah ini.";
     }
   } else if (normAction.includes("MEMBER_ROLE_UPDATED")) {
     actionLabel = "Perubahan Hak Akses / Peran";
-    summary = `Mengubah hak akses anggota ${payload.email || "-"} menjadi tingkat ${payload.role || "-"}.`;
+    summary = `Mengubah hak akses pengurus ${payload.email || "-"} menjadi tingkat ${payload.role || "-"}.`;
     if (riskLevel === "RENDAH") {
       riskLevel = "SEDANG";
       riskExplanation = "Perubahan hak istimewa pengguna dapat memperluas atau mempersempit akses data sensitif.";

@@ -167,7 +167,7 @@ export function CreateTenantForm({ hasExistingTenant = false }: { hasExistingTen
           <Alert className="rounded-xl border-amber-500/20 bg-amber-500/10 text-amber-600 mb-4 py-2">
             <AlertCircle className="h-4 w-4 text-amber-600" />
             <AlertDescription className="text-xs font-medium">
-              Organisasi lebih dalam masa pengembangan
+              Penambahan sekolah dalam masa pengembangan
             </AlertDescription>
           </Alert>
         )}

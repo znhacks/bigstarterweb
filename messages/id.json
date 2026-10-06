@@ -33,20 +33,20 @@
       },
       "organization": {
         "general": {
-          "title": "Pengaturan Umum Organisasi",
-          "description": "Kelola pengaturan umum organisasi Anda."
+          "title": "Pengaturan Umum Sekolah",
+          "description": "Kelola pengaturan umum sekolah Anda."
         },
         "member": {
-          "title": "Kelola Anggota Organisasi",
-          "description": "Lihat dan kelola anggota, peran, serta undangan tertunda."
+          "title": "Kelola Pengurus Sekolah",
+          "description": "Lihat dan kelola pengurus, peran, serta undangan tertunda."
         },
         "billing": {
-          "title": "Kelola Paket Organisasi",
+          "title": "Kelola Paket Sekolah",
           "description": "Lihat detail paket Anda dan kelola penagihan."
         },
         "history-billing": {
-          "title": "Riwayat Pembayaran Organisasi",
-          "description": "Lihat riwayat pembayaran anda dan buat laporannya."
+          "title": "Riwayat Pembayaran Sekolah",
+          "description": "Lihat riwayat pembayaran Anda dan buat laporannya."
         }
       },
       "settings": {
@@ -96,11 +96,11 @@
       },
       "users": {
         "title": "Pengguna JM-Panel",
-        "description": "Kelola, lihat, dan awasi semua profil pengguna terdaftar dan keanggotaan organisasi."
+        "description": "Kelola, lihat, dan awasi semua profil pengguna terdaftar dan keanggotaan sekolah."
       },
       "organizations": {
-        "title": "Organisasi Superadmin",
-        "description": "Kelola dan awasi semua organisasi yang terdaftar, paket yang aktif, jumlah anggota, serta metadata."
+        "title": "Sekolah Superadmin",
+        "description": "Kelola dan awasi semua sekolah yang terdaftar, paket yang aktif, jumlah pengurus, serta metadata."
       },
       "billing": {
         "title": "Keuangan Superadmin",
@@ -165,10 +165,10 @@
     "loading": "Memuat...",
     "search": "Pencarian...",
     "account": "Akun",
-    "noorgfound": "Organisasi tidak ditemukan",
-    "notenant": "Tidak ada organisasi",
-    "neworg": "Organisasi baru",
-    "addneworg": "Buat Organisasi",
+    "noorgfound": "Sekolah tidak ditemukan",
+    "notenant": "Tidak ada sekolah",
+    "neworg": "Sekolah baru",
+    "addneworg": "Daftarkan / Gabung Sekolah",
     "more": "Lebih Banyak",
     "searchdialog": {
       "title": "Cari Perintah",
@@ -185,7 +185,7 @@
     },
     "restore": {
       "deletedUsers": "Pengguna terhapus",
-      "deletedOrgs": "Organisasi terhapus",
+      "deletedOrgs": "Sekolah terhapus",
       "desc": "Pulihkan data yang di-soft-delete. Data terkait masih utuh.",
       "empty": "Tidak ada untuk dipulihkan.",
       "deletedOn": "Dihapus",
@@ -253,45 +253,45 @@
       "orContinueWith": "atau lanjutkan dengan",
       "google": "Google",
       "github": "GitHub",
-      "successText": "Akun sukses dibuat! Kami telah mengirimkan link verifikasi ke email Anda. Silakan buka kotak masuk email Anda dan klik link tersebut untuk langsung bergabung ke organisasi.",
+      "successText": "Akun sukses dibuat! Kami telah mengirimkan link verifikasi ke email Anda. Silakan buka kotak masuk email Anda dan klik link tersebut untuk langsung bergabung ke sekolah.",
       "errorGoogle": "Gagal masuk menggunakan Google.",
       "errorDefault": "Terjadi kesalahan.",
       "country": "Negara",
       "selectCountry": "Pilih negara Anda",
       "countryNotFound": "Negara tidak ditemukan.",
       "registrationType": "Tipe Pendaftaran",
-      "optionCreateOrg": "Buat Organisasi",
-      "optionJoinOrg": "Gabung Organisasi",
-      "orgName": "Nama Organisasi",
-      "orgNamePlaceholder": "misal: PT Maju Bersama",
-      "inviteCode": "Kode Organisasi",
-      "inviteCodePlaceholder": "Masukkan kode organisasi",
-      "invalidInviteCode": "Kode atau token organisasi tidak valid atau tidak ditemukan.",
-      "orgNameRequired": "Nama organisasi minimal harus 2 karakter.",
-      "inviteCodeRequired": "Silakan masukkan kode atau token organisasi."
+      "optionCreateOrg": "Daftarkan Sekolah",
+      "optionJoinOrg": "Gabung Sekolah",
+      "orgName": "Nama Sekolah",
+      "orgNamePlaceholder": "misal: SMKN 11 Malang",
+      "inviteCode": "Kode / Slug Sekolah",
+      "inviteCodePlaceholder": "Masukkan kode atau nama sekolah",
+      "invalidInviteCode": "Kode atau nama sekolah tidak valid atau tidak ditemukan.",
+      "orgNameRequired": "Nama sekolah minimal harus 2 karakter.",
+      "inviteCodeRequired": "Silakan masukkan kode atau nama sekolah."
     },
     "create-tenant": {
       "title": "Satu langkah lagi!",
-      "desc": "Aplikasi mendeteksi Anda belum tergabung di organisasi mana pun. Silakan buat organisasi pertama Anda.",
+      "desc": "Aplikasi mendeteksi Anda belum terhubung ke sekolah mana pun. Silakan daftarkan atau gabung ke sekolah Anda.",
       "error": {
         "title": "Terjadi Kesalahan"
       },
-      "org-name": "Nama Organisasi",
-      "create": "Buat"
+      "org-name": "Nama Sekolah",
+      "create": "Daftarkan Sekolah"
     },
     "join": {
       "title": "Terima Undangan",
-      "desc": "Anda diundang untuk bergabung ke organisasi berikut:",
+      "desc": "Anda diundang untuk bergabung ke sekolah berikut:",
       "error": {
         "title": "Gagal Bergabung"
       },
-      "org": "Organisasi",
+      "org": "Sekolah",
       "your-role": "Peran Anda",
       "reject": "Tolak",
       "accept": "Terima",
       "loading": "Sedang Bergabung...",
-      "org-notfound": "Organisasi {{orgname}} tidak ditemukan.",
-      "alreadyjoin": "Anda sudah terdaftar sebagai anggota di organisasi {{orgname}}.",
+      "org-notfound": "Sekolah {{orgname}} tidak ditemukan.",
+      "alreadyjoin": "Anda sudah terdaftar sebagai pengurus di sekolah {{orgname}}.",
       "invalidinvite": "Undangan tidak valid atau role belum ditetapkan.",
       "failedprocess": "Gagal memproses pendaftaran bergabung.",
       "failedreject": "Gagal menolak undangan",
@@ -438,7 +438,7 @@
       "tasks": "Tugas",
       "settings": "Pengaturan",
       "account": "Akun",
-      "organization": "Organisasi",
+      "organization": "Sekolah",
       "billing": "Berlangganan",
       "pricing": "Paket Langganan",
       "manageBilling": "Kelola Langganan",
@@ -453,7 +453,7 @@
       "dashboard": "Dasbor",
       "users": "Pengguna",
       "roles": "Peran",
-      "organization": "Organisasi",
+      "organization": "Sekolah",
       "billing": "Penagihan",
       "plans": "Langganan",
       "coupons": "Kupon",
@@ -488,13 +488,13 @@
   "sidebar": {
     "dashboards": "Dashboard",
     "classic": "Dashboard Klasik",
-    "organization": "Organisasi",
+    "organization": "Sekolah",
     "general": "Umum",
-    "member": "Anggota",
+    "member": "Pengurus",
     "billing": "Berlangganan",
-    "newOrg": "Organisasi Baru",
-    "noOrg": "Tidak ada organisasi",
-    "loadingOrg": "Memuat org..."
+    "newOrg": "Sekolah Baru",
+    "noOrg": "Tidak ada sekolah",
+    "loadingOrg": "Memuat sekolah..."
   },
   "userMenu": {
     "upgrade": "Upgrade ke Pro",
@@ -505,44 +505,44 @@
     "credits": "Kredit"
   },
   "organization": {
-    "title": "Pengaturan Organisasi",
-    "subtitle": "Kelola organisasi, Anggota dan berlangganan untuk organisasi anda",
+    "title": "Pengaturan Sekolah",
+    "subtitle": "Kelola sekolah, pengurus, dan paket langganan sekolah Anda",
     "menu": {
       "general": "Umum",
-      "member": "Anggota",
+      "member": "Pengurus",
       "billing": "Berlangganan",
       "history-billing": "Riwayat Pembayaran",
       "appearance": "Tampilan"
     },
     "organization-general": {
       "readOnlyTitle": "Mode Baca Saja",
-      "readOnlyDesc": "Anda masuk sebagai anggota (**Member**). Anda hanya diizinkan untuk melihat pengaturan organisasi dan tidak memiliki hak akses untuk memodifikasinya.",
+      "readOnlyDesc": "Anda masuk sebagai pengurus (**Member**). Anda hanya diizinkan untuk melihat pengaturan sekolah dan tidak memiliki hak akses untuk memodifikasinya.",
       "logo": {
-        "title": "Logo Organisasi",
-        "desc": "Unggah logo untuk organisasi Anda."
+        "title": "Logo Sekolah",
+        "desc": "Unggah logo untuk sekolah Anda."
       },
       "name": {
-        "title": "Nama Organisasi"
+        "title": "Nama Sekolah"
       },
       "delete": {
-        "title": "Hapus organisasi",
-        "desc": "Hapus organisasi Anda secara permanen. Setelah dihapus, data tidak dapat dikembalikan.",
+        "title": "Hapus sekolah",
+        "desc": "Hapus sekolah Anda secara permanen. Setelah dihapus, data tidak dapat dikembalikan.",
         "btn": "Hapus",
         "dialogTitle": "Apakah Anda benar-benar yakin?",
-        "dialogDesc": "Tindakan ini akan menghapus organisasi {orgName} beserta seluruh data relasi keanggotaan dan paket berlangganannya. Tindakan ini tidak dapat dibatalkan."
+        "dialogDesc": "Tindakan ini akan menghapus sekolah {orgName} beserta seluruh data relasi keanggotaan dan paket berlangganannya. Tindakan ini tidak dapat dibatalkan."
       },
       "alerts": {
-        "successLogo": "Logo organisasi berhasil diperbarui di database.",
-        "successName": "Nama organisasi berhasil diperbarui.",
-        "successDelete": "Organisasi berhasil dihapus secara permanen.",
-        "errorLoad": "Gagal memuat rincian dan hak akses organisasi."
+        "successLogo": "Logo sekolah berhasil diperbarui di database.",
+        "successName": "Nama sekolah berhasil diperbarui.",
+        "successDelete": "Sekolah berhasil dihapus secara permanen.",
+        "errorLoad": "Gagal memuat rincian dan hak akses sekolah."
       },
       "description": "Deskripsi",
-      "descriptionDesc": "Deskripsi singkat tentang organisasi Anda",
+      "descriptionDesc": "Deskripsi singkat tentang sekolah Anda",
       "website": "Situs Web",
-      "websiteDesc": "URL situs web organisasi (https://...)",
+      "websiteDesc": "URL situs web sekolah (https://...)",
       "contactTitle": "Alamat & Kontak",
-      "contactDesc": "Kontak bisnis & alamat penagihan.",
+      "contactDesc": "Kontak sekolah & alamat penagihan.",
       "businessEmail": "Email Bisnis",
       "phoneNumber": "Nomor Telepon",
       "taxId": "NPWP/Pajak",
@@ -553,28 +553,28 @@
       "stateProvince": "Provinsi",
       "postalCode": "Kode Pos",
       "saveAdditional": "Simpan Detail",
-      "successAdditional": "Detail organisasi diperbarui.",
+      "successAdditional": "Detail sekolah diperbarui.",
       "currencyLabel": "Mata Uang"
     },
     "organization-member": {
-      "title": "Kelola Anggota",
-      "subTitle": "Lihat dan kelola anggota, peran, serta undangan tertunda.",
-      "limit": "Limit: {count} / {max} Anggota",
+      "title": "Kelola Pengurus",
+      "subTitle": "Lihat dan kelola pengurus, peran, serta undangan tertunda.",
+      "limit": "Limit: {count} / {max} Pengurus",
       "tabs": {
-        "active": "Anggota aktif",
+        "active": "Pengurus aktif",
         "pending": "Undangan tertunda"
       },
       "placeholders": {
-        "noActive": "Tidak ada anggota aktif ditemukan.",
+        "noActive": "Tidak ada pengurus aktif ditemukan.",
         "noPending": "Tidak ada undangan tertunda ditemukan.",
         "invitedTo": "Diundang sebagai",
         "statusPending": "Tertunda"
       },
       "inviteCard": {
-        "title": "Undang anggota",
-        "desc": "Tambahkan seseorang ke organisasi Anda dengan mengirimkan email undangan dan menetapkan peran mereka.",
-        "limitAlertTitle": "Batas Kuota Anggota Tercapai",
-        "limitAlertDesc": "Batas maksimal {max} anggota telah tercapai. Silakan upgrade paket Anda di menu Billing untuk menambah kuota.",
+        "title": "Undang pengurus",
+        "desc": "Tambahkan pengurus ke sekolah Anda dengan mengirimkan email undangan dan menetapkan peran mereka.",
+        "limitAlertTitle": "Batas Kuota Pengurus Tercapai",
+        "limitAlertDesc": "Batas maksimal {max} pengurus telah tercapai. Silakan upgrade paket Anda di menu Berlangganan untuk menambah kuota.",
         "email": "Email",
         "role": "Peran",
         "selectRole": "Pilih Peran",
@@ -583,13 +583,13 @@
       },
       "dialogDelete": {
         "title": "Apakah Anda benar-benar yakin?",
-        "desc": "Tindakan ini akan menghapus {name} ({email}) dari organisasi. Mereka tidak akan memiliki akses lagi ke workspace ini.",
+        "desc": "Tindakan ini akan menghapus {name} ({email}) dari sekolah. Mereka tidak akan memiliki akses lagi ke panel sekolah ini.",
         "btnCancel": "Batal",
         "btnRemove": "Hapus"
       },
       "alerts": {
-        "roleUpdated": "Role anggota berhasil diperbarui.",
-        "memberRemoved": "Anggota berhasil dihapus dari organisasi.",
+        "roleUpdated": "Role pengurus berhasil diperbarui.",
+        "memberRemoved": "Pengurus berhasil dihapus dari sekolah.",
         "inviteCancelled": "Undangan berhasil ditarik kembali.",
         "inviteSent": "Undangan telah sukses dikirim ke {email}.",
         "errorInvite": "Gagal mengirim email undangan. Silakan periksa kredensial MailerSend Anda."
@@ -598,8 +598,8 @@
     "organization-billing": {
       "connectToGateway": "Menghubungkan ke gateway pembayaran...",
       "alert": {
-        "title": "Tidak Ada Organisasi Aktif",
-        "desc": "Silakan pilih organisasi dari bilah sisi kiri sebelum mengelola tagihan."
+        "title": "Tidak Ada Sekolah Aktif",
+        "desc": "Silakan pilih sekolah dari bilah sisi kiri sebelum mengelola tagihan."
       },
       "downgradeinfo": "Penurunan paket hanya dapat dilakukan setelah paket aktif Anda saat ini berakhir.",
       "loading": "Memverifikasi pembayaran Anda, mohon tunggu...",
@@ -653,7 +653,7 @@
         "prepaidService": "LAYANAN PRABAYAR",
         "date": "Tanggal",
         "billedTo": "Ditagih Kepada",
-        "orgId": "ID Organisasi",
+        "orgId": "ID Sekolah",
         "paymentMethod": "Metode Pembayaran",
         "paypalCheckout": "Checkout PayPal",
         "refId": "ID Referensi",
@@ -680,7 +680,7 @@
       "dialogRefund": {
         "title": "Ajukan Pengembalian Dana",
         "desc": "Apakah Anda yakin ingin mengajukan pengembalian dana untuk paket {planName}?",
-        "warn1": "Setelah diajukan, akses premium organisasi Anda akan ditangguhkan sementara proses peninjauan berlangsung.",
+        "warn1": "Setelah diajukan, akses premium sekolah Anda akan ditangguhkan sementara proses peninjauan berlangsung.",
         "warn2": "*Proses peninjauan ini memakan waktu 1-3 hari kerja. Dana akan dikembalikan ke akun PayPal/Kartu Kredit yang digunakan saat transaksi."
       },
       "alerts": {
@@ -763,13 +763,13 @@
     "appearance": {
       "title": "Tampilan",
       "desc": "Sesuaikan tampilan aplikasi untuk Anda.",
-      "userDesc": "Preferensi tema pribadi Anda. Ini menimpa tema organisasi.",
-      "userHelp": "Tema Anda disimpan di profil dan mengikuti Anda di semua organisasi.",
-      "tenantTitle": "Tema Organisasi",
-      "tenantDesc": "Atur tema default untuk semua anggota organisasi ini. Anggota yang mengatur tema sendiri akan menggunakan temanya.",
-      "tenantHelp": "Tema ini berlaku untuk anggota yang belum menyesuaikan tampilannya sendiri.",
+      "userDesc": "Preferensi tema pribadi Anda. Ini menimpa tema sekolah.",
+      "userHelp": "Tema Anda disimpan di profil dan mengikuti Anda di semua sekolah.",
+      "tenantTitle": "Tema Sekolah",
+      "tenantDesc": "Atur tema default untuk semua pengurus sekolah ini. Pengurus yang mengatur tema sendiri akan menggunakan temanya.",
+      "tenantHelp": "Tema ini berlaku untuk pengurus yang belum menyesuaikan tampilannya sendiri.",
       "sourceUser": "Tema kustom Anda",
-      "sourceTenant": "Dari organisasi",
+      "sourceTenant": "Dari sekolah",
       "sourceDefault": "Default aplikasi",
       "preset": "Preset Warna",
       "radius": "Sudut Membulat",
@@ -782,7 +782,7 @@
   "superadmin": {
     "users": {
       "title": "Pengguna JM-Panel",
-      "desc": "Kelola, lihat, dan awasi semua profil pengguna terdaftar dan keanggotaan organisasi.",
+      "desc": "Kelola, lihat, dan awasi semua profil pengguna terdaftar dan keanggotaan sekolah.",
       "roles": {
         "superadmin": "Superadmin",
         "user": "Pengguna"
@@ -860,14 +860,14 @@
       "trash": "Sampah"
     },
     "organizations": {
-      "title": "Organisasi",
-      "detail": "Kelola dan awasi semua organisasi yang terdaftar, paket yang aktif, jumlah anggota, serta metadata.",
-      "detailSubtitle": "Informasi lengkap mengenai profil dan konfigurasi organisasi.",
+      "title": "Sekolah",
+      "detail": "Kelola dan awasi semua sekolah yang terdaftar, paket yang aktif, jumlah pengurus, serta metadata.",
+      "detailSubtitle": "Informasi lengkap mengenai profil dan konfigurasi sekolah.",
       "selected": "dipilih",
       "column": "Kolom",
       "table": {
         "name": "Nama",
-        "members": "Anggota",
+        "members": "Pengurus",
         "createdOn": "Dibuat pada",
         "plan": "Paket",
         "status": "Status",
@@ -876,14 +876,14 @@
         "rowsPerPage": "Baris per halaman"
       },
       "kpis": {
-        "total": "Total Organisasi",
+        "total": "Total Sekolah",
         "premium": "Langganan Premium",
-        "members": "Total Seluruh Anggota"
+        "members": "Total Seluruh Pengurus"
       },
-      "searchPlaceholder": "Cari organisasi berdasarkan nama...",
+      "searchPlaceholder": "Cari sekolah berdasarkan nama...",
       "placeholders": {
-        "noOrgs": "Organisasi tidak ditemukan.",
-        "members": "anggota",
+        "noOrgs": "Sekolah tidak ditemukan.",
+        "members": "pengurus",
         "createdOn": "Dibuat pada tanggal",
         "freeAccess": "Akses Gratis",
         "plan": "PAKET"
@@ -896,14 +896,14 @@
       },
       "dialogDelete": {
         "title": "Apakah Anda benar-benar yakin?",
-        "desc": "Tindakan ini akan menghapus organisasi {orgName} beserta seluruh data relasi langganan, transaksi, dan keanggotaan anggotanya secara permanen dari database. Tindakan ini tidak dapat dibatalkan."
+        "desc": "Tindakan ini akan menghapus sekolah {orgName} beserta seluruh data relasi langganan, transaksi, dan keanggotaan pengurusnya secara permanen dari database. Tindakan ini tidak dapat dibatalkan."
       },
       "alerts": {
-        "deletedTitle": "Organisasi Dihapus",
-        "deletedDesc": "Organisasi '{orgName}' beserta seluruh data relasi dan keanggotaannya berhasil dihapus dari database.",
+        "deletedTitle": "Sekolah Dihapus",
+        "deletedDesc": "Sekolah '{orgName}' beserta seluruh data relasi dan keanggotaannya berhasil dihapus dari database.",
         "failed": {
           "title": "Penghapusan Gagal",
-          "desc": "Gagal menghapus organisasi."
+          "desc": "Gagal menghapus sekolah."
         },
         "failedLength": {
           "title": "Penghapusan Gagal",
@@ -911,7 +911,7 @@
         },
         "successDelete": {
           "title": "Data Dihapus",
-          "desc": "{deletedSize} organisasi berhasil dihapus."
+          "desc": "{deletedSize} sekolah berhasil dihapus."
         }
       }
     },
@@ -1022,7 +1022,7 @@
     },
     "roles": {
       "title": "Role & Permission",
-      "desc": "Tetapkan role dan permission yang diberikan tiap role ke seluruh organisasi.",
+      "desc": "Tetapkan role dan permission yang diberikan tiap role ke seluruh sekolah.",
       "new": {
         "title": "Role Baru",
         "desc": "Konfigurasikan peran sistem baru",
@@ -1135,7 +1135,7 @@
         "unlimited": "Tak Terbatas",
         "coupon-users": "Pengguna Kupon",
         "nousage": "Belum ada tenant yang menggunakan kupon ini.",
-        "tenantName": "Nama Organisasi",
+        "tenantName": "Nama Sekolah",
         "redeemedAt": "Tanggal Penukaran"
       }
     },

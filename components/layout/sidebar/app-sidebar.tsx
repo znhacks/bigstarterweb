@@ -396,7 +396,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           setDropdownOpen(false);
                         }}>
                         <Plus className="size-4" />
-                        <span>{organizations.length > 0 ? "Gabung Organisasi" : t("common.neworg")}</span>
+                        <span>{organizations.length > 0 ? "Gabung Sekolah" : t("common.neworg")}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

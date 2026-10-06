@@ -15,8 +15,16 @@ import {
   School,
   FileText,
   Download,
-  Sparkles
+  Sparkles,
+  ChevronDown,
+  FileSpreadsheet
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem
+} from "@/components/ui/dropdown-menu";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -128,7 +136,57 @@ export function JournalLogsView({
 
   const [isExportUpgradeModalOpen, setIsExportUpgradeModalOpen] = React.useState(false);
 
-  const handleExportData = () => {
+  // Bersihkan UUID kotor dari nama sekolah (contoh: "SMKN 11 Malang (e547da27-eb55-4cd1-ab7d-36d04c5685da)" -> "SMKN 11 Malang")
+  const cleanSchoolName = (schoolStr: string) => {
+    if (!schoolStr) return "-";
+    return schoolStr
+      .replace(/\s*\([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\)/g, "")
+      .replace(/\s*\{[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\}/g, "")
+      .trim() || "-";
+  };
+
+  const formatStatusText = (st: string) => {
+    const s = (st || "").toLowerCase();
+    if (s === "terverifikasi" || s === "verified") return "Terverifikasi";
+    if (s === "pending") return "Menunggu Verifikasi";
+    if (s === "draf" || s === "draft") return "Draf";
+    if (s === "rejected" || s === "ditolak") return "Ditolak";
+    return st || "-";
+  };
+
+  const formatTeacherAttendanceText = (st: string) => {
+    const s = (st || "").toUpperCase();
+    if (s === "HADIR") return "Hadir";
+    if (s === "IZIN") return "Izin";
+    if (s === "SAKIT") return "Sakit";
+    if (s === "TIDAK_HADIR" || s === "ALPA") return "Tidak Hadir";
+    return st ? st.charAt(0).toUpperCase() + st.slice(1).toLowerCase() : "Hadir";
+  };
+
+  const formatDateText = (dateStr: string) => {
+    if (!dateStr) return "-";
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    } catch {
+      return dateStr;
+    }
+  };
+
+  const sanitizeText = (val: any) => {
+    if (val === null || val === undefined) return "-";
+    return String(val)
+      .replace(/[\r\n]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim() || "-";
+  };
+
+  // Ekspor ke format Microsoft Excel (.xls) berpenampilan tabel profesional, warna header, dan auto-lebar kolom
+  const exportToExcel = () => {
     if (!canExport) {
       setIsExportUpgradeModalOpen(true);
       return;
@@ -139,8 +197,134 @@ export function JournalLogsView({
       return;
     }
 
-    // Header kolom ekspor
+    const dateStr = new Date().toISOString().split("T")[0];
+    const fileName = `rekap-jurnal-${tenantSlug}-${dateStr}.xls`;
+
+    const rowsHtml = filteredJournals.map((j, idx) => {
+      const sick = Number(j.sick_count) || 0;
+      const perm = Number(j.permission_count) || 0;
+      const alpha = Number(j.alpha_count) || 0;
+      const totalAbsent = sick + perm + alpha;
+      const statusText = formatStatusText(j.status);
+
+      let badgeStyle = "background-color: #F1F5F9; color: #475569;";
+      if (statusText === "Terverifikasi") {
+        badgeStyle = "background-color: #DCFCE7; color: #166534; font-weight: bold;";
+      } else if (statusText === "Menunggu Verifikasi") {
+        badgeStyle = "background-color: #FEF3C7; color: #92400E; font-weight: bold;";
+      } else if (statusText === "Ditolak") {
+        badgeStyle = "background-color: #FEE2E2; color: #991B1B; font-weight: bold;";
+      }
+
+      const noteText = sanitizeText(j.note);
+      const schoolText = cleanSchoolName(j.school_code);
+
+      return `
+        <tr>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center; mso-number-format: '0';">${idx + 1}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center; mso-number-format: '\\@';">${formatDateText(j.teaching_date)}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center;">Jam Ke-${j.teaching_hour || 1}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px;">${sanitizeText(j.teacher_name)}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center;">${sanitizeText(j.class_name)}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px;">${sanitizeText(j.subject)}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px;">${sanitizeText(j.topic)}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center;">${formatTeacherAttendanceText(j.teacher_attendance_status)}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center; mso-number-format: '0';">${sick}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center; mso-number-format: '0';">${perm}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center; mso-number-format: '0';">${alpha}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center; font-weight: bold; mso-number-format: '0';">${totalAbsent}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px;">${noteText}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px; text-align: center; ${badgeStyle}">${statusText}</td>
+          <td style="border: 1px solid #CBD5E1; padding: 7px;">${schoolText}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const excelHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
+        <!--[if gte mso 9]>
+        <xml>
+          <x:ExcelWorkbook>
+            <x:ExcelWorksheets>
+              <x:ExcelWorksheet>
+                <x:Name>Rekap Jurnal</x:Name>
+                <x:WorksheetOptions>
+                  <x:DisplayGridlines/>
+                </x:WorksheetOptions>
+              </x:ExcelWorksheet>
+            </x:ExcelWorksheets>
+          </x:ExcelWorkbook>
+        </xml>
+        <![endif]-->
+        <style>
+          body { font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #1E293B; }
+          table { border-collapse: collapse; width: 100%; }
+          th { background-color: #1E3A8A; color: #FFFFFF; font-weight: bold; border: 1px solid #64748B; padding: 10px 8px; text-align: center; vertical-align: middle; }
+          td { border: 1px solid #CBD5E1; padding: 7px 8px; vertical-align: middle; }
+        </style>
+      </head>
+      <body>
+        <div style="margin-bottom: 16px;">
+          <h2 style="margin: 0; color: #1E3A8A;">REKAPITULASI JURNAL PEMBELAJARAN GURU</h2>
+          <p style="margin: 4px 0 0 0; color: #64748B; font-size: 10pt;">
+            Sekolah: <strong>${tenantName || "-"}</strong> &nbsp;|&nbsp; Tanggal Unduh: <strong>${dateStr}</strong> &nbsp;|&nbsp; Total Entri: <strong>${filteredJournals.length} Jurnal</strong>
+          </p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 45px;">No</th>
+              <th style="width: 110px;">Tanggal</th>
+              <th style="width: 90px;">Jam Ke</th>
+              <th style="width: 170px;">Guru Pengajar</th>
+              <th style="width: 110px;">Kelas</th>
+              <th style="width: 160px;">Mata Pelajaran</th>
+              <th style="width: 240px;">Materi / Topik</th>
+              <th style="width: 110px;">Kehadiran Guru</th>
+              <th style="width: 70px;">Siswa Sakit</th>
+              <th style="width: 70px;">Siswa Izin</th>
+              <th style="width: 70px;">Siswa Alpa</th>
+              <th style="width: 85px;">Total Absen</th>
+              <th style="width: 220px;">Catatan</th>
+              <th style="width: 130px;">Status Verifikasi</th>
+              <th style="width: 180px;">Nama Sekolah</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(["\uFEFF" + excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  // Ekspor ke format CSV (.csv) bersih dan tidak berantakan
+  const exportToCsv = () => {
+    if (!canExport) {
+      setIsExportUpgradeModalOpen(true);
+      return;
+    }
+
+    if (filteredJournals.length === 0) {
+      alert("Tidak ada data jurnal untuk diekspor.");
+      return;
+    }
+
     const headers = [
+      "No",
       "Tanggal",
       "Jam Ke",
       "Guru Pengajar",
@@ -148,39 +332,52 @@ export function JournalLogsView({
       "Mata Pelajaran",
       "Materi / Topik",
       "Status Kehadiran Guru",
-      "Sakit",
-      "Izin",
-      "Alpa",
+      "Siswa Sakit",
+      "Siswa Izin",
+      "Siswa Alpa",
+      "Total Absen",
       "Catatan",
       "Status Verifikasi",
-      "Kode Sekolah"
+      "Nama Sekolah"
     ];
 
-    const escapeCsv = (str: any) => {
-      const val = str === null || str === undefined ? "" : String(str);
-      if (val.includes(",") || val.includes('"') || val.includes("\n") || val.includes("\r")) {
-        return `"${val.replace(/"/g, '""')}"`;
-      }
-      return val;
+    const escapeCsv = (val: any) => {
+      const clean = sanitizeText(val);
+      return `"${clean.replace(/"/g, '""')}"`;
     };
 
-    const rows = filteredJournals.map((j) => [
-      escapeCsv(j.teaching_date),
-      escapeCsv(j.teaching_hour),
-      escapeCsv(j.teacher_name),
-      escapeCsv(j.class_name),
-      escapeCsv(j.subject),
-      escapeCsv(j.topic),
-      escapeCsv(j.teacher_attendance_status),
-      escapeCsv(j.sick_count),
-      escapeCsv(j.permission_count),
-      escapeCsv(j.alpha_count),
-      escapeCsv(j.note),
-      escapeCsv(j.status),
-      escapeCsv(j.school_code)
-    ]);
+    const delimiter = ";";
+    const headerRow = headers.map((h) => `"${h}"`).join(delimiter);
 
-    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+    const rows = filteredJournals.map((j, idx) => {
+      const sick = Number(j.sick_count) || 0;
+      const perm = Number(j.permission_count) || 0;
+      const alpha = Number(j.alpha_count) || 0;
+      const totalAbsent = sick + perm + alpha;
+
+      // Agar tanggal tidak menjadi '########' saat dibuka di Excel, diformat sebagai formula teks
+      const dateCell = `="${formatDateText(j.teaching_date)}"`;
+
+      return [
+        `"${idx + 1}"`,
+        dateCell,
+        escapeCsv(`Jam Ke-${j.teaching_hour || 1}`),
+        escapeCsv(j.teacher_name),
+        escapeCsv(j.class_name),
+        escapeCsv(j.subject),
+        escapeCsv(j.topic),
+        escapeCsv(formatTeacherAttendanceText(j.teacher_attendance_status)),
+        `"${sick}"`,
+        `"${perm}"`,
+        `"${alpha}"`,
+        `"${totalAbsent}"`,
+        escapeCsv(j.note),
+        escapeCsv(formatStatusText(j.status)),
+        escapeCsv(cleanSchoolName(j.school_code))
+      ].join(delimiter);
+    });
+
+    const csvContent = "\uFEFFsep=;\r\n" + [headerRow, ...rows].join("\r\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -237,20 +434,46 @@ export function JournalLogsView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportData}
-            className="h-9 gap-1.5 font-medium border-border/80 hover:bg-accent"
-          >
-            <Download className="h-4 w-4 text-primary" />
-            <span>Ekspor Excel / CSV</span>
-            {!canExport && (
-              <Badge variant="secondary" className="ms-1 py-0 px-1 text-[10px] font-semibold bg-primary/10 text-primary">
-                PRO
-              </Badge>
-            )}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 gap-1.5 font-medium border-border/80 hover:bg-accent"
+              >
+                <Download className="h-4 w-4 text-primary" />
+                <span>Ekspor Data</span>
+                {!canExport && (
+                  <Badge variant="secondary" className="ms-1 py-0 px-1 text-[10px] font-semibold bg-primary/10 text-primary">
+                    PRO
+                  </Badge>
+                )}
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground ml-0.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuItem
+                onClick={exportToExcel}
+                className="cursor-pointer gap-2.5 py-2.5"
+              >
+                <FileSpreadsheet className="h-4 w-4 text-emerald-600 shrink-0" />
+                <div className="flex flex-col">
+                  <span className="font-medium text-xs">Microsoft Excel (.xls)</span>
+                  <span className="text-[10px] text-muted-foreground">Tampilan tabel rapi, berwarna & auto-lebar</span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={exportToCsv}
+                className="cursor-pointer gap-2.5 py-2.5"
+              >
+                <FileText className="h-4 w-4 text-blue-600 shrink-0" />
+                <div className="flex flex-col">
+                  <span className="font-medium text-xs">File CSV (.csv)</span>
+                  <span className="text-[10px] text-muted-foreground">Format data standar delimiter titik koma</span>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <SchoolMultiFilter
             schools={connectedSchools}
             selectedIds={selectedSchoolIds}
@@ -538,7 +761,7 @@ export function JournalLogsView({
               Tingkatkan ke Pro untuk Ekspor Data
             </DialogTitle>
             <DialogDescription className="text-center text-xs text-muted-foreground mt-1">
-              Fitur unduh rekapitulasi data jurnal mengajar ke format <strong>Excel & CSV</strong> tersedia mulai dari paket <strong>Pro</strong> dan <strong>Ultra</strong>.
+              Fitur unduh rekapitulasi data jurnal mengajar ke format <strong>CSV</strong> tersedia mulai dari paket <strong>Pro</strong> dan <strong>Ultra</strong>.
             </DialogDescription>
           </DialogHeader>
 

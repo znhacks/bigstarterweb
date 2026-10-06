@@ -19,7 +19,7 @@ export const VIRTUAL_PLANS_CONFIG = {
         id: [
           "Kontrol 1 sekolah",
           "30 Guru di Jurnal Mengajarku",
-          "1 Pengguna Admin",
+          "1 Pengurus sekolah",
           "Kode aktivasi tier Gratis"
         ],
         ar: [
@@ -45,13 +45,13 @@ export const VIRTUAL_PLANS_CONFIG = {
         en: [
           "Unlimited schools control",
           "Custom teacher capacity",
-          "Unlimited organization users",
+          "Unlimited school administrators",
           "Custom activation codes & licensing"
         ],
         id: [
           "Kontrol sekolah tanpa batas",
           "Kapasitas guru kustom",
-          "Pengguna organisasi tanpa batas",
+          "Pengurus sekolah tanpa batas",
           "Kode aktivasi kustom & lisensi khusus"
         ],
         ar: [
