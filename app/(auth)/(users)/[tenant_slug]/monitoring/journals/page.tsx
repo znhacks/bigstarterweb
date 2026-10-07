@@ -1,5 +1,7 @@
 import { getJournalLogsData } from "./actions";
 import { JournalLogsView } from "./view";
+import { requirePermission } from "@/lib/auth";
+import { PERMISSIONS } from "@/modules/rbac/shared";
 
 interface PageProps {
   params: Promise<{
@@ -9,6 +11,7 @@ interface PageProps {
 
 export default async function JournalLogsPage({ params }: PageProps) {
   const { tenant_slug } = await params;
+  await requirePermission(PERMISSIONS.monitoringJournals, tenant_slug);
   const data = await getJournalLogsData(tenant_slug);
 
   return (
@@ -19,6 +22,7 @@ export default async function JournalLogsPage({ params }: PageProps) {
       journals={data.journals}
       stats={data.stats}
       canExport={data.canExport}
+      canManage={data.canManage}
     />
   );
 }

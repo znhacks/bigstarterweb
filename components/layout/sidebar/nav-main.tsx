@@ -361,9 +361,9 @@ export function NavMain() {
         const perms = (data.roles.role_permissions ?? [])
           .map((rp: any) => rp.permissions?.name)
           .filter((n: any): n is string => typeof n === "string") as PermissionName[];
-        setUserPermissions(perms.length > 0 ? perms : (Object.values(PERMISSIONS) as PermissionName[]));
+        setUserPermissions(perms);
       } else {
-        setUserPermissions(Object.values(PERMISSIONS) as PermissionName[]);
+        setUserPermissions([]);
       }
     } catch (error) {
       console.error("Gagal mendapatkan otoritas navigasi:", error);

@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
+import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
+import { PERMISSIONS, hasPermission } from "@/modules/rbac/shared";
+import { recordAuditLog } from "@/lib/audit";
 import crypto from "crypto";
 
 export type CodeTier = "free" | "pro" | "ultra";
@@ -17,24 +20,51 @@ function resolveTier(planId?: string | null): CodeTier | "enterprise" {
   return "free";
 }
 
+async function verifyActivationPermission(
+  supabase: any,
+  tenantSlug: string
+): Promise<{ user: any; tenant: any; authority: any; error?: string }> {
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { user: null, tenant: null, authority: null, error: "Tidak terautentikasi." };
+  }
+
+  const { data: tenant } = await (await tenantRepository(supabase))
+    .query()
+    .select("id, name, school_code")
+    .eq("slug", tenantSlug)
+    .maybeSingle();
+
+  if (!tenant) {
+    return { user, tenant: null, authority: null, error: "Sekolah / Organisasi tidak ditemukan." };
+  }
+
+  const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
+  if (!hasPermission(authority.permissions, PERMISSIONS.monitoringActivation) && !authority.isSuperadmin) {
+    return {
+      user,
+      tenant,
+      authority,
+      error: "Akses ditolak: Anda tidak memiliki izin untuk mengelola kode aktivasi sekolah."
+    };
+  }
+
+  return { user, tenant, authority };
+}
+
 export async function generateJurnalActivationCode(
   tenantSlug: string, 
   planType: CodeTier = "free"
 ): Promise<{ success: boolean; code?: string; error?: string }> {
   try {
     const supabase = await createClient();
-    const dbClient = supabaseAdmin || supabase;
-
-    // 1. Get tenant
-    const { data: tenant } = await (await tenantRepository(dbClient))
-      .query()
-      .select("id, name, school_code")
-      .eq("slug", tenantSlug)
-      .single();
-
-    if (!tenant) {
-      return { success: false, error: "Tenant not found." };
+    const { user, tenant, authority, error: authError } = await verifyActivationPermission(supabase, tenantSlug);
+    if (authError || !tenant) {
+      return { success: false, error: authError || "Izin ditolak." };
     }
+    const dbClient = supabaseAdmin || supabase;
 
     // 1.5 Cek langganan & batas kuota kode organisasi
     const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
@@ -235,16 +265,11 @@ export async function updateCodeTierAction(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient();
+    const { user, tenant, authority, error: authError } = await verifyActivationPermission(supabase, tenantSlug);
+    if (authError || !tenant) {
+      return { success: false, error: authError || "Izin ditolak." };
+    }
     const dbClient = supabaseAdmin || supabase;
-
-    // 1. Verifikasi tenant
-    const { data: tenant } = await (await tenantRepository(dbClient))
-      .query()
-      .select("id, school_code")
-      .eq("slug", tenantSlug)
-      .single();
-
-    if (!tenant) return { success: false, error: "Tenant tidak ditemukan." };
 
     const tenantCodes = tenant.school_code
       ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean)
@@ -331,18 +356,11 @@ export async function updateCodeTierAction(
 export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelete: string): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient();
-    const dbClient = supabaseAdmin || supabase;
-
-    // 1. Get tenant
-    const { data: tenant } = await (await tenantRepository(dbClient))
-      .query()
-      .select("id, school_code")
-      .eq("slug", tenantSlug)
-      .single();
-
-    if (!tenant) {
-      return { success: false, error: "Tenant not found." };
+    const { user, tenant, authority, error: authError } = await verifyActivationPermission(supabase, tenantSlug);
+    if (authError || !tenant) {
+      return { success: false, error: authError || "Izin ditolak." };
     }
+    const dbClient = supabaseAdmin || supabase;
 
     // 2. Putuskan hubungan di database Jurnal Mengajarku (kosongkan kodenya, JANGAN hapus sekolahnya!)
     await dbClient
@@ -387,6 +405,12 @@ export async function getSchoolDataAction(code: string) {
 
 export async function updateSchoolDataAction(code: string, payload: { name: string; address: string; phone: string; max_teachers: number }) {
   try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return { success: false, error: "Tidak terautentikasi." };
+    }
+
     const { data: school } = await supabaseAdmin
       .from("schools")
       .select("subscription_plan")

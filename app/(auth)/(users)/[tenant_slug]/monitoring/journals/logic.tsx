@@ -5,7 +5,7 @@ import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDataGrid, textCol, dateCol, actionCol } from "@/components/data-table";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Eye } from "lucide-react";
 import {
   type JournalLogItem,
   type UpdateJournalPayload,
@@ -13,7 +13,7 @@ import {
   deleteJournalAction
 } from "./actions";
 
-export function useJournalLogsLogic(tenantSlug: string, initialData: JournalLogItem[]) {
+export function useJournalLogsLogic(tenantSlug: string, initialData: JournalLogItem[], canManage: boolean = true) {
   const [journals, setJournals] = useState<JournalLogItem[]>(initialData);
   const [editingJournal, setEditingJournal] = useState<JournalLogItem | null>(null);
   const [deletingJournal, setDeletingJournal] = useState<JournalLogItem | null>(null);
@@ -104,27 +104,31 @@ export function useJournalLogsLogic(tenantSlug: string, initialData: JournalLogI
               variant="ghost"
               size="icon"
               className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              title={canManage ? "Edit Jurnal" : "Lihat Rincian"}
               onClick={(e) => {
                 e.stopPropagation();
                 setEditingJournal(row);
               }}>
-              <Pencil className="h-4 w-4" />
+              {canManage ? <Pencil className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-destructive hover:text-destructive/80 hover:bg-destructive/10"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDeletingJournal(row);
-              }}>
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            {canManage && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-destructive hover:text-destructive/80 hover:bg-destructive/10"
+                title="Hapus Jurnal"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeletingJournal(row);
+                }}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            )}
           </div>
         )
       })
     ],
-    []
+    [canManage]
   );
 
   const table = useDataGrid({ columns, data: journals });

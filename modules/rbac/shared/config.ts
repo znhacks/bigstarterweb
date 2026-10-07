@@ -20,23 +20,23 @@ export interface SyncResult {
 export const ROLE_DEFINITIONS: RoleDefinition[] = [
   {
     name: "Member",
-    label: "Member",
+    label: "Guru / Peninjau",
     hierarchy: 10,
-    description: "Read-only access + basic interactions (view billing).",
+    description: "Akses pemantauan jurnal mengajar & log aktivitas (hanya baca).",
     color: "bg-blue-500/10 text-blue-600"
   },
   {
     name: "Admin",
-    label: "Admin",
+    label: "Waka Kurikulum / Pengurus",
     hierarchy: 50,
-    description: "Operational writes: manage members, billing  -  cannot delete org.",
+    description: "Kelola jurnal guru, verifikasi, integrasi kode aktivasi, dan pengurus sekolah.",
     color: "bg-amber-500/10 text-amber-600"
   },
   {
     name: "Owner",
-    label: "Owner",
+    label: "Kepala Sekolah / Pemilik",
     hierarchy: 100,
-    description: "Full control including organization deletion. Untransferable top-level.",
+    description: "Kontrol penuh sekolah, paket langganan, dan kepemilikan utama.",
     color: "bg-emerald-500/10 text-emerald-600"
   }
 ];

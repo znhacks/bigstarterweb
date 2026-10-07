@@ -52,12 +52,12 @@ async function resolveTenantAuthority(
   supabase: SupabaseClient,
   userId: string,
   tenantId: string
-): Promise<{ permissions: string[] } | null> {
+): Promise<{ permissions: string[]; roleName?: string; hierarchy?: number } | null> {
   try {
     const { supabaseAdmin } = await import("@/lib/api/supabase-server");
     const { data } = await supabaseAdmin
       .from("memberships")
-      .select("role_id, roles ( role_permissions ( permissions ( name ) ) )")
+      .select("role_id, roles ( id, name, hierarchy_level, role_permissions ( permissions ( name ) ) )")
       .eq("user_id", userId)
       .eq("tenant_id", tenantId)
       .maybeSingle();
@@ -66,25 +66,33 @@ async function resolveTenantAuthority(
       const perms = (((data as any).roles.role_permissions as any[]) ?? [])
         .map((rp: any) => rp?.permissions?.name)
         .filter((n: any): n is string => typeof n === "string");
-      if (perms.length > 0) return { permissions: perms };
+      return {
+        permissions: perms,
+        roleName: (data.roles as any)?.name,
+        hierarchy: (data.roles as any)?.hierarchy_level
+      };
     }
   } catch {}
 
   const membershipRepo = await membershipRepository(supabase);
   const { data } = await membershipRepo
     .query()
-    .select("role_id, roles ( role_permissions ( permissions ( name ) ) )")
+    .select("role_id, roles ( id, name, hierarchy_level, role_permissions ( permissions ( name ) ) )")
     .eq("user_id", userId)
     .eq("tenant_id", tenantId)
     .maybeSingle();
 
-  if (!data) return { permissions: ALL_PERMISSIONS as unknown as string[] };
+  if (!data) return { permissions: [] };
   const role = (data as any).roles;
-  if (!role) return { permissions: ALL_PERMISSIONS as unknown as string[] };
+  if (!role) return { permissions: [] };
   const perms = ((role.role_permissions as any[]) ?? [])
     .map((rp: any) => rp?.permissions?.name)
     .filter((n: any): n is string => typeof n === "string");
-  return { permissions: perms.length > 0 ? perms : (ALL_PERMISSIONS as unknown as string[]) };
+  return {
+    permissions: perms,
+    roleName: role.name,
+    hierarchy: role.hierarchy_level
+  };
 }
 
 /**
@@ -116,18 +124,24 @@ export async function resolveTenantAuthorityFull(
 ): Promise<{
   permissions: string[];
   isSuperadmin: boolean;
+  roleName?: string;
+  hierarchy?: number;
 }> {
   const isSuperadmin = await isSystemSuperadmin(supabase, userId);
   if (isSuperadmin) {
     return {
       permissions: ALL_PERMISSIONS as unknown as string[],
-      isSuperadmin: true
+      isSuperadmin: true,
+      roleName: "Superadmin",
+      hierarchy: 999
     };
   }
   const authority = await resolveTenantAuthority(supabase, userId, tenantId);
   return {
     permissions: authority?.permissions ?? [],
-    isSuperadmin: false
+    isSuperadmin: false,
+    roleName: authority?.roleName,
+    hierarchy: authority?.hierarchy
   };
 }
 

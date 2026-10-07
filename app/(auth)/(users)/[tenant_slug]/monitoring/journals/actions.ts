@@ -65,6 +65,7 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
     totalClasses: number;
   };
   canExport: boolean;
+  canManage: boolean;
 }> {
   try {
     const supabase = await createClient();
@@ -84,7 +85,8 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
         connectedSchools: [],
         journals: [],
         stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 },
-        canExport: false
+        canExport: false,
+        canManage: false
       };
     }
 
@@ -138,6 +140,18 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
 
     const schoolCodes = Array.from(schoolCodeSet);
 
+    let canManage = false;
+    if (user && tenant) {
+      const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
+      canManage =
+        authority.isSuperadmin ||
+        (authority.hierarchy ?? 0) >= 50 ||
+        authority.roleName === "Admin" ||
+        authority.roleName === "Owner" ||
+        hasPermission(authority.permissions, PERMISSIONS.membersManage) ||
+        hasPermission(authority.permissions, PERMISSIONS.organizationUpdate);
+    }
+
     // 2. Cari data sekolah di DB Jurnal Mengajar berdasar `schoolCodes` (hanya yang terhubung)
     const { data: schools } = await jurnalMengajarSupabaseAdmin
       .from("schools")
@@ -175,7 +189,8 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
         connectedSchools: [],
         journals: [],
         stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 },
-        canExport
+        canExport,
+        canManage
       };
     }
 
@@ -264,7 +279,8 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
       connectedSchools,
       journals,
       stats: { totalJournals, verifiedJournals, totalClasses },
-      canExport
+      canExport,
+      canManage
     };
   } catch (error) {
     console.error("Failed to fetch journal logs from Jurnal Mengajar DB:", error);
@@ -274,7 +290,8 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
       connectedSchools: [],
       journals: [],
       stats: { totalJournals: 0, verifiedJournals: 0, totalClasses: 0 },
-      canExport: false
+      canExport: false,
+      canManage: false
     };
   }
 }
@@ -326,11 +343,19 @@ export async function updateJournalAction(
       .eq("slug", tenantSlug)
       .maybeSingle();
 
-    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+    if (!tenant) return { error: "Sekolah / Organisasi tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
-    if (!hasPermission(authority.permissions, PERMISSIONS.monitoringJournals)) {
-      return { error: "Akses ditolak: Anda tidak memiliki izin untuk mengubah jurnal." };
+    const canManage =
+      authority.isSuperadmin ||
+      (authority.hierarchy ?? 0) >= 50 ||
+      authority.roleName === "Admin" ||
+      authority.roleName === "Owner" ||
+      hasPermission(authority.permissions, PERMISSIONS.membersManage) ||
+      hasPermission(authority.permissions, PERMISSIONS.organizationUpdate);
+
+    if (!canManage) {
+      return { error: "Akses ditolak: Hanya Pengurus Sekolah (Admin/Owner) yang dapat mengubah data atau status jurnal." };
     }
 
     const statusDb =
@@ -397,11 +422,19 @@ export async function deleteJournalAction(
       .eq("slug", tenantSlug)
       .maybeSingle();
 
-    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+    if (!tenant) return { error: "Sekolah / Organisasi tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
-    if (!hasPermission(authority.permissions, PERMISSIONS.monitoringJournals)) {
-      return { error: "Akses ditolak: Anda tidak memiliki izin untuk menghapus jurnal." };
+    const canManage =
+      authority.isSuperadmin ||
+      (authority.hierarchy ?? 0) >= 50 ||
+      authority.roleName === "Admin" ||
+      authority.roleName === "Owner" ||
+      hasPermission(authority.permissions, PERMISSIONS.membersManage) ||
+      hasPermission(authority.permissions, PERMISSIONS.organizationUpdate);
+
+    if (!canManage) {
+      return { error: "Akses ditolak: Hanya Pengurus Sekolah (Admin/Owner) yang dapat menghapus data jurnal." };
     }
 
     const { error: delErr } = await jurnalMengajarSupabaseAdmin

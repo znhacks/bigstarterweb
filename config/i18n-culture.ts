@@ -36,7 +36,7 @@ export function getLocaleMeta(locale: string | undefined): LocaleMeta {
 
 export const FONTS = {
   inter: { variable: "--font-inter" },
-  arabic: { variable: "--font-arabic" }
+  arabic: { variable: "--font-inter" }
 } as const;
 
 export const DEFAULT_FONT = "inter";

@@ -66,6 +66,7 @@ interface ViewProps {
     totalClasses: number;
   };
   canExport?: boolean;
+  canManage?: boolean;
 }
 
 export function JournalLogsView({
@@ -74,7 +75,8 @@ export function JournalLogsView({
   connectedSchools = [],
   journals,
   stats,
-  canExport = false
+  canExport = false,
+  canManage = true
 }: ViewProps) {
   const params = useParams();
   const tenantSlug = (params?.tenant_slug as string) || "";
@@ -107,7 +109,7 @@ export function JournalLogsView({
     errorMsg,
     handleUpdateJournal,
     handleDeleteJournal
-  } = useJournalLogsLogic(tenantSlug, filteredJournals);
+  } = useJournalLogsLogic(tenantSlug, filteredJournals, canManage);
 
   // Form states untuk modal Edit Jurnal
   const [editDate, setEditDate] = React.useState("");
@@ -529,10 +531,12 @@ export function JournalLogsView({
           <form onSubmit={onSubmitEdit}>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
-                <FileText className="h-5 w-5 text-primary" /> Edit Jurnal Mengajar
+                <FileText className="h-5 w-5 text-primary" /> {canManage ? "Edit Jurnal Mengajar" : "Rincian Jurnal Mengajar"}
               </DialogTitle>
               <DialogDescription className="text-xs">
-                Perbarui rincian topik materi, jam mengajar, status verifikasi, dan rekapitulasi kehadiran siswa.
+                {canManage
+                  ? "Perbarui rincian topik materi, jam mengajar, status verifikasi, dan rekapitulasi kehadiran siswa."
+                  : "Rincian informasi jurnal pembelajaran guru dan absensi siswa."}
               </DialogDescription>
             </DialogHeader>
 
@@ -713,11 +717,13 @@ export function JournalLogsView({
 
             <DialogFooter className="mt-4 pt-2 border-t border-border/60">
               <Button type="button" variant="outline" size="sm" onClick={() => setEditingJournal(null)}>
-                Batal
+                {canManage ? "Batal" : "Tutup"}
               </Button>
-              <Button type="submit" size="sm" disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="me-2 h-4 w-4 animate-spin" />} Simpan Perubahan
-              </Button>
+              {canManage && (
+                <Button type="submit" size="sm" disabled={isSubmitting}>
+                  {isSubmitting && <Loader2 className="me-2 h-4 w-4 animate-spin" />} Simpan Perubahan
+                </Button>
+              )}
             </DialogFooter>
           </form>
         </DialogContent>

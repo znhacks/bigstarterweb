@@ -1,5 +1,7 @@
 import { getManageUsersData } from "./actions";
 import { ManageUsersView } from "./view";
+import { requirePermission } from "@/lib/auth";
+import { PERMISSIONS } from "@/modules/rbac/shared";
 
 interface PageProps {
   params: Promise<{
@@ -9,6 +11,7 @@ interface PageProps {
 
 export default async function ManageUsersPage({ params }: PageProps) {
   const { tenant_slug } = await params;
+  await requirePermission(PERMISSIONS.monitoringManageUsers, tenant_slug);
   const data = await getManageUsersData(tenant_slug);
 
   return (

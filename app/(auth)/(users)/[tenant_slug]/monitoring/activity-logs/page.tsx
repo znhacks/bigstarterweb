@@ -1,5 +1,7 @@
 import { getActivityLogsData } from "./actions";
 import { ActivityLogsView } from "./view";
+import { requirePermission } from "@/lib/auth";
+import { PERMISSIONS } from "@/modules/rbac/shared";
 
 interface PageProps {
   params: Promise<{
@@ -9,6 +11,7 @@ interface PageProps {
 
 export default async function ActivityLogsPage({ params }: PageProps) {
   const { tenant_slug } = await params;
+  await requirePermission(PERMISSIONS.monitoringActivityLogs, tenant_slug);
   const data = await getActivityLogsData(tenant_slug);
 
   return (
