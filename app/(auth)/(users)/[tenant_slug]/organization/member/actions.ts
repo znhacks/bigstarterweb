@@ -38,6 +38,18 @@ export async function changeMemberRoleAction(
       return { error: "Akses ditolak: butuh permission members.manage." };
     }
 
+    const { data: targetMembership } = await (await membershipRepository(supabase))
+      .query()
+      .select("id, user_id, role_id, roles(name)")
+      .eq("id", membershipId)
+      .maybeSingle();
+
+    if (!targetMembership) return { error: "Anggota tidak ditemukan." };
+
+    if (targetMembership.user_id === user.id) {
+      return { error: "Anda tidak dapat mengubah peran akun Anda sendiri." };
+    }
+
     const { data: role } = await (await roleRepository(supabase))
       .query()
       .select("id, name, role_permissions(permissions(name))")

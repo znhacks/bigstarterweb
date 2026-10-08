@@ -64,6 +64,7 @@ export function useOrganizationMembers() {
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [userPermissions, setUserPermissions] = useState<PermissionName[] | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
@@ -186,6 +187,7 @@ export function useOrganizationMembers() {
       data: { user }
     } = await supabase.auth.getUser();
     if (!user) return;
+    setCurrentUserId(user.id);
 
     const { data, error } = await (await membershipRepository(supabase))
       .query()
@@ -487,7 +489,9 @@ export function useOrganizationMembers() {
   const canRemove = hasPermission(userPermissions, PERMISSIONS.membersRemove);
   const assignableRoles = roles.filter((r) => canAssignRole(userPermissions, r.permissions));
 
-  const canManageMember = (m: Member) => canManage && canAssignRole(userPermissions, m.rolePermissions);
+  const canManageMember = (m: Member) =>
+    canManage && m.userId !== currentUserId && canAssignRole(userPermissions, m.rolePermissions);
+  const canRemoveMember = (m: Member) => canRemove && m.userId !== currentUserId;
 
   return {
     locale,
@@ -518,6 +522,7 @@ export function useOrganizationMembers() {
     isLimitReached,
     canInvite,
     canRemove,
+    canRemoveMember,
     assignableRoles,
     canManageMember,
     searchQuery,

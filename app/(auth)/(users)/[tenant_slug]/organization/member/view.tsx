@@ -80,6 +80,7 @@ export function OrganizationMembers() {
     isLimitReached,
     canInvite,
     canRemove,
+    canRemoveMember,
     assignableRoles,
     canManageMember,
     searchQuery,
@@ -390,7 +391,7 @@ export function OrganizationMembers() {
                                 </SelectContent>
                               </Select>
 
-                              {canRemove && (
+                              {canRemoveMember(member) && (
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
                                     <Button
