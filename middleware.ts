@@ -5,26 +5,15 @@ import { profileRepository } from "@/supabase/repositories/profiles";
 
 export async function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
+  const path = request.nextUrl.pathname;
 
-  // Forward cookie device ID & GPS geolokasi ke Request Headers
+  // Forward client metadata jika ada (tanpa memblokir alur request)
   const deviceId = request.cookies.get("jm_device_id")?.value;
   if (deviceId) {
     requestHeaders.set("x-device-id", deviceId);
   }
 
-  const geoLat = request.cookies.get("jm_geo_lat")?.value;
-  const geoLng = request.cookies.get("jm_geo_lng")?.value;
-  if (geoLat && geoLng) {
-    requestHeaders.set("x-geo-lat", geoLat);
-    requestHeaders.set("x-geo-lng", geoLng);
-  }
-
-  const geoCity = request.cookies.get("jm_geo_city")?.value;
-  const geoRegion = request.cookies.get("jm_geo_region")?.value;
-  if (geoCity) requestHeaders.set("x-geo-city", geoCity);
-  if (geoRegion) requestHeaders.set("x-geo-region", geoRegion);
-
-  requestHeaders.set("x-current-path", request.nextUrl.pathname);
+  requestHeaders.set("x-current-path", path);
 
   let response = NextResponse.next({
     request: {
@@ -74,7 +63,15 @@ export async function middleware(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     const url = request.nextUrl.clone();
-    const path = url.pathname;
+
+    // Rute API Publik & Webhooks
+    const isPublicApi =
+      path.startsWith("/api/public") ||
+      path.startsWith("/api/webhooks") ||
+      path.startsWith("/api/cron");
+
+    // Endpoint API dilindungi
+    const isProtectedApi = path.startsWith("/api/") && !isPublicApi;
 
     const isAuthPage =
       path.startsWith("/login") ||
@@ -83,7 +80,6 @@ export async function middleware(request: NextRequest) {
     const isRestorePage = path.startsWith("/restore");
     const isJoinPage = path.startsWith("/join");
     const isAuthCallback = path.startsWith("/auth/callback");
-    const isVerifySecurityPage = path.startsWith("/verify-security");
 
     // Rute default tujuan setelah login
     const DEFAULT_REDIRECT_ROUTE = "/";
@@ -97,6 +93,17 @@ export async function middleware(request: NextRequest) {
 
     // ALUR 1: JIKA USER BELUM LOGIN
     if (!user) {
+      // Tolak akses API terlindungi dengan 401 Unauthorized secara kaku
+      if (isProtectedApi) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Unauthorized: Token atau sesi autentikasi tidak valid"
+          },
+          { status: 401 }
+        );
+      }
+
       if (isJoinPage) {
         const nextTarget = encodeURIComponent(`${url.pathname}${url.search}`);
         url.pathname = "/register";
@@ -114,25 +121,28 @@ export async function middleware(request: NextRequest) {
       return response;
     }
 
-    // ALUR 2: USER SUDAH LOGIN  -  cek status akun (active/deleted/banned).
-    // Profile SENDIRI selalu bisa dibaca (policy profiles mengizinkan id=auth.uid()
-    // meski deleted/banned).
+    // ALUR 2: USER SUDAH LOGIN - cek status akun deterministik (active/deleted/banned)
     const profileRepo = await profileRepository(supabase);
     const { data: profile } = await profileRepo
       .query()
-      .select("status, banned_until, banned_reason, address_country, is_superadmin")
+      .select("status, banned_until, banned_reason, is_superadmin")
       .eq("id", user.id)
       .maybeSingle();
 
     const status = (profile as any)?.status ?? "active";
     const bannedUntil = (profile as any)?.banned_until ?? null;
-    const hasCountry = !!(profile as any)?.address_country;
     const isSuperadmin =
       (profile as any)?.is_superadmin === true ||
       user.app_metadata?.role === "superadmin";
 
-    // (a) SOFT-DELETED → arahkan ke /restore (kecuali route publik/restore/login).
+    // (a) SOFT-DELETED
     if (status === "deleted") {
+      if (isProtectedApi) {
+        return NextResponse.json(
+          { success: false, error: "Akun telah dinonaktifkan." },
+          { status: 403 }
+        );
+      }
       const allowed = isRestorePage || isAuthPage || isAuthCallback;
       if (!allowed) {
         url.pathname = "/restore";
@@ -142,17 +152,22 @@ export async function middleware(request: NextRequest) {
       return response;
     }
 
-    // (b) BANNED → blok akses app.
+    // (b) BANNED → blok akses app
     if (status === "banned") {
       const expired = bannedUntil ? new Date(bannedUntil).getTime() <= Date.now() : false;
       if (expired) {
-        // Lazy unban: ban kedaluwarsa → aktifkan kembali (RLS mengizinkan update sendiri).
+        // Lazy unban jika masa ban sudah lewat
         await profileRepo
           .query()
           .update({ status: "active", banned_until: null, banned_reason: null })
           .eq("id", user.id);
-        // lanjut sebagai active (di bawah)
       } else {
+        if (isProtectedApi) {
+          return NextResponse.json(
+            { success: false, error: "Akun Anda sedang ditangguhkan (banned)." },
+            { status: 403 }
+          );
+        }
         const allowed = isAuthPage || isAuthCallback;
         if (!allowed) {
           url.pathname = "/login";
@@ -163,11 +178,19 @@ export async function middleware(request: NextRequest) {
       }
     }
 
-    // Protect /superadmin routes from non-superadmins
-    if (path.startsWith("/superadmin") && !isSuperadmin) {
-      url.pathname = "/";
-      url.search = "";
-      return NextResponse.redirect(url);
+    // (c) RBAC: Protect /superadmin routes dari non-superadmin
+    if (path.startsWith("/superadmin") || path.startsWith("/api/superadmin")) {
+      if (!isSuperadmin) {
+        if (isProtectedApi) {
+          return NextResponse.json(
+            { success: false, error: "Forbidden: Hak akses superadmin diperlukan" },
+            { status: 403 }
+          );
+        }
+        url.pathname = "/";
+        url.search = "";
+        return NextResponse.redirect(url);
+      }
     }
 
     // Redirect Superadmin accessing root / or /dashboard to /superadmin/dashboard
@@ -177,47 +200,16 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // (c) ACTIVE  -  alur normal.
+    // Redirect user yang sudah login bila mengakses halaman auth
     if (isAuthPage) {
       url.pathname = isSuperadmin ? "/superadmin/dashboard" : DEFAULT_REDIRECT_ROUTE;
       url.search = "";
       return NextResponse.redirect(url);
     }
 
-    // LOCATION & DEVICE VERIFICATION GATE (Validasi koordinat numerik)
-    const geoLatCookie = request.cookies.get("jm_geo_lat")?.value;
-    const latNum = geoLatCookie ? parseFloat(geoLatCookie) : NaN;
-    const hasGeoVerification = !isNaN(latNum) && latNum >= -90 && latNum <= 90;
-    const isProtectedDashboard =
-      !isVerifySecurityPage &&
-      !isRestorePage &&
-      !isJoinPage &&
-      !isAuthPage &&
-      !isAuthCallback &&
-      !isPublicPage;
-
-    if (!hasGeoVerification && isProtectedDashboard) {
-      const nextTarget = encodeURIComponent(`${url.pathname}${url.search}`);
-      url.pathname = "/verify-security";
-      url.search = `?next=${nextTarget}`;
-      return NextResponse.redirect(url);
-    }
-
-    if (hasGeoVerification && isVerifySecurityPage) {
-      const nextParam = url.searchParams.get("next");
-      url.pathname = nextParam ? decodeURIComponent(nextParam) : (isSuperadmin ? "/superadmin/dashboard" : "/");
-      url.search = "";
-      return NextResponse.redirect(url);
-    }
-
-    // ONBOARDING GATE (Dilewati agar tidak terjebak loop pada rute yang tidak ada)
-
-    // ORGANIZATION GATE (Dilewati agar penanganan organisasi dikelola otoritatif oleh getUserTenants)
-
     return response;
   } catch (error) {
-    console.error("Middleware error caught safely:", error);
-    const path = request.nextUrl.pathname;
+    console.error("[Middleware] Security error caught safely:", error);
     const isPublic =
       path === "/" ||
       path.startsWith("/login") ||
@@ -227,18 +219,22 @@ export async function middleware(request: NextRequest) {
       path.startsWith("/terms-of-service");
 
     if (!isPublic) {
+      if (path.startsWith("/api/")) {
+        return NextResponse.json(
+          { success: false, error: "Terjadi kesalahan verifikasi autentikasi." },
+          { status: 401 }
+        );
+      }
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
       return NextResponse.redirect(loginUrl);
     }
     return response;
   }
-
-  return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!api|api-docs|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|css|js|map)$).*)"
+    "/((?!api-docs|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|css|js|map)$).*)"
   ]
 };

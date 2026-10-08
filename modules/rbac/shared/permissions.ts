@@ -48,46 +48,46 @@ export const PERMISSION_GROUPS: {
   label: string;
   names: PermissionName[];
 }[] = [
-  {
-    domain: "organization",
-    label: "Organization",
-    names: [
-      PERMISSIONS.organizationRead,
-      PERMISSIONS.organizationUpdate,
-      PERMISSIONS.organizationDelete
-    ]
-  },
-  {
-    domain: "members",
-    label: "Members",
-    names: [
-      PERMISSIONS.membersRead,
-      PERMISSIONS.membersInvite,
-      PERMISSIONS.membersManage,
-      PERMISSIONS.membersRemove
-    ]
-  },
-  {
-    domain: "monitoring",
-    label: "Monitoring",
-    names: [
-      PERMISSIONS.monitoringJournals,
-      PERMISSIONS.monitoringActivityLogs,
-      PERMISSIONS.monitoringManageUsers,
-      PERMISSIONS.monitoringActivation
-    ]
-  },
-  {
-    domain: "billing",
-    label: "Billing",
-    names: [PERMISSIONS.billingRead, PERMISSIONS.billingManage]
-  },
-  {
-    domain: "general",
-    label: "General",
-    names: [PERMISSIONS.dashboardView]
-  }
-];
+    {
+      domain: "organization",
+      label: "Organization",
+      names: [
+        PERMISSIONS.organizationRead,
+        PERMISSIONS.organizationUpdate,
+        PERMISSIONS.organizationDelete
+      ]
+    },
+    {
+      domain: "members",
+      label: "Members",
+      names: [
+        PERMISSIONS.membersRead,
+        PERMISSIONS.membersInvite,
+        PERMISSIONS.membersManage,
+        PERMISSIONS.membersRemove
+      ]
+    },
+    {
+      domain: "monitoring",
+      label: "Monitoring",
+      names: [
+        PERMISSIONS.monitoringJournals,
+        PERMISSIONS.monitoringActivityLogs,
+        PERMISSIONS.monitoringManageUsers,
+        PERMISSIONS.monitoringActivation
+      ]
+    },
+    {
+      domain: "billing",
+      label: "Billing",
+      names: [PERMISSIONS.billingRead, PERMISSIONS.billingManage]
+    },
+    {
+      domain: "general",
+      label: "General",
+      names: [PERMISSIONS.dashboardView]
+    }
+  ];
 
 export const PERMISSION_LABELS: Record<string, { id: string; en: string; ar: string }> = {
   "organization.read": {
@@ -139,7 +139,7 @@ export const PERMISSION_LABELS: Record<string, { id: string; en: string; ar: str
   },
 
   "dashboard.view": {
-    id: "Akses Dasbor Sekolah",
+    id: "Akses Dashboard Sekolah",
     en: "Access School Dashboard",
     ar: "الوصول إلى لوحة التحكم"
   },

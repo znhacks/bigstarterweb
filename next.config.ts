@@ -6,7 +6,36 @@ config();
 
 const isProduction = process.env.NODE_ENV === "production";
 
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? (() => {
+      try {
+        return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname;
+      } catch {
+        return null;
+      }
+    })()
+  : null;
+
+const cspDirectives = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${!isProduction ? "'unsafe-eval'" : ""} https://*.supabase.co https://api.stripe.com https://app.midtrans.com https://api.xendit.co https://api-m.paypal.com`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https://*.supabase.co https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://images.unsplash.com https://*.public.blob.vercel-storage.com",
+  `connect-src 'self' ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : "https://*.supabase.co wss://*.supabase.co"} ${!isProduction ? "ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*" : ""} https://api.stripe.com https://app.midtrans.com https://api.xendit.co https://api-m.paypal.com`,
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "frame-src 'self' https://*.midtrans.com https://checkout.stripe.com https://www.paypal.com",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "report-uri /api/csp-report"
+].filter(Boolean).join("; ");
+
 const securityHeaders = [
+  {
+    key: isProduction ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only",
+    value: cspDirectives
+  },
   {
     key: "X-Frame-Options",
     value: "SAMEORIGIN"
@@ -32,16 +61,6 @@ const securityHeaders = [
     value: "on"
   }
 ];
-
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? (() => {
-      try {
-        return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname;
-      } catch {
-        return null;
-      }
-    })()
-  : null;
 
 const nextConfig: NextConfig = {
   compress: true,

@@ -148,13 +148,12 @@ function SuperadminBillingDashboardView({
           return (
             <Badge
               variant="outline"
-              className={`rounded-full text-[10px] font-bold uppercase ${
-                ["paid", "completed"].includes(status)
-                  ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
-                  : status === "failed"
-                    ? "border-red-500/20 bg-red-500/10 text-red-600"
-                    : "border-amber-500/20 bg-amber-500/10 text-amber-600"
-              }`}>
+              className={`rounded-full text-[10px] font-bold uppercase ${["paid", "completed"].includes(status)
+                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
+                : status === "failed"
+                  ? "border-red-500/20 bg-red-500/10 text-red-600"
+                  : "border-amber-500/20 bg-amber-500/10 text-amber-600"
+                }`}>
               {tx.status}
             </Badge>
           );
@@ -207,11 +206,10 @@ function SuperadminBillingDashboardView({
         header: "Status",
         cell: (sub) => (
           <Badge
-            className={`rounded-full text-[10px] font-bold uppercase ${
-              sub.status === "active"
-                ? "border border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
-                : "border border-amber-500/20 bg-amber-500/10 text-amber-600"
-            }`}>
+            className={`rounded-full text-[10px] font-bold uppercase ${sub.status === "active"
+              ? "border border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
+              : "border border-amber-500/20 bg-amber-500/10 text-amber-600"
+              }`}>
             {sub.status}
           </Badge>
         )
@@ -248,7 +246,7 @@ function SuperadminBillingDashboardView({
   return (
     <div className="mx-auto w-full space-y-3">
       <div className="flex flex-col gap-4 border-b border-dashed pb-6 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dasbor Pembayaran & Langganan</h1>
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dashboard Pembayaran & Langganan</h1>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <CalendarDateRangePicker date={date} setDate={setDate} className="w-full sm:w-[260px]" />
@@ -266,7 +264,7 @@ function SuperadminBillingDashboardView({
           <CardContent className="flex items-center justify-between">
             <div className="space-y-1">
               <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-                Total Pendapatan
+                Pendapatan
               </span>
               <h4 className="text-foreground text-xl font-bold tracking-tight">
                 {formatPrice(metrics.totalRev)}
@@ -351,29 +349,26 @@ function SuperadminBillingDashboardView({
           <div className="bg-muted/20 flex rounded-lg border p-1">
             <button
               onClick={() => setRevenueChartInterval("day")}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
-                revenueChartInterval === "day"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}>
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${revenueChartInterval === "day"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+                }`}>
               Harian
             </button>
             <button
               onClick={() => setRevenueChartInterval("month")}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
-                revenueChartInterval === "month"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}>
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${revenueChartInterval === "month"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+                }`}>
               Bulanan
             </button>
             <button
               onClick={() => setRevenueChartInterval("year")}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
-                revenueChartInterval === "year"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}>
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${revenueChartInterval === "year"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+                }`}>
               Tahunan
             </button>
           </div>

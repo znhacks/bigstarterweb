@@ -12,7 +12,8 @@
     "worker": "tsx --env-file=.env worker.ts",
     "trigger:dev": "trigger dev",
     "trigger:deploy": "trigger deploy",
-    "jobs:register-schedules": "tsx --env-file=.env scripts/register-schedules.ts"
+    "jobs:register-schedules": "tsx --env-file=.env scripts/register-schedules.ts",
+    "audit:analyze": "tsx --env-file=.env scripts/audit-analyzer.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",

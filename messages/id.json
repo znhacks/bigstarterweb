@@ -28,7 +28,7 @@
     },
     "users": {
       "dashboard": {
-        "title": "Dasbor",
+        "title": "Dashboard",
         "description": "Lacak pendapatan, langganan, dan aktivitas tim dengan antarmuka modern."
       },
       "organization": {
@@ -91,7 +91,7 @@
     },
     "superadmin": {
       "dashboard": {
-        "title": "Dasbor Superadmin",
+        "title": "Dashboard Superadmin",
         "description": "Lacak pendapatan, langganan, dan aktivitas tim dengan antarmuka modern."
       },
       "users": {
@@ -106,8 +106,8 @@
         "title": "Keuangan Superadmin",
         "description": "Ikhtisar global transaksi, langganan aktif, dan permintaan pengembalian dana.",
         "billing-dashboard": {
-          "title": "Dasbor Langganan",
-          "description": "Pantau dan kelola langganan pengguna melalui satu dasbor terpusat."
+          "title": "Dashboard Langganan",
+          "description": "Pantau dan kelola langganan pengguna melalui satu Dashboard terpusat."
         },
         "subscriptions": {
           "title": "Langganan",
@@ -434,7 +434,7 @@
     "logout": "Keluar",
     "account": "Akun",
     "users": {
-      "dashboard": "Dasbor",
+      "dashboard": "Dashboard",
       "tasks": "Tugas",
       "settings": "Pengaturan",
       "account": "Akun",
@@ -450,14 +450,14 @@
       "i18n-culture": "Internasionalisasi & Budaya"
     },
     "superadmin": {
-      "dashboard": "Dasbor",
+      "dashboard": "Dashboard",
       "users": "Pengguna",
       "roles": "Peran",
       "organization": "Sekolah",
       "billing": "Penagihan",
       "plans": "Langganan",
       "coupons": "Kupon",
-      "billing-dashboard": "Dasbor Keuangan",
+      "billing-dashboard": "Dashboard Keuangan",
       "subscriptions": "Berlangganan",
       "history-transactions": "Riwayat Transaksi",
       "enterprise": "Permintaan Enterprise",
@@ -920,7 +920,7 @@
         "title": "Dashboard Billing",
         "subTitle": "Visualisasi metrik billing, pendapatan, dan kesehatan langganan.",
         "kpis": {
-          "revenue": "Total Pendapatan",
+          "revenue": "Pendapatan",
           "active": "Langganan Aktif"
         },
         "tabs": {
@@ -1024,7 +1024,7 @@
       "title": "Role & Permission",
       "desc": "Tetapkan role dan permission yang diberikan tiap role ke seluruh sekolah.",
       "new": {
-        "title": "Role Baru",
+        "title": "Tambah",
         "desc": "Konfigurasikan peran sistem baru",
         "nameLabel": "Nama role",
         "hierarchyLabel": "Level hierarki",

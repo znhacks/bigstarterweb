@@ -7,6 +7,8 @@ import { siteConfig } from "@/config/site";
 import { ChevronsUpDown, Building2, Check, Plus, Loader2 } from "lucide-react";
 import { usePathname, useParams, useRouter } from "next/navigation";
 import { useIsTablet } from "@/hooks/use-mobile";
+import Link from "next/link";
+import { useSession } from "@/hooks/use-session";
 
 import {
   Sidebar,
@@ -72,8 +74,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { setOpen, setOpenMobile, isMobile } = useSidebar();
   const isTablet = useIsTablet();
 
+  const { user: sessionUser } = useSession();
   const [user, setUser] = useState<any>(null);
-  const isSuperadmin = user?.app_metadata?.role === "superadmin";
+  const isSuperadmin =
+    pathname?.startsWith("/superadmin") ||
+    !!sessionUser?.isSuperadmin ||
+    user?.app_metadata?.role === "superadmin";
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [activeOrg, setActiveOrg] = useState<Organization | null>(null);
 
@@ -292,16 +298,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
+                  asChild
                   size="lg"
                   className="hover:text-foreground h-9 group-data-[collapsible=icon]:px-0!">
-                  <img
-                    src={siteConfig.logo}
-                    alt={siteConfig.name}
-                    className="me-1 size-8 rounded-[5px] transition-all group-data-collapsible:size-6 group-data-[collapsible=icon]:size-8"
-                  />
-                  <div className="grid flex-1 text-start text-sm leading-tight">
-                    <span className="truncate font-bold">{siteConfig.name}</span>
-                  </div>
+                  <Link href="/superadmin/dashboard" className="flex items-center gap-2">
+                    <img
+                      src={siteConfig.logo}
+                      alt={siteConfig.name}
+                      className="me-1 size-8 rounded-[5px] transition-all group-data-collapsible:size-6 group-data-[collapsible=icon]:size-8"
+                    />
+                    <div className="grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                      <span className="truncate font-bold">{siteConfig.name}</span>
+                      <span className="text-muted-foreground truncate text-[11px] font-normal">Superadmin Panel</span>
+                    </div>
+                  </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -410,7 +420,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarContent>
         <SidebarFooter>
           {/* Memanggil komponen TrialCard yang baru dibuat */}
-          {activeOrg && (
+          {!isSuperadmin && activeOrg && (
             <TrialCard
               slug={activeOrg.slug}
               subscription={subscription}

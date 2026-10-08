@@ -192,7 +192,7 @@ await requirePermission(PERMISSIONS.invoicesRead, tenantSlug);
 
 ---
 
-## 7. Menambah Role Baru
+## 7. Menambah Tambah
 
 1. **Definisikan** di [`modules/rbac/shared/config.ts`](../modules/rbac/shared/config.ts):
 ```ts

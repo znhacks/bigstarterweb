@@ -20,8 +20,11 @@ import {
   Clock,
   ExternalLink,
   ShieldAlert,
-  CheckCircle2
+  CheckCircle2,
+  ArrowUpRight
 } from "lucide-react";
+import Link from "next/link";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -193,27 +196,32 @@ function SuperadminMainDashboardView({
     <div className="mx-auto w-full space-y-3">
       {/* HEADER SECTION */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dasbor Utama</h1>
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight">Dashboard</h1>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {/* Active Subs */}
         <Card className="py-2.5 gap-0">
-          <CardContent className="px-4 py-0">
-            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+          <CardContent className="px-3 sm:px-4 py-0">
+            <span className="text-muted-foreground text-[9px] sm:text-[10px] font-bold tracking-wider uppercase truncate block">
               Langganan Aktif
             </span>
-            <h4 className="text-foreground text-xl font-extrabold mt-1">{metrics.activeSubs}</h4>
+            <h4 className="text-foreground text-lg sm:text-xl font-extrabold mt-1 truncate">
+              {metrics.activeSubs}
+            </h4>
           </CardContent>
         </Card>
 
         {/* Total Revenue */}
         <Card className="py-2.5 gap-0">
-          <CardContent className="px-4 py-0">
-            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-              Total Pendapatan
+          <CardContent className="px-3 sm:px-4 py-0">
+            <span className="text-muted-foreground text-[9px] sm:text-[10px] font-bold tracking-wider uppercase truncate block">
+              Pendapatan
             </span>
-            <h4 className="text-xl font-extrabold text-emerald-600 mt-1">
+            <h4
+              className="text-lg sm:text-xl font-extrabold text-emerald-600 mt-1 truncate"
+              title={formatPrice(metrics.totalRevenue)}
+            >
               {formatPrice(metrics.totalRevenue)}
             </h4>
           </CardContent>
@@ -221,11 +229,11 @@ function SuperadminMainDashboardView({
 
         {/* Transactions */}
         <Card className="py-2.5 gap-0">
-          <CardContent className="px-4 py-0">
-            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
-              Total Transaksi
+          <CardContent className="px-3 sm:px-4 py-0">
+            <span className="text-muted-foreground text-[9px] sm:text-[10px] font-bold tracking-wider uppercase truncate block">
+              Transaksi
             </span>
-            <h4 className="text-foreground text-xl font-extrabold mt-1">
+            <h4 className="text-foreground text-lg sm:text-xl font-extrabold mt-1 truncate">
               {metrics.totalTransactions} Tx
             </h4>
           </CardContent>
@@ -233,11 +241,11 @@ function SuperadminMainDashboardView({
 
         {/* Coupons */}
         <Card className="py-2.5 gap-0">
-          <CardContent className="px-4 py-0">
-            <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+          <CardContent className="px-3 sm:px-4 py-0">
+            <span className="text-muted-foreground text-[9px] sm:text-[10px] font-bold tracking-wider uppercase truncate block">
               Kupon Aktif
             </span>
-            <h4 className="text-foreground text-xl font-extrabold mt-1">
+            <h4 className="text-foreground text-lg sm:text-xl font-extrabold mt-1 truncate">
               {metrics.activeCoupons} Promo
             </h4>
           </CardContent>
@@ -248,14 +256,14 @@ function SuperadminMainDashboardView({
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         {/* 2. Revenue Chart */}
         <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-col items-start justify-between gap-4 border-b pb-4 sm:flex-row sm:items-center">
-            <CardTitle className="text-base font-bold">Analitik Pendapatan</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-3 sm:pb-4">
+            <CardTitle className="text-sm sm:text-base font-bold">Analitik Pendapatan</CardTitle>
             <div className="bg-muted/30 flex rounded-lg border p-0.5">
               {(["7d", "30d", "12m"] as const).map((filter) => (
                 <button
                   key={filter}
                   onClick={() => setRevenueFilter(filter)}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold uppercase transition-all ${revenueFilter === filter
+                  className={`rounded-md px-2.5 py-1 sm:px-3 text-[11px] sm:text-xs font-semibold uppercase transition-all ${revenueFilter === filter
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                     }`}>
@@ -264,8 +272,8 @@ function SuperadminMainDashboardView({
               ))}
             </div>
           </CardHeader>
-          <CardContent className="pt-6">
-            <div className="h-72 w-full">
+          <CardContent className="pt-3 sm:pt-6 px-1 sm:px-6">
+            <div className="h-48 sm:h-64 lg:h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={revenueChartData}>
                   <defs>
@@ -278,13 +286,15 @@ function SuperadminMainDashboardView({
                   <XAxis
                     dataKey="name"
                     stroke="#888888"
-                    fontSize={11}
+                    fontSize={10}
+                    minTickGap={12}
                     tickLine={false}
                     axisLine={false}
                   />
                   <YAxis
                     stroke="#888888"
-                    fontSize={11}
+                    fontSize={10}
+                    width={38}
                     tickLine={false}
                     axisLine={false}
                     tickFormatter={(val) => `${(val / 1000).toFixed(0)}k`}
@@ -357,7 +367,7 @@ function SuperadminMainDashboardView({
         {/* 4. Revenue by Provider */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Pendapatan per provider</CardTitle>
+            <CardTitle className="text-base font-bold">Payment Gateway</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center pb-6">
             <div className="h-44 w-full">
@@ -402,8 +412,16 @@ function SuperadminMainDashboardView({
 
         {/* 8. LATEST TENANTS (List layout) */}
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between pb-3 space-y-0">
             <CardTitle className="text-base font-bold">Sekolah Terbaru</CardTitle>
+            <Link
+              href="/superadmin/organizations"
+              className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs font-medium transition-colors group"
+              title="Lihat semua sekolah"
+            >
+              <span>Semua</span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
           </CardHeader>
           <CardContent>
             <div className="grid gap-3">
@@ -416,18 +434,27 @@ function SuperadminMainDashboardView({
                   <div
                     key={tenant.id}
                     className="flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
-                    <div className="flex items-center gap-3">
-                      <div className="bg-secondary text-foreground flex h-9 w-9 items-center justify-center rounded-full font-bold">
-                        {tenant.name.substring(0, 2).toUpperCase()}
-                      </div>
-                      <div>
-                        <h4 className="text-foreground text-xs font-bold">{tenant.name}</h4>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Avatar className="h-9 w-9 shrink-0 rounded-lg border border-border/60">
+                        {tenant.logo ? (
+                          <AvatarImage
+                            src={tenant.logo}
+                            alt={tenant.name || "Sekolah"}
+                            className="object-cover"
+                          />
+                        ) : null}
+                        <AvatarFallback className="rounded-lg bg-primary/10 text-primary font-bold text-xs uppercase">
+                          {tenant.name ? tenant.name.substring(0, 2).toUpperCase() : "SK"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <h4 className="text-foreground text-xs font-bold truncate">{tenant.name}</h4>
                         <p className="text-muted-foreground flex items-center gap-1 text-[10px]">
-                          <Clock className="h-3 w-3" /> {tenant.relativeTime}
+                          <Clock className="h-3 w-3 shrink-0" /> {tenant.relativeTime}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <Badge variant="outline" className="font-mono text-[9px] uppercase">
                         {tenant.db_model}
                       </Badge>
@@ -500,7 +527,7 @@ function SuperadminMainDashboardView({
           <CardContent className="grid grid-cols-2 gap-4">
             <div className="rounded-lg border p-3 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
-                Total Digunakan
+                Digunakan
               </span>
               <h5 className="text-foreground mt-1 text-xl font-extrabold">
                 {couponStats.totalRedeemed}x
@@ -508,7 +535,7 @@ function SuperadminMainDashboardView({
             </div>
             <div className="rounded-lg border p-3 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
-                Kupon Terpopuler
+                Populer
               </span>
               <h5 className="text-foreground mt-1 truncate text-xs font-extrabold">
                 {couponStats.mostUsed}
@@ -516,7 +543,7 @@ function SuperadminMainDashboardView({
             </div>
             <div className="rounded-lg border p-3 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
-                Kupon Belum Dipakai
+                Belum Dipakai
               </span>
               <h5 className="text-foreground mt-1 text-xl font-extrabold">
                 {couponStats.unusedCount}
@@ -524,7 +551,7 @@ function SuperadminMainDashboardView({
             </div>
             <div className="rounded-lg border p-3 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
-                Kupon Kedaluwarsa
+                Kedaluwarsa
               </span>
               <h5 className="mt-1 text-xl font-extrabold text-red-500">
                 {couponStats.expiredCount}

@@ -79,7 +79,7 @@ export function RolesView({ data }: SuperadminRolesPageProps) {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-xs mt-1">
-            Kelola hak akses dan alokasi permission untuk peran Owner, Admin, dan Member pada platform.
+            Kelola hak akses untuk masing-masing role pada platform.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export function RolesView({ data }: SuperadminRolesPageProps) {
             }}
             className="text-xs font-semibold"
           >
-            Sync Preset Role Default
+            Reset Permission
           </Button>
           <Button onClick={handleOpenCreate} className="text-xs font-semibold">
             <Plus className="me-1.5 h-4 w-4" /> {t("new.title")}

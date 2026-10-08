@@ -15,6 +15,13 @@ export interface SuperadminSecurityLogItem {
   isVpn?: boolean;
   isSuspicious: boolean;
   suspiciousReason?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  city?: string | null;
+  region?: string | null;
+  country?: string | null;
+  locationType?: string | null;
+  action?: string | null;
 }
 
 export async function getSuperadminSecurityLogsAction(): Promise<{
@@ -40,13 +47,6 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
 
     const rawLogs: any[] = [];
     
-    // Helper function for checking foreign IP
-    const checkForeignIP = (ipStr: string) => {
-      const ip = ipStr || "";
-      if (!ip || ip === "-" || ip === "127.0.0.1" || ip === "::1" || ip.startsWith("192.168.") || ip.startsWith("10.") || ip.startsWith("172.")) return false;
-      return !ip.startsWith("180.") && !ip.startsWith("36.") && !ip.startsWith("114.");
-    };
-
     // Kumpulkan semua user_id unik untuk resolusi email & profile
     const uniqueUserIds = new Set<string>();
     if (!dbError && dbData) {
@@ -117,18 +117,26 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
           userAgent.toLowerCase().includes("curl") ||
           userAgent.toLowerCase().includes("axios");
 
-        const isForeignIP = checkForeignIP(ip);
+        // Deteksi gagal login / kredensial salah
         const isFailed = actionText.includes("FAIL") || actionText.includes("ERROR") || actionText.includes("DENIED");
-        const isVpnDetected = item.is_vpn ?? isForeignIP;
-        const isSuspicious = isScript || isForeignIP || isFailed || isVpnDetected;
+        
+        // VPN flag dari database
+        const isVpnDetected = Boolean(item.is_vpn);
+
+        // Hanya tandai luar negeri jika header negara valid dan bukan ID
+        const isForeignCountry = Boolean(item.country && item.country !== "ID" && item.country !== "UNKNOWN");
+
+        const isSuspicious = isScript || isFailed || isVpnDetected || isForeignCountry;
 
         let suspiciousReason = "";
         if (isFailed) {
-          suspiciousReason = item.payload_changes?.reason || "Kredensial Salah / Percobaan Access Gagal";
+          suspiciousReason = item.payload_changes?.reason || "Kredensial Salah / Percobaan Akses Gagal";
         } else if (isScript) {
           suspiciousReason = "Perangkat Script/Tool HTTP (Postman/Python/Curl)";
         } else if (isVpnDetected) {
           suspiciousReason = "Terdeteksi Server Proxy / VPN";
+        } else if (isForeignCountry) {
+          suspiciousReason = `Akses dari Luar Negeri (${item.country})`;
         }
 
         // Tentukan event type secara konsisten (LOGOUT tetap LOGOUT, LOGIN tetap LOGIN, REGISTER tetap REGISTER)
@@ -162,8 +170,10 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
           locationText = item.city ? `${item.city} (GPS)` : `Lat: ${item.latitude?.toFixed(2)}, Lng: ${item.longitude?.toFixed(2)} (GPS)`;
         } else if (item.city) {
           locationText = `${item.city} (IP)`;
-        } else if (isForeignIP || isVpnDetected) {
-          locationText = "Luar Negeri / Proxy";
+        } else if (isForeignCountry) {
+          locationText = item.country ? `Luar Negeri (${item.country})` : "Luar Negeri";
+        } else if (isVpnDetected) {
+          locationText = "Proxy / VPN";
         }
 
         rawLogs.push({
@@ -177,7 +187,14 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
           deviceId: item.device_id || undefined,
           isVpn: isVpnDetected,
           isSuspicious,
-          suspiciousReason
+          suspiciousReason,
+          latitude: item.latitude ?? null,
+          longitude: item.longitude ?? null,
+          city: item.city ?? null,
+          region: item.region ?? null,
+          country: item.country ?? null,
+          locationType: item.location_type ?? null,
+          action: item.action ?? null
         });
       });
     }
@@ -199,7 +216,14 @@ export async function getSuperadminSecurityLogsAction(): Promise<{
       deviceId: item.deviceId,
       isVpn: item.isVpn,
       isSuspicious: item.isSuspicious,
-      suspiciousReason: item.suspiciousReason
+      suspiciousReason: item.suspiciousReason,
+      latitude: item.latitude,
+      longitude: item.longitude,
+      city: item.city,
+      region: item.region,
+      country: item.country,
+      locationType: item.locationType,
+      action: item.action
     }));
 
   } catch (err) {

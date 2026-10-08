@@ -56,7 +56,7 @@ function UserWorkspaceDashboardView({
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="text-primary h-8 w-8 animate-spin" />
           <p className="text-muted-foreground text-xs font-medium">
-            Memuat dasbor workspace...
+            Memuat Dashboard workspace...
           </p>
         </div>
       </div>
