@@ -130,7 +130,7 @@ export function SuperadminSecurityLogsView({ logs: initialLogs, stats: initialSt
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-muted-foreground" />
           <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            {isId ? "Log Keamanan & Audit Sesi" : "Security Logs & Session Audit"}
+            {isId ? "Log Keamanan" : "Security Logs & Session Audit"}
           </h1>
         </div>
         <p className="text-xs text-muted-foreground">
@@ -235,15 +235,14 @@ export function SuperadminSecurityLogsView({ logs: initialLogs, stats: initialSt
                       <td className="p-3.5 whitespace-nowrap">
                         <Badge
                           variant="outline"
-                          className={`text-[10px] font-medium px-2 py-0.5 rounded ${
-                            log.event === "LOGIN"
+                          className={`text-[10px] font-medium px-2 py-0.5 rounded ${log.event === "LOGIN"
                               ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
                               : log.event === "REGISTER"
                                 ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
                                 : log.event === "LOGOUT"
                                   ? "bg-muted text-muted-foreground border-border/40"
                                   : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
-                          }`}
+                            }`}
                         >
                           {log.event}
                         </Badge>
@@ -386,15 +385,14 @@ export function SuperadminSecurityLogsView({ logs: initialLogs, stats: initialSt
                 <div className="flex items-center gap-2 mb-2">
                   <Badge
                     variant="outline"
-                    className={`text-[10px] font-medium uppercase px-2 py-0.5 ${
-                      selectedLog.event === "LOGIN"
+                    className={`text-[10px] font-medium uppercase px-2 py-0.5 ${selectedLog.event === "LOGIN"
                         ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
                         : selectedLog.event === "REGISTER"
                           ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
                           : selectedLog.event === "LOGOUT"
                             ? "bg-muted text-muted-foreground border-border/40"
                             : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
-                    }`}
+                      }`}
                   >
                     {selectedLog.event}
                   </Badge>
