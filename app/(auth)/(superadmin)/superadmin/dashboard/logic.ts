@@ -161,13 +161,11 @@ export function useSuperadminMainDashboard() {
     };
   }, [tenants, subscriptions, transactions, profiles, plans, coupons]);
 
-  // 2. REVENUE CHART (7 Days, 30 Days, 12 Months)
+  // 2. REVENUE & BILLING CHART (7 Days, 30 Days, 12 Months)
   const revenueChartData = useMemo(() => {
-    const groups: { [key: string]: number } = {};
-    const paidTxs = transactions.filter((tx) =>
-      ["paid", "completed", "success", "settlement", "capture"].includes(tx.status?.toLowerCase())
-    );
-
+    const buckets: {
+      [key: string]: { Revenue: number; Billing: number; Pending: number }
+    } = {};
     const now = new Date();
 
     if (revenueFilter === "7d") {
@@ -177,16 +175,26 @@ export function useSuperadminMainDashboard() {
         const dayLabel = d.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
           weekday: "short"
         });
-        groups[dayLabel] = 0;
+        buckets[dayLabel] = { Revenue: 0, Billing: 0, Pending: 0 };
       }
-      paidTxs.forEach((tx) => {
+      transactions.forEach((tx) => {
         const txDate = new Date(tx.created_at);
         if (differenceInDays(now, txDate) < 7) {
           const dayLabel = txDate.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
             weekday: "short"
           });
-          groups[dayLabel] =
-            (groups[dayLabel] || 0) + Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
+          if (buckets[dayLabel]) {
+            const amt = Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
+            const status = (tx.status || "").toLowerCase();
+            buckets[dayLabel].Billing += amt;
+            if (
+              ["paid", "completed", "success", "settlement", "capture"].includes(status)
+            ) {
+              buckets[dayLabel].Revenue += amt;
+            } else if (["pending", "unpaid", "waiting"].includes(status)) {
+              buckets[dayLabel].Pending += amt;
+            }
+          }
         }
       });
     } else if (revenueFilter === "30d") {
@@ -197,17 +205,27 @@ export function useSuperadminMainDashboard() {
           month: "short",
           day: "numeric"
         });
-        groups[dateLabel] = 0;
+        buckets[dateLabel] = { Revenue: 0, Billing: 0, Pending: 0 };
       }
-      paidTxs.forEach((tx) => {
+      transactions.forEach((tx) => {
         const txDate = new Date(tx.created_at);
         if (differenceInDays(now, txDate) < 30) {
           const dateLabel = txDate.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
             month: "short",
             day: "numeric"
           });
-          groups[dateLabel] =
-            (groups[dateLabel] || 0) + Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
+          if (buckets[dateLabel]) {
+            const amt = Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
+            const status = (tx.status || "").toLowerCase();
+            buckets[dateLabel].Billing += amt;
+            if (
+              ["paid", "completed", "success", "settlement", "capture"].includes(status)
+            ) {
+              buckets[dateLabel].Revenue += amt;
+            } else if (["pending", "unpaid", "waiting"].includes(status)) {
+              buckets[dateLabel].Pending += amt;
+            }
+          }
         }
       });
     } else {
@@ -217,22 +235,107 @@ export function useSuperadminMainDashboard() {
         const monthLabel = d.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
           month: "short"
         });
-        groups[monthLabel] = 0;
+        buckets[monthLabel] = { Revenue: 0, Billing: 0, Pending: 0 };
       }
-      paidTxs.forEach((tx) => {
+      transactions.forEach((tx) => {
         const txDate = new Date(tx.created_at);
         if (differenceInDays(now, txDate) < 365) {
           const monthLabel = txDate.toLocaleDateString(locale === "id" ? "id-ID" : "en-US", {
             month: "short"
           });
-          groups[monthLabel] =
-            (groups[monthLabel] || 0) + Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
+          if (buckets[monthLabel]) {
+            const amt = Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
+            const status = (tx.status || "").toLowerCase();
+            buckets[monthLabel].Billing += amt;
+            if (
+              ["paid", "completed", "success", "settlement", "capture"].includes(status)
+            ) {
+              buckets[monthLabel].Revenue += amt;
+            } else if (["pending", "unpaid", "waiting"].includes(status)) {
+              buckets[monthLabel].Pending += amt;
+            }
+          }
         }
       });
     }
 
-    return Object.entries(groups).map(([name, value]) => ({ name, Revenue: value }));
+    return Object.entries(buckets).map(([name, data]) => ({
+      name,
+      Revenue: data.Revenue,
+      Billing: data.Billing,
+      Pending: data.Pending,
+      CollectionRate:
+        data.Billing > 0 ? Math.round((data.Revenue / data.Billing) * 100) : 100
+    }));
   }, [transactions, revenueFilter, locale]);
+
+  // Metrik Ringkasan Pendapatan & Tagihan Periode Aktif
+  const periodBillingMetrics = useMemo(() => {
+    const revenue = revenueChartData.reduce((acc, curr) => acc + curr.Revenue, 0);
+    const billing = revenueChartData.reduce((acc, curr) => acc + curr.Billing, 0);
+    const pending = revenueChartData.reduce((acc, curr) => acc + curr.Pending, 0);
+    const collectionRate =
+      billing > 0 ? Math.round((revenue / billing) * 100) : revenue > 0 ? 100 : 0;
+
+    return {
+      revenue,
+      billing,
+      pending,
+      collectionRate
+    };
+  }, [revenueChartData]);
+
+  // Metrik Komparasi Head-to-Head Pendapatan vs Tagihan (All-Time)
+  const revenueAndBillingMetrics = useMemo(() => {
+    let totalRevenue = 0;
+    let totalBilling = 0;
+    let totalPending = 0;
+    let totalFailed = 0;
+    let paidCount = 0;
+    let pendingCount = 0;
+    let failedCount = 0;
+
+    transactions.forEach((tx) => {
+      const amt = Number(tx.net_amount || tx.amount_in_idr || tx.amount || 0);
+      const status = (tx.status || "").toLowerCase();
+      totalBilling += amt;
+
+      if (
+        ["paid", "completed", "success", "settlement", "capture"].includes(status)
+      ) {
+        totalRevenue += amt;
+        paidCount++;
+      } else if (["pending", "unpaid", "waiting"].includes(status)) {
+        totalPending += amt;
+        pendingCount++;
+      } else {
+        totalFailed += amt;
+        failedCount++;
+      }
+    });
+
+    const totalCount = transactions.length;
+    const collectionRate =
+      totalBilling > 0 ? Math.round((totalRevenue / totalBilling) * 100) : 0;
+    const pendingRate =
+      totalBilling > 0 ? Math.round((totalPending / totalBilling) * 100) : 0;
+    const averageInvoice =
+      totalCount > 0 ? Math.round(totalBilling / totalCount) : 0;
+
+    return {
+      totalRevenue,
+      totalBilling,
+      totalPending,
+      totalFailed,
+      collectionRate,
+      pendingRate,
+      paidCount,
+      pendingCount,
+      failedCount,
+      totalCount,
+      averageInvoice
+    };
+  }, [transactions]);
 
   // 3. SUBSCRIPTION OVERVIEW (STATUS PIE)
   const subscriptionStatusData = useMemo(() => {
@@ -498,6 +601,8 @@ export function useSuperadminMainDashboard() {
     setRevenueFilter,
     metrics,
     revenueChartData,
+    periodBillingMetrics,
+    revenueAndBillingMetrics,
     subscriptionStatusData,
     tenantGrowthData,
     revenueByProviderData,

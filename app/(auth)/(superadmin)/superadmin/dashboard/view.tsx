@@ -21,7 +21,10 @@ import {
   ExternalLink,
   ShieldAlert,
   CheckCircle2,
-  ArrowUpRight
+  ArrowUpRight,
+  BarChart3,
+  LineChart,
+  AlertCircle
 } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -46,6 +49,7 @@ import {
 
 import { useTranslations } from "next-intl";
 import { formatCurrency } from "@/lib/i18n/currency";
+import { getLocalizedValue } from "@/lib/i18n/localize";
 import { useSuperadminMainDashboard } from "./logic";
 import { APP_BASE_CURRENCY } from "@/config/billing-rates";
 
@@ -85,6 +89,8 @@ function SuperadminMainDashboardView({
   setRevenueFilter,
   metrics,
   revenueChartData,
+  periodBillingMetrics,
+  revenueAndBillingMetrics,
   subscriptionStatusData,
   tenantGrowthData,
   revenueByProviderData,
@@ -100,8 +106,69 @@ function SuperadminMainDashboardView({
 }: ReturnType<typeof useSuperadminMainDashboard>) {
   const t = useTranslations("superadmin.dashboard");
 
+  // State tampilan grafik: tipe visualisasi (area | bar)
+  const [chartType, setChartType] = React.useState<"area" | "bar">("area");
+
   const formatPrice = (amount: number, currency?: string) =>
     formatCurrency(amount, locale, { currencyCode: currency ?? APP_BASE_CURRENCY });
+
+  const formatYAxis = (val: number) => {
+    if (val === 0) return "0";
+    if (val >= 1_000_000) {
+      const m = val / 1_000_000;
+      return `${m % 1 === 0 ? m.toFixed(0) : m.toFixed(1)}jt`;
+    }
+    if (val >= 1_000) {
+      return `${(val / 1_000).toFixed(0)}rb`;
+    }
+    return `${val}`;
+  };
+
+  // Custom tooltip informatif tanpa visual noise
+  const CustomRevenueBillingTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      const data = payload[0]?.payload;
+      if (!data) return null;
+      const rev = Number(data.Revenue || 0);
+      const bill = Number(data.Billing || 0);
+      const pending = Math.max(0, bill - rev);
+      const rate = bill > 0 ? Math.round((rev / bill) * 100) : rev > 0 ? 100 : 0;
+
+      return (
+        <div className="rounded-lg border border-border/80 bg-popover/95 backdrop-blur-sm p-2.5 shadow-md space-y-1.5 min-w-[190px] text-xs">
+          <p className="font-semibold text-foreground text-[11px] pb-1 border-b border-border/50">
+            {label}
+          </p>
+          <div className="space-y-1 text-xs">
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                Pendapatan
+              </span>
+              <span className="font-semibold text-foreground">{formatPrice(rev)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-sky-500 shrink-0" />
+                Tagihan
+              </span>
+              <span className="font-semibold text-foreground">{formatPrice(bill)}</span>
+            </div>
+            {bill > rev && (
+              <div className="flex items-center justify-between gap-3 pt-0.5">
+                <span className="flex items-center gap-1.5 text-amber-500 font-medium">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
+                  Sisa Tagihan
+                </span>
+                <span className="font-semibold text-amber-500">{formatPrice(pending)}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+    return null;
+  };
 
   // Kolom transaksi terbaru
   const transactionColumns = useMemo<ColumnDef<RecentTransactionRow, unknown>[]>(
@@ -118,7 +185,11 @@ function SuperadminMainDashboardView({
       {
         accessorKey: "plan_name",
         header: ({ column }) => <DataGridColumnHeader column={column} title="Paket" />,
-        cell: ({ row }) => <span className="text-muted-foreground">{row.original.plan_name}</span>
+        cell: ({ row }) => (
+          <span className="text-muted-foreground">
+            {getLocalizedValue(row.original.plan_name, locale) || "-"}
+          </span>
+        )
       },
       {
         accessorKey: "amount",
@@ -252,73 +323,243 @@ function SuperadminMainDashboardView({
         </Card>
       </div>
 
-      {/* REVENUE CHART & SUBSCRIPTION STATUS ROW */}
+      {/* REVENUE & BILLING ANALYTICS ROW */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {/* 2. Revenue Chart */}
+        {/* 1. ANALITIK (Chart) */}
         <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between gap-2 border-b pb-3 sm:pb-4">
-            <CardTitle className="text-sm sm:text-base font-bold">Analitik Pendapatan</CardTitle>
-            <div className="bg-muted/30 flex rounded-lg border p-0.5">
-              {(["7d", "30d", "12m"] as const).map((filter) => (
+          <CardHeader className="flex flex-row items-center justify-between pb-3 border-b space-y-0">
+            <CardTitle className="text-sm sm:text-base font-semibold tracking-tight">
+              Analitik
+            </CardTitle>
+
+            {/* Minimalist Controls: Chart Type & Time Range */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Chart Style Toggle: Area vs Bar */}
+              <div className="flex items-center rounded-md border bg-muted/30 p-0.5">
                 <button
-                  key={filter}
-                  onClick={() => setRevenueFilter(filter)}
-                  className={`rounded-md px-2.5 py-1 sm:px-3 text-[11px] sm:text-xs font-semibold uppercase transition-all ${revenueFilter === filter
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                    }`}>
-                  {filter}
+                  type="button"
+                  onClick={() => setChartType("area")}
+                  className={`rounded px-2 py-1 text-xs transition-colors ${chartType === "area"
+                      ? "bg-background text-foreground font-medium shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  title="Grafik Tren Area"
+                >
+                  <LineChart className="h-3.5 w-3.5" />
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setChartType("bar")}
+                  className={`rounded px-2 py-1 text-xs transition-colors ${chartType === "bar"
+                      ? "bg-background text-foreground font-medium shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  title="Grafik Batang Komparasi"
+                >
+                  <BarChart3 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {/* Time Range Filter: 7d / 30d / 12m */}
+              <div className="flex items-center rounded-md border bg-muted/30 p-0.5">
+                {(["7d", "30d", "12m"] as const).map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setRevenueFilter(filter)}
+                    className={`rounded px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium uppercase transition-colors ${revenueFilter === filter
+                        ? "bg-background text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                      }`}
+                  >
+                    {filter}
+                  </button>
+                ))}
+              </div>
             </div>
           </CardHeader>
-          <CardContent className="pt-3 sm:pt-6 px-1 sm:px-6">
-            <div className="h-48 sm:h-64 lg:h-72 w-full">
+
+          <CardContent className="pt-3 sm:pt-4 px-1 sm:px-6">
+            <div className="h-44 sm:h-52 lg:h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={revenueChartData}>
-                  <defs>
-                    <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/40" />
-                  <XAxis
-                    dataKey="name"
-                    stroke="#888888"
-                    fontSize={10}
-                    minTickGap={12}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis
-                    stroke="#888888"
-                    fontSize={10}
-                    width={38}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(val) => `${(val / 1000).toFixed(0)}k`}
-                  />
-                  <Tooltip
-                    formatter={(value: any) => [formatPrice(value), "Pendapatan"]}
-                    contentStyle={{
-                      backgroundColor: "var(--background)",
-                      borderColor: "var(--border)"
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="Revenue"
-                    stroke="#10b981"
-                    strokeWidth={2.5}
-                    fill="url(#colorRev)"
-                  />
-                </AreaChart>
+                {chartType === "area" ? (
+                  <AreaChart data={revenueChartData}>
+                    <defs>
+                      <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                      </linearGradient>
+                      <linearGradient id="colorBill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#0284c7" stopOpacity={0.15} />
+                        <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
+                    <XAxis
+                      dataKey="name"
+                      stroke="#888888"
+                      fontSize={10}
+                      minTickGap={14}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      stroke="#888888"
+                      fontSize={10}
+                      width={38}
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={formatYAxis}
+                    />
+                    <Tooltip content={<CustomRevenueBillingTooltip />} />
+                    <Area
+                      type="monotone"
+                      dataKey="Billing"
+                      name="Tagihan"
+                      stroke="#0284c7"
+                      strokeWidth={1.5}
+                      strokeDasharray="3 3"
+                      fill="url(#colorBill)"
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="Revenue"
+                      name="Pendapatan"
+                      stroke="#10b981"
+                      strokeWidth={2}
+                      fill="url(#colorRev)"
+                    />
+                  </AreaChart>
+                ) : (
+                  <BarChart data={revenueChartData} barGap={4}>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
+                    <XAxis
+                      dataKey="name"
+                      stroke="#888888"
+                      fontSize={10}
+                      minTickGap={14}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      stroke="#888888"
+                      fontSize={10}
+                      width={38}
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={formatYAxis}
+                    />
+                    <Tooltip content={<CustomRevenueBillingTooltip />} />
+                    <Bar
+                      dataKey="Revenue"
+                      name="Pendapatan"
+                      fill="#10b981"
+                      radius={[3, 3, 0, 0]}
+                      maxBarSize={22}
+                    />
+                    <Bar
+                      dataKey="Billing"
+                      name="Tagihan"
+                      fill="#0284c7"
+                      radius={[3, 3, 0, 0]}
+                      maxBarSize={22}
+                    />
+                  </BarChart>
+                )}
               </ResponsiveContainer>
+            </div>
+
+            {/* Subtle inline legend */}
+            <div className="flex items-center justify-end gap-4 pt-2 text-[11px] text-muted-foreground pr-2">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span>Pendapatan</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-sky-500" />
+                <span>Tagihan</span>
+              </div>
             </div>
           </CardContent>
         </Card>
 
+        {/* 2. PENDAPATAN VS TAGIHAN (Komparasi & Status) */}
+        <Card className="flex flex-col">
+          <CardHeader className="pb-2.5 border-b">
+            <CardTitle className="text-sm sm:text-base font-semibold tracking-tight">
+              Pendapatan vs Tagihan
+            </CardTitle>
+          </CardHeader>
+
+          <CardContent className="space-y-3 pt-3 pb-3">
+            {/* Visual Progress Bar Realisasi */}
+            <div className="space-y-1.5">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-muted/60 flex">
+                <div
+                  className="bg-emerald-500 transition-all duration-300"
+                  style={{ width: `${revenueAndBillingMetrics.collectionRate}%` }}
+                />
+                <div
+                  className="bg-sky-500 transition-all duration-300"
+                  style={{ width: `${revenueAndBillingMetrics.pendingRate}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>Lunas: {formatPrice(revenueAndBillingMetrics.totalRevenue)}</span>
+                <span>Total: {formatPrice(revenueAndBillingMetrics.totalBilling)}</span>
+              </div>
+            </div>
+
+            {/* Clean Key-Value Status List */}
+            <div className="space-y-1 pt-0.5">
+              {/* Lunas */}
+              <div className="flex items-center justify-between text-xs py-1 border-b border-border/40">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="font-medium text-foreground">Lunas</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    ({revenueAndBillingMetrics.paidCount})
+                  </span>
+                </div>
+                <span className="font-semibold text-foreground">
+                  {formatPrice(revenueAndBillingMetrics.totalRevenue)}
+                </span>
+              </div>
+
+              {/* Pending / Tertunda */}
+              <div className="flex items-center justify-between text-xs py-1 border-b border-border/40">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-sky-500 shrink-0" />
+                  <span className="font-medium text-foreground">Tertunda</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    ({revenueAndBillingMetrics.pendingCount})
+                  </span>
+                </div>
+                <span className="font-semibold text-foreground">
+                  {formatPrice(revenueAndBillingMetrics.totalPending)}
+                </span>
+              </div>
+
+              {/* Dibatalkan */}
+              <div className="flex items-center justify-between text-xs py-1">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground/40 shrink-0" />
+                  <span className="font-medium text-muted-foreground">Dibatalkan</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    ({revenueAndBillingMetrics.failedCount})
+                  </span>
+                </div>
+                <span className="font-medium text-muted-foreground">
+                  {formatPrice(revenueAndBillingMetrics.totalFailed)}
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* SUBSCRIPTION STATUS & PAYMENT GATEWAY ROW */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* 3. Subscription Overview (Pie Status) */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
@@ -360,10 +601,7 @@ function SuperadminMainDashboardView({
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      {/* REVENUE BY PROVIDER & LATEST TENANTS */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* 4. Revenue by Provider */}
         <Card className="flex flex-col justify-between">
           <CardHeader>
@@ -409,8 +647,11 @@ function SuperadminMainDashboardView({
             </div>
           </CardContent>
         </Card>
+      </div>
 
-        {/* 8. LATEST TENANTS (List layout) */}
+      {/* 8. LATEST TENANTS & TOP PAYING TENANTS ROW */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {/* Sekolah Terbaru */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-3 space-y-0">
             <CardTitle className="text-base font-bold">Sekolah Terbaru</CardTitle>
@@ -468,28 +709,8 @@ function SuperadminMainDashboardView({
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      {/* 7. RECENT TRANSACTIONS */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-bold">Transaksi Terbaru</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <DataGrid
-            table={transactionsTable}
-            columns={transactionColumns}
-            noResultsText="Tidak ada transaksi baru">
-            <DataGridContent>
-              <DataGridTable />
-            </DataGridContent>
-          </DataGrid>
-        </CardContent>
-      </Card>
-
-      {/* TOP PAYING TENANTS & COUPON STATS ROW */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {/* 15. Top Paying Tenant */}
+        {/* 15. Pelanggan Teratas */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base font-bold">Pelanggan Teratas</CardTitle>
@@ -518,22 +739,42 @@ function SuperadminMainDashboardView({
             )}
           </CardContent>
         </Card>
+      </div>
 
+      {/* 7. RECENT TRANSACTIONS */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-bold">Transaksi Terbaru</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DataGrid
+            table={transactionsTable}
+            columns={transactionColumns}
+            noResultsText="Tidak ada transaksi baru">
+            <DataGridContent>
+              <DataGridTable />
+            </DataGridContent>
+          </DataGrid>
+        </CardContent>
+      </Card>
+
+      {/* STATUS KUPON, DISTRIBUSI DATABASE & STATUS PENGGUNA */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         {/* 10. Coupon Usage */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base font-bold">Status Kupon</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <div className="rounded-lg border p-3 text-center">
+          <CardContent className="grid grid-cols-2 gap-3">
+            <div className="rounded-lg border p-2.5 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
                 Digunakan
               </span>
-              <h5 className="text-foreground mt-1 text-xl font-extrabold">
+              <h5 className="text-foreground mt-1 text-lg font-extrabold">
                 {couponStats.totalRedeemed}x
               </h5>
             </div>
-            <div className="rounded-lg border p-3 text-center">
+            <div className="rounded-lg border p-2.5 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
                 Populer
               </span>
@@ -541,27 +782,25 @@ function SuperadminMainDashboardView({
                 {couponStats.mostUsed}
               </h5>
             </div>
-            <div className="rounded-lg border p-3 text-center">
+            <div className="rounded-lg border p-2.5 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
                 Belum Dipakai
               </span>
-              <h5 className="text-foreground mt-1 text-xl font-extrabold">
+              <h5 className="text-foreground mt-1 text-lg font-extrabold">
                 {couponStats.unusedCount}
               </h5>
             </div>
-            <div className="rounded-lg border p-3 text-center">
+            <div className="rounded-lg border p-2.5 text-center">
               <span className="text-muted-foreground text-[10px] font-bold uppercase">
                 Kedaluwarsa
               </span>
-              <h5 className="mt-1 text-xl font-extrabold text-red-500">
+              <h5 className="mt-1 text-lg font-extrabold text-red-500">
                 {couponStats.expiredCount}
               </h5>
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* 11. Database Model Distribution */}
         <Card>
           <CardHeader>
@@ -620,7 +859,6 @@ function SuperadminMainDashboardView({
             </div>
           </CardContent>
         </Card>
-
       </div>
     </div>
   );

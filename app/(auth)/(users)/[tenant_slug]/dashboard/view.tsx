@@ -23,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/i18n/currency";
+import { getLocalizedValue } from "@/lib/i18n/localize";
 import { useUserWorkspaceDashboard } from "./logic";
 
 export function UserWorkspaceDashboard() {
@@ -145,7 +146,9 @@ function UserWorkspaceDashboardView({
                             <td className="text-muted-foreground py-3 font-mono">
                               {new Date(tx.created_at).toLocaleDateString("id-ID")}
                             </td>
-                            <td className="text-foreground py-3 font-semibold">{tx.plan_name}</td>
+                            <td className="text-foreground py-3 font-semibold">
+                              {getLocalizedValue(tx.plan_name, locale) || tx.plan_name || "-"}
+                            </td>
                             <td className="text-foreground py-3 font-bold font-mono">
                               {formatPrice(tx.amount_in_idr || tx.amount || tx.net_amount, tx.currency)}
                             </td>

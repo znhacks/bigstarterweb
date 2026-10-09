@@ -27,8 +27,20 @@ export function getLocalizedValue<T>(
 ): T {
   if (field === null || field === undefined) return field as T;
 
-  if (typeof field === "object" && !Array.isArray(field)) {
-    const map = field as Record<string, T>;
+  let target: any = field;
+  if (typeof field === "string") {
+    const trimmed = field.trim();
+    if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+      try {
+        target = JSON.parse(trimmed);
+      } catch {
+        target = field;
+      }
+    }
+  }
+
+  if (typeof target === "object" && !Array.isArray(target) && target !== null) {
+    const map = target as Record<string, T>;
 
     // 1) locale aktual (skip string kosong / array kosong)
     if (locale && map[locale] !== undefined && isNonEmpty(map[locale])) {
@@ -48,5 +60,5 @@ export function getLocalizedValue<T>(
     if (first !== undefined) return first;
   }
 
-  return field as T;
+  return target as T;
 }

@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatTransactionAmount } from "@/lib/i18n/currency";
 import { formatDateTime } from "@/lib/i18n/format";
 import { getLocaleMeta } from "@/config/i18n-culture";
+import { getLocalizedValue } from "@/lib/i18n/localize";
 
 import {
   useDataGrid,
@@ -110,8 +111,11 @@ export function SuperadminTransactionsPage() {
 
   const planOptions = useMemo(() => {
     const unique = Array.from(new Set(transactions.map((tx) => tx.plan_name).filter(Boolean)));
-    return unique.map((name) => ({ value: name, label: name }));
-  }, [transactions]);
+    return unique.map((name) => ({
+      value: name,
+      label: getLocalizedValue(name, locale) || name
+    }));
+  }, [transactions, locale]);
 
   const columns: ColumnDef<SuperadminTransaction>[] = [
     textCol<SuperadminTransaction>({
@@ -132,7 +136,7 @@ export function SuperadminTransactionsPage() {
     textCol<SuperadminTransaction>({
       key: "plan_name",
       header: t("table.plan"),
-      cell: (row) => row.plan_name
+      cell: (row) => getLocalizedValue(row.plan_name, locale) || "-"
     }),
     dateCol<SuperadminTransaction>({
       key: "created_at",

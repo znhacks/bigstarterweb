@@ -18,6 +18,7 @@ import {
 
 import { formatDateTime } from "@/lib/i18n/format";
 import { formatTransactionAmount } from "@/lib/i18n/currency";
+import { getLocalizedValue } from "@/lib/i18n/localize";
 import { printInvoiceDocument } from "@/lib/print-invoice";
 
 import {
@@ -75,7 +76,7 @@ export function BillingHistory() {
       header: t("history.table.planName"),
       cell: ({ row }) => (
         <Badge variant="outline" className="border-slate-200 font-semibold capitalize">
-          {row.getValue("plan_name")}
+          {getLocalizedValue(row.getValue("plan_name"), locale) || row.getValue("plan_name")}
         </Badge>
       )
     },
@@ -230,7 +231,7 @@ export function BillingHistory() {
                       <tr>
                         <td className="px-4 py-4">
                           <p className="font-bold text-foreground capitalize">
-                            Paket {selectedInvoice.plan_name}
+                            Paket {getLocalizedValue(selectedInvoice.plan_name, locale) || selectedInvoice.plan_name}
                           </p>
                           <p className="mt-1 text-[11px] text-muted-foreground">
                             Langganan paket layanan
@@ -275,10 +276,11 @@ export function BillingHistory() {
                 </Button>
                 <Button
                   onClick={() => {
+                    const rawPlan = getLocalizedValue(selectedInvoice.plan_name, locale) || selectedInvoice.plan_name;
                     printInvoiceDocument({
                       invoice: selectedInvoice,
                       locale,
-                      planDisplayName: `Paket ${selectedInvoice.plan_name.charAt(0).toUpperCase() + selectedInvoice.plan_name.slice(1)}`
+                      planDisplayName: `Paket ${rawPlan.charAt(0).toUpperCase() + rawPlan.slice(1)}`
                     });
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl">
