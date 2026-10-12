@@ -131,8 +131,6 @@ function SuperadminMainDashboardView({
       if (!data) return null;
       const rev = Number(data.Revenue || 0);
       const bill = Number(data.Billing || 0);
-      const pending = Math.max(0, bill - rev);
-      const rate = bill > 0 ? Math.round((rev / bill) * 100) : rev > 0 ? 100 : 0;
 
       return (
         <div className="rounded-lg border border-border/80 bg-popover/95 backdrop-blur-sm p-2.5 shadow-md space-y-1.5 min-w-[190px] text-xs">
@@ -154,15 +152,6 @@ function SuperadminMainDashboardView({
               </span>
               <span className="font-semibold text-foreground">{formatPrice(bill)}</span>
             </div>
-            {bill > rev && (
-              <div className="flex items-center justify-between gap-3 pt-0.5">
-                <span className="flex items-center gap-1.5 text-amber-500 font-medium">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
-                  Sisa Tagihan
-                </span>
-                <span className="font-semibold text-amber-500">{formatPrice(pending)}</span>
-              </div>
-            )}
           </div>
         </div>
       );
@@ -493,21 +482,15 @@ function SuperadminMainDashboardView({
 
           <CardContent className="space-y-3 pt-3 pb-3">
             {/* Visual Progress Bar Realisasi */}
-            <div className="space-y-1.5">
-              <div className="h-2 w-full overflow-hidden rounded-full bg-muted/60 flex">
-                <div
-                  className="bg-emerald-500 transition-all duration-300"
-                  style={{ width: `${revenueAndBillingMetrics.collectionRate}%` }}
-                />
-                <div
-                  className="bg-sky-500 transition-all duration-300"
-                  style={{ width: `${revenueAndBillingMetrics.pendingRate}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>Lunas: {formatPrice(revenueAndBillingMetrics.totalRevenue)}</span>
-                <span>Total: {formatPrice(revenueAndBillingMetrics.totalBilling)}</span>
-              </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted/60 flex">
+              <div
+                className="bg-emerald-500 transition-all duration-300"
+                style={{ width: `${revenueAndBillingMetrics.collectionRate}%` }}
+              />
+              <div
+                className="bg-sky-500 transition-all duration-300"
+                style={{ width: `${revenueAndBillingMetrics.pendingRate}%` }}
+              />
             </div>
 
             {/* Clean Key-Value Status List */}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { paymentOrderRepository } from "@/supabase/repositories/payment-orders";
 import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
+import { planRepository } from "@/supabase/repositories/plans";
 import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
 import { isTenantMember } from "@/lib/billing/tenant-auth";
 
@@ -154,20 +155,21 @@ export async function POST(req: Request) {
           .eq(billCol, billId)
           .maybeSingle();
 
-        const subPayload = {
+        const subPayload: Record<string, any> = {
           [billCol]: billId,
           plan_id: order.plan_id,
           status: "active",
           starts_at: new Date().toISOString(),
           ends_at: computeEndsAt(order.interval),
-          interval: order.interval || "monthly",
           updated_at: new Date().toISOString()
         };
 
         if (existingSub) {
-          await subscriptionRepo.query().update(subPayload).eq("id", existingSub.id);
+          const { error: subErr } = await subscriptionRepo.query().update(subPayload).eq("id", existingSub.id);
+          if (subErr) console.error("[sync-pending] Update subscription failed:", subErr);
         } else {
-          await subscriptionRepo.query().insert(subPayload);
+          const { error: subErr } = await subscriptionRepo.query().insert(subPayload);
+          if (subErr) console.error("[sync-pending] Insert subscription failed:", subErr);
         }
 
         const feeAmount = 4000;
@@ -182,21 +184,54 @@ export async function POST(req: Request) {
           netAmount = Math.max(0, finalGrossAmount - taxAmount - feeAmount);
         }
 
-        await supabaseAdmin.from("transactions").upsert(
-          {
-            tenant_id: tenantId,
-            order_id: order.provider_order_id,
-            provider: order.provider,
-            amount: finalGrossAmount,
-            tax_amount: taxAmount,
-            fee_amount: feeAmount,
-            net_amount: netAmount,
-            currency: order.charge_currency || "IDR",
-            status: "paid",
-            created_at: new Date().toISOString()
-          },
-          { onConflict: "order_id" }
-        );
+        let planName = order.plan_id || "Pro";
+        try {
+          const { data: planRow } = await (await planRepository(supabaseAdmin))
+            .query()
+            .select("name")
+            .eq("id", order.plan_id)
+            .maybeSingle();
+          if (planRow?.name) {
+            planName = typeof planRow.name === "string" ? planRow.name : (planRow.name as any).id || (planRow.name as any).en || order.plan_id;
+          }
+        } catch {}
+
+        const { data: existingTx } = await supabaseAdmin
+          .from("transactions")
+          .select("id")
+          .eq("order_id", order.provider_order_id)
+          .maybeSingle();
+
+        const txPayload = {
+          tenant_id: tenantId,
+          order_id: order.provider_order_id,
+          provider: order.provider,
+          plan_id: order.plan_id,
+          plan_name: planName,
+          amount: finalGrossAmount,
+          amount_in_idr: finalGrossAmount,
+          tax_amount: taxAmount,
+          fee_amount: feeAmount,
+          net_amount: netAmount,
+          currency: order.charge_currency || "IDR",
+          status: "paid"
+        };
+
+        if (existingTx) {
+          const { error: txErr } = await supabaseAdmin
+            .from("transactions")
+            .update(txPayload)
+            .eq("id", existingTx.id);
+          if (txErr) console.error("[sync-pending] Update transaction failed:", txErr);
+        } else {
+          const { error: txErr } = await supabaseAdmin
+            .from("transactions")
+            .insert({
+              ...txPayload,
+              created_at: new Date().toISOString()
+            });
+          if (txErr) console.error("[sync-pending] Insert transaction failed:", txErr);
+        }
 
         if (order.coupon_code) {
           await redeemCouponIfPresent(order.coupon_code, tenantId);
