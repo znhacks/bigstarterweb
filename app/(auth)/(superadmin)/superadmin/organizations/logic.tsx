@@ -2,10 +2,121 @@
 
 import { useRouter } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
-import { Building2, Trash2, Loader2, Eye } from "lucide-react";
+import { Building2, Trash2, Loader2, Eye, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from "@/components/ui/tooltip";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from "@/components/ui/popover";
 import { softDeleteTenant } from "@/app/(auth)/(superadmin)/superadmin/actions/account-moderation";
+
+function SchoolCodeCell({ rawCode }: { rawCode: string | null | undefined }) {
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+
+  if (!rawCode) {
+    return <span className="text-muted-foreground text-xs italic">-</span>;
+  }
+
+  const codes = rawCode
+    .split(",")
+    .map((c) => c.trim())
+    .filter(Boolean);
+
+  if (codes.length === 0) {
+    return <span className="text-muted-foreground text-xs italic">-</span>;
+  }
+
+  const formatShortCode = (code: string) => {
+    if (code.length <= 13) return code;
+    return `${code.slice(0, 6)}...${code.slice(-4)}`;
+  };
+
+  const handleCopy = (code: string, idx: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(code);
+    setCopiedIndex(idx);
+    toast.success("Kode sekolah disalin");
+    setTimeout(() => setCopiedIndex(null), 1500);
+  };
+
+  const firstCode = codes[0];
+  const extraCount = codes.length - 1;
+
+  return (
+    <div className="flex items-center gap-1.5 whitespace-nowrap">
+      <TooltipProvider delayDuration={150}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={(e) => handleCopy(firstCode, 0, e)}
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2 py-0.5 rounded-md bg-accent/40 hover:bg-accent/70 text-foreground border border-border/60 transition-colors group cursor-pointer"
+              title="Klik untuk salin">
+              <span>{formatShortCode(firstCode)}</span>
+              {copiedIndex === 0 ? (
+                <Check className="h-3 w-3 text-emerald-500 shrink-0" />
+              ) : (
+                <Copy className="h-3 w-3 text-muted-foreground/60 group-hover:text-foreground shrink-0 transition-colors" />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="text-xs font-mono max-w-xs break-all">
+            <p className="font-sans font-medium text-[10px] opacity-75 pb-0.5">
+              Klik untuk salin kode lengkap:
+            </p>
+            <p className="font-bold select-all text-xs">{firstCode}</p>
+          </TooltipContent>
+        </Tooltip>
+
+        {extraCount > 0 && (
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-accent hover:bg-accent/80 text-accent-foreground border border-border/50 cursor-pointer transition-colors"
+                title={`Lihat ${codes.length} kode sekolah`}>
+                +{extraCount}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent side="top" align="start" className="w-80 space-y-2 p-3 text-xs bg-popover text-popover-foreground border border-border shadow-xl">
+              <div className="flex items-center justify-between pb-1 border-b border-border/60">
+                <span className="font-semibold text-xs text-foreground">
+                  Daftar Kode Sekolah ({codes.length})
+                </span>
+                <span className="text-[10px] text-muted-foreground">Klik untuk salin</span>
+              </div>
+              <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                {codes.map((c, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={(e) => handleCopy(c, idx, e)}
+                    className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md bg-muted/40 hover:bg-muted text-left font-mono text-[11px] group transition-colors cursor-pointer border border-border/30">
+                    <span className="truncate text-foreground select-all">{c}</span>
+                    {copiedIndex === idx ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-muted-foreground/60 group-hover:text-foreground shrink-0 transition-colors" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
+      </TooltipProvider>
+    </div>
+  );
+}
 
 import {
   useDataGrid,
@@ -184,16 +295,7 @@ export function useAdminOrganizations(data: SuperadminOrganization[]) {
     textCol<SuperadminOrganization>({
       key: "schoolCode",
       header: "Kode Sekolah",
-      cell: (row) => {
-        const code = row.schoolCode || (row as any).school_code;
-        return code ? (
-          <Badge variant="outline" className="font-mono text-xs bg-accent/40">
-            {code}
-          </Badge>
-        ) : (
-          <span className="text-muted-foreground text-xs font-italic">-</span>
-        );
-      }
+      cell: (row) => <SchoolCodeCell rawCode={row.schoolCode || (row as any).school_code} />
     }),
     textCol<SuperadminOrganization>({
       key: "planName",
