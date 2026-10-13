@@ -86,7 +86,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
           {!isPurchaseEnabled() && (
             <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
               <span className="inline-block h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-              Mode Demo: Transaksi & Pembelian Dinonaktifkan di Environment Ini
+              Mode Demo: Transaksi & Pembelian Dinonaktifkan
             </div>
           )}
 
