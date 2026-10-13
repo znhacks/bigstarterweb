@@ -68,9 +68,7 @@ export async function generateJurnalActivationCode(
 
     // 1.5 Cek langganan & batas kuota kode organisasi
     const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
-    const currentCodeCount = existingCodes.filter((c: string) => 
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c) || /^(PRO|ULTRA-)?[0-9A-F]{8}$/i.test(c)
-    ).length;
+    const currentCodeCount = existingCodes.length;
 
     const { data: subscription } = await dbClient
       .from("subscriptions")
@@ -111,8 +109,33 @@ export async function generateJurnalActivationCode(
       return { success: false, error: "Paket Ultra dapat membuat maksimal 10 kode sekolah. Hubungi Enterprise untuk batas lebih besar." };
     }
 
-    // 2. Generate a standard UUID as activation code
-    const generatedCode = crypto.randomUUID();
+    // 2. Generate plan-based random code (e.g. PRO-1234, ULTRA-1234, FREE-1234)
+    const prefix = (planType || "free").trim().toUpperCase();
+    let generatedCode = "";
+    let isUnique = false;
+    let attempts = 0;
+
+    while (!isUnique && attempts < 15) {
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      const candidate = `${prefix}-${randomNum}`;
+
+      const { data: existingSchool } = await dbClient
+        .from("schools")
+        .select("id")
+        .eq("code", candidate)
+        .maybeSingle();
+
+      if (!existingSchool && !existingCodes.includes(candidate)) {
+        generatedCode = candidate;
+        isUnique = true;
+      }
+      attempts++;
+    }
+
+    if (!generatedCode) {
+      const fallbackNum = Math.floor(10000 + Math.random() * 90000);
+      generatedCode = `${prefix}-${fallbackNum}`;
+    }
 
     // 3. Update the tenant in jmpanel to store this activation code
     const newCodes = [...existingCodes, generatedCode];
@@ -179,11 +202,7 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
     }
 
     let allCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
-    
-    // Filter codes (support both UUID and legacy hex)
-    const codesList = allCodes.filter((c: string) => 
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c) || /^(PRO|ULTRA-)?[0-9A-F]{8}$/i.test(c)
-    );
+    const codesList = allCodes;
 
     // Auto-downgrade in schools table if subscription is expired
     if (!hasPaidPlan && codesList.length > 0) {
@@ -205,7 +224,13 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
 
       codes = codesList.map((code: string) => {
         const schoolData = schoolsData?.find((s: any) => s.code === code);
-        const plan = (schoolData?.subscription_plan || "free").toLowerCase() as CodeTier;
+        let plan = (schoolData?.subscription_plan || "").toLowerCase() as CodeTier;
+        if (!plan || plan === "free") {
+          const upperCode = code.toUpperCase();
+          if (upperCode.startsWith("ULTRA-") || upperCode.startsWith("ULTRA")) plan = "ultra";
+          else if (upperCode.startsWith("PRO-") || upperCode.startsWith("PRO")) plan = "pro";
+          else plan = "free";
+        }
         const finalTier: CodeTier = plan === "ultra" ? "ultra" : plan === "pro" ? "pro" : "free";
         return { 
           code, 

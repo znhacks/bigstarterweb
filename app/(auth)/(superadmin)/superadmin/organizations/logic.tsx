@@ -44,7 +44,7 @@ function SchoolCodeCell({ rawCode }: { rawCode: string | null | undefined }) {
     e.stopPropagation();
     navigator.clipboard.writeText(code);
     setCopiedIndex(idx);
-    toast.success("Kode sekolah disalin");
+    toast.success("Kode organisasi disalin");
     setTimeout(() => setCopiedIndex(null), 1500);
   };
 
@@ -294,7 +294,7 @@ export function useAdminOrganizations(data: SuperadminOrganization[]) {
     }),
     textCol<SuperadminOrganization>({
       key: "schoolCode",
-      header: "Kode Sekolah",
+      header: "Kode Organisasi",
       cell: (row) => <SchoolCodeCell rawCode={row.schoolCode || (row as any).school_code} />
     }),
     textCol<SuperadminOrganization>({

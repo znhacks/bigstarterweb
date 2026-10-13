@@ -10,6 +10,7 @@ import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { membershipRepository } from "@/supabase/repositories/memberships";
 import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
+import { generateUniqueTenantCode } from "@/lib/tenant";
 import { z } from "zod";
 
 const createTenantInputSchema = z.object({
@@ -128,12 +129,17 @@ export async function createTenant(formData: FormData) {
       schoolList = schoolCode.split(",");
     }
 
+    const finalSchoolCode =
+      schoolCode && schoolCode.trim().length > 0
+        ? schoolCode.trim()
+        : await generateUniqueTenantCode(requestedPlan || "FREE", supabaseAdmin);
+
     const { data: newTenant, error: tenantError } = await tenantsRepo
       .insert({
         name: name.trim(),
         slug: slug,
         db_model: finalModel,
-        school_code: schoolCode ? schoolCode.trim() : null
+        school_code: finalSchoolCode
       })
       .select()
       .single();
@@ -287,12 +293,17 @@ export async function setupRegistrationTenant(params: {
         slug = `${slug}-${suffix}`;
       }
 
+      const finalSchoolCode =
+        schoolCode && schoolCode.trim().length > 0
+          ? schoolCode.trim()
+          : await generateUniqueTenantCode("FREE", supabaseAdmin);
+
       const { data: newTenant, error: tenantError } = await tenantsRepo
         .insert({
           name: name,
           slug: slug,
           db_model: "SHARED",
-          school_code: schoolCode ? schoolCode.trim() : null
+          school_code: finalSchoolCode
         })
         .select()
         .single();

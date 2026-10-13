@@ -2,12 +2,22 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { KeyRound, Check, Copy, Trash2, ExternalLink, ChevronDown } from "lucide-react";
+import { KeyRound, Check, Copy, Trash2, ExternalLink, ChevronDown, Pencil, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent
+} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -75,8 +85,8 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
 
   return (
     <div className="mt-4 pt-4 border-t space-y-4">
-      <div 
-        className="flex items-center justify-between cursor-pointer select-none" 
+      <div
+        className="flex items-center justify-between cursor-pointer select-none"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <h4 className="text-sm font-semibold hover:text-primary transition-colors">{t("previewTitle")}</h4>
@@ -84,7 +94,7 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
           <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
         </Button>
       </div>
-      
+
       {isExpanded && (
         <div className="space-y-4 animate-in fade-in duration-200">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -92,35 +102,35 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
               <Label className="text-xs">{t("fieldSchoolName")}</Label>
               <Input
                 value={data.name}
-            onChange={e => setData(prev => ({ ...prev, name: e.target.value }))}
-            placeholder={t("fieldSchoolName")}
-          />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">{t("fieldPhone")}</Label>
-          <Input
-            value={data.phone}
-            onChange={e => setData(prev => ({ ...prev, phone: e.target.value }))}
-            placeholder={t("fieldPhone")}
-          />
-        </div>
-        <div className="space-y-1 sm:col-span-2">
-          <Label className="text-xs">{t("fieldAddress")}</Label>
-          <Input
-            value={data.address}
-            onChange={e => setData(prev => ({ ...prev, address: e.target.value }))}
-            placeholder={t("fieldAddress")}
-          />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">{t("fieldMaxTeacher")}</Label>
-          <Input
-            type="number"
-            value={data.max_teachers}
-            onChange={e => setData(prev => ({ ...prev, max_teachers: parseInt(e.target.value) || 0 }))}
-            placeholder={t("fieldMaxTeacher")}
-          />
-        </div>
+                onChange={e => setData(prev => ({ ...prev, name: e.target.value }))}
+                placeholder={t("fieldSchoolName")}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">{t("fieldPhone")}</Label>
+              <Input
+                value={data.phone}
+                onChange={e => setData(prev => ({ ...prev, phone: e.target.value }))}
+                placeholder={t("fieldPhone")}
+              />
+            </div>
+            <div className="space-y-1 sm:col-span-2">
+              <Label className="text-xs">{t("fieldAddress")}</Label>
+              <Input
+                value={data.address}
+                onChange={e => setData(prev => ({ ...prev, address: e.target.value }))}
+                placeholder={t("fieldAddress")}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">{t("fieldMaxTeacher")}</Label>
+              <Input
+                type="number"
+                value={data.max_teachers}
+                onChange={e => setData(prev => ({ ...prev, max_teachers: parseInt(e.target.value) || 0 }))}
+                placeholder={t("fieldMaxTeacher")}
+              />
+            </div>
           </div>
           <Button onClick={handleSave} disabled={saving} size="sm" className="w-full sm:w-auto mt-2">
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
@@ -132,12 +142,12 @@ function SchoolDataForm({ code, t }: { code: string; t: any }) {
   );
 }
 
-export function ActivationView({ 
-  tenantSlug, 
-  initialCodes, 
-  tenantName, 
-  tenantId, 
-  rawSchoolCode, 
+export function ActivationView({
+  tenantSlug,
+  initialCodes,
+  tenantName,
+  tenantId,
+  rawSchoolCode,
   hasPro,
   tenantTier = "free"
 }: ActivationViewProps) {
@@ -288,14 +298,14 @@ export function ActivationView({
       const res = await generateJurnalActivationCode(tenantSlug, planType);
       if (res.success && res.code) {
         setCodes((prev) => [
-          ...prev, 
-          { 
-            code: res.code!, 
-            status: true, 
-            isPro: planType === "pro" || planType === "ultra", 
-            tier: planType, 
-            isUsed: false, 
-            schoolName: null 
+          ...prev,
+          {
+            code: res.code!,
+            status: true,
+            isPro: planType === "pro" || planType === "ultra",
+            tier: planType,
+            isUsed: false,
+            schoolName: null
           }
         ]);
         toast.success(t("successCreate"));
@@ -313,10 +323,10 @@ export function ActivationView({
   const handleToggle = async (codeObj: { code: string, status: boolean }) => {
     setTogglingCode(codeObj.code);
     const newStatus = !codeObj.status;
-    
+
     // Optimistic UI update
     setCodes((prev) => prev.map(c => c.code === codeObj.code ? { ...c, status: newStatus } : c));
-    
+
     try {
       const { toggleJurnalActivationCode } = await import("./actions");
       const res = await toggleJurnalActivationCode(tenantSlug, codeObj.code, newStatus);
@@ -412,7 +422,7 @@ export function ActivationView({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-60 p-1.5 shadow-md">
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
                   onClick={() => handleGenerate("free")}
                 >
@@ -421,7 +431,7 @@ export function ActivationView({
                     <span className="text-[11px] text-muted-foreground">Maks 30 guru</span>
                   </div>
                 </DropdownMenuItem>
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
                   onClick={() => {
                     if (canCreatePro) {
@@ -443,7 +453,7 @@ export function ActivationView({
                     <span className="text-[11px] text-muted-foreground">Maks 50 guru</span>
                   </div>
                 </DropdownMenuItem>
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
                   onClick={() => {
                     if (canCreateUltra) {
@@ -500,12 +510,11 @@ export function ActivationView({
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span 
+                              <span
                                 onClick={() => toggleReveal(codeObj.code)}
                                 title="Klik atau arahkan kursor untuk melihat kode"
-                                className={`font-mono font-semibold select-all text-sm tracking-wide cursor-pointer transition-all duration-200 ${
-                                  revealedCodes[codeObj.code] ? "blur-none" : "blur-sm hover:blur-none"
-                                }`}
+                                className={`font-mono font-semibold select-all text-sm tracking-wide cursor-pointer transition-all duration-200 ${revealedCodes[codeObj.code] ? "blur-none" : "blur-sm hover:blur-none"
+                                  }`}
                               >
                                 {codeObj.code}
                               </span>
@@ -522,13 +531,9 @@ export function ActivationView({
                                   FREE PLAN
                                 </Badge>
                               )}
-                              {codeObj.isUsed ? (
+                              {codeObj.isUsed && (
                                 <Badge variant="outline" className="border-emerald-500/30 text-emerald-500 bg-emerald-500/10 text-[10px] px-1.5 py-0 h-5">
                                   Terhubung: {codeObj.schoolName || "Sekolah"}
-                                </Badge>
-                              ) : (
-                                <Badge variant="outline" className="border-amber-500/30 text-amber-500 bg-amber-500/10 text-[10px] px-1.5 py-0 h-5">
-                                  Menunggu Diisi di Aplikasi
                                 </Badge>
                               )}
                               {!codeObj.status && (
@@ -539,105 +544,138 @@ export function ActivationView({
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          {canCreatePro && (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-7 border-orange-500/40 text-orange-600 hover:bg-orange-500/10 hover:text-orange-700 dark:text-orange-400 text-xs gap-1.5 font-medium"
-                                  disabled={updatingTierCode === codeObj.code}
-                                  title="Perbarui tier kode ini sesuai paket organisasi"
-                                >
-                                  {updatingTierCode === codeObj.code && (
-                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                  )}
-                                  <span>Perbarui</span>
-                                  <ChevronDown className="h-3 w-3 opacity-60" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-md">
-                                {canCreateUltra && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
-                                    onClick={() => handleUpdateTier(codeObj.code, "ultra")}
-                                    disabled={codeTier === "ultra" && codeObj.status}
-                                  >
-                                    <div className="flex flex-col w-full gap-0.5">
-                                      <div className="flex items-center justify-between w-full gap-2">
-                                        <span className="font-semibold text-xs text-foreground">Paket Ultra</span>
-                                        {codeTier === "ultra" && codeObj.status && (
-                                          <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-purple-500/40 text-purple-600 dark:text-purple-400 font-medium shrink-0">Aktif</Badge>
-                                        )}
-                                      </div>
-                                      <span className="text-[11px] text-muted-foreground">Maks 150 guru</span>
-                                    </div>
-                                  </DropdownMenuItem>
-                                )}
-                                {canCreatePro && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
-                                    onClick={() => handleUpdateTier(codeObj.code, "pro")}
-                                    disabled={codeTier === "pro" && codeObj.status}
-                                  >
-                                    <div className="flex flex-col w-full gap-0.5">
-                                      <div className="flex items-center justify-between w-full gap-2">
-                                        <span className="font-semibold text-xs text-foreground">Paket Pro</span>
-                                        {codeTier === "pro" && codeObj.status && (
-                                          <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-orange-500/40 text-orange-600 font-medium shrink-0">Aktif</Badge>
-                                        )}
-                                      </div>
-                                      <span className="text-[11px] text-muted-foreground">Maks 50 guru</span>
-                                    </div>
-                                  </DropdownMenuItem>
-                                )}
-                                <DropdownMenuItem
-                                  className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
-                                  onClick={() => handleUpdateTier(codeObj.code, "free")}
-                                  disabled={codeTier === "free" && codeObj.status}
-                                >
-                                  <div className="flex flex-col w-full gap-0.5">
-                                    <div className="flex items-center justify-between w-full gap-2">
-                                      <span className="font-semibold text-xs text-foreground">Paket Free</span>
-                                      {codeTier === "free" && codeObj.status && (
-                                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 font-medium shrink-0">Aktif</Badge>
-                                      )}
-                                    </div>
-                                    <span className="text-[11px] text-muted-foreground">Maks 30 guru</span>
-                                  </div>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          )}
-                          <Switch 
-                            checked={codeObj.status} 
-                            onCheckedChange={() => handleToggle(codeObj)} 
-                            disabled={togglingCode === codeObj.code}
-                            title={codeObj.status ? "Nonaktifkan kode" : "Aktifkan kode"}
-                          />
-                          <div className="w-px h-4 bg-border mx-1" />
+                        <div className="flex items-center gap-1.5">
+                          {/* Tombol Copy (tetap di luar) */}
                           <Button
                             variant="ghost"
                             size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
                             onClick={() => handleCopy(codeObj.code)}
                             title="Salin kode"
                           >
                             {copiedCode === codeObj.code ? (
-                              <Check className="h-4 w-4 text-green-500" />
+                              <Check className="h-4 w-4 text-emerald-500" />
                             ) : (
                               <Copy className="h-4 w-4" />
                             )}
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                            onClick={() => handleDelete(codeObj.code)}
-                            disabled={deletingCode === codeObj.code}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+
+                          {/* Tombol Pensil (menyatukan toggle aktif/nonaktif, perbarui tier, dan delete) */}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                                title="Kelola kode"
+                              >
+                                {updatingTierCode === codeObj.code || togglingCode === codeObj.code ? (
+                                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                                ) : (
+                                  <Pencil className="h-4 w-4" />
+                                )}
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-md">
+                              <DropdownMenuLabel className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
+                                Kelola Kode
+                              </DropdownMenuLabel>
+
+                              {/* 1. Toggle Aktif/Nonaktif */}
+                              <DropdownMenuItem
+                                onSelect={(e) => {
+                                  e.preventDefault();
+                                  handleToggle(codeObj);
+                                }}
+                                disabled={togglingCode === codeObj.code}
+                                className="cursor-pointer flex items-center justify-between py-2 px-2.5 rounded-md"
+                              >
+                                <span className="text-xs font-medium">
+                                  {codeObj.status ? "Status Aktif" : "Status Nonaktif"}
+                                </span>
+                                <Switch
+                                  checked={codeObj.status}
+                                  onCheckedChange={() => handleToggle(codeObj)}
+                                  disabled={togglingCode === codeObj.code}
+                                  className="scale-75 origin-right pointer-events-none"
+                                />
+                              </DropdownMenuItem>
+
+                              <DropdownMenuSeparator className="my-1" />
+
+                              {/* 2. Perbarui Tier */}
+                              {canCreatePro && (
+                                <DropdownMenuSub>
+                                  <DropdownMenuSubTrigger className="cursor-pointer py-2 px-2.5 rounded-md text-xs font-medium gap-2">
+                                    <Sparkles className="h-3.5 w-3.5 text-orange-500" />
+                                    <span>Perbarui Tier</span>
+                                  </DropdownMenuSubTrigger>
+                                  <DropdownMenuSubContent className="w-52 p-1.5 shadow-md">
+                                    {canCreateUltra && (
+                                      <DropdownMenuItem
+                                        className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
+                                        onClick={() => handleUpdateTier(codeObj.code, "ultra")}
+                                        disabled={codeTier === "ultra" && codeObj.status}
+                                      >
+                                        <div className="flex flex-col w-full gap-0.5">
+                                          <div className="flex items-center justify-between w-full gap-2">
+                                            <span className="font-semibold text-xs text-foreground">Paket Ultra</span>
+                                            {codeTier === "ultra" && codeObj.status && (
+                                              <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-purple-500/40 text-purple-600 dark:text-purple-400 font-medium shrink-0">Aktif</Badge>
+                                            )}
+                                          </div>
+                                          <span className="text-[11px] text-muted-foreground">Maks 150 guru</span>
+                                        </div>
+                                      </DropdownMenuItem>
+                                    )}
+                                    <DropdownMenuItem
+                                      className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
+                                      onClick={() => handleUpdateTier(codeObj.code, "pro")}
+                                      disabled={codeTier === "pro" && codeObj.status}
+                                    >
+                                      <div className="flex flex-col w-full gap-0.5">
+                                        <div className="flex items-center justify-between w-full gap-2">
+                                          <span className="font-semibold text-xs text-foreground">Paket Pro</span>
+                                          {codeTier === "pro" && codeObj.status && (
+                                            <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-orange-500/40 text-orange-600 font-medium shrink-0">Aktif</Badge>
+                                          )}
+                                        </div>
+                                        <span className="text-[11px] text-muted-foreground">Maks 50 guru</span>
+                                      </div>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      className="cursor-pointer py-2 px-2.5 focus:bg-accent rounded-md"
+                                      onClick={() => handleUpdateTier(codeObj.code, "free")}
+                                      disabled={codeTier === "free" && codeObj.status}
+                                    >
+                                      <div className="flex flex-col w-full gap-0.5">
+                                        <div className="flex items-center justify-between w-full gap-2">
+                                          <span className="font-semibold text-xs text-foreground">Paket Free</span>
+                                          {codeTier === "free" && codeObj.status && (
+                                            <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 font-medium shrink-0">Aktif</Badge>
+                                          )}
+                                        </div>
+                                        <span className="text-[11px] text-muted-foreground">Maks 30 guru</span>
+                                      </div>
+                                    </DropdownMenuItem>
+                                  </DropdownMenuSubContent>
+                                </DropdownMenuSub>
+                              )}
+
+                              <DropdownMenuSeparator className="my-1" />
+
+                              {/* 3. Delete */}
+                              <DropdownMenuItem
+                                variant="destructive"
+                                className="cursor-pointer py-2 px-2.5 rounded-md text-xs font-medium gap-2 text-destructive focus:text-destructive focus:bg-destructive/10"
+                                onClick={() => handleDelete(codeObj.code)}
+                                disabled={deletingCode === codeObj.code}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>Hapus Kode</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </div>
                       {codeObj.isUsed && <SchoolDataForm code={codeObj.code} t={t} />}
