@@ -1,4 +1,4 @@
-import { parseAuditForHumans, formatFieldLabel, formatFieldValue } from "../lib/audit-formatters";
+import { parseAuditForHumans, formatFieldLabel, formatFieldValue } from "@/lib/audit-formatters";
 import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 
@@ -95,7 +95,7 @@ testCases.forEach((c, idx) => {
     console.log("Analisis Risiko   :", result.riskExplanation);
   }
   console.log("Rincian Perubahan (Changeset Bersih):");
-  result.formattedChanges.forEach((f) => {
+  result.formattedChanges.forEach((f: any) => {
     console.log(`  * ${f.label} [${f.field}] : ${f.value}`);
   });
 });
@@ -143,7 +143,7 @@ async function runDbTest() {
     console.log("Level Risiko        :", res.riskLevel);
     console.log("Jumlah Field Terurai:", res.formattedChanges.length);
     if (res.formattedChanges.length > 0) {
-      res.formattedChanges.slice(0, 3).forEach((f) => {
+      res.formattedChanges.slice(0, 3).forEach((f: any) => {
         console.log(`  * ${f.label}: ${f.value}`);
       });
     }

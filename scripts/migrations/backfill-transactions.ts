@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { convertToIdr } from "../services/exchange-rate";
+import { convertToIdr } from "@/services/exchange-rate";
 import { transactionRepository } from "@/supabase/repositories/transactions";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
