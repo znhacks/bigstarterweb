@@ -131,10 +131,10 @@ bigstarterweb/
 ## 📚 Dokumentasi Lanjutan
 
 Untuk pemahaman teknis lebih mendalam saat mengembangkan atau mengelola sistem:
-*   [Dokumentasi RBAC](file:///docs/RBAC.md) — Alur izin, permission caching, dan role hierarchy.
-*   [Dokumentasi Background Jobs](file:///docs/background-jobs.md) — Konfigurasi provider antrean dan penjadwalan cron.
-*   [Dokumentasi Notifikasi](file:///docs/notifications.md) — Konfigurasi template email, web-push, dan adapter notifikasi.
-*   [Petunjuk Scripts](file:///scripts/README.md) — Rincian skrip di direktori `scripts/`.
+- [Dokumentasi RBAC](file:///docs/RBAC.md) — Alur izin, permission caching, dan role hierarchy.
+- [Dokumentasi Background Jobs](file:///docs/background-jobs.md) — Konfigurasi provider antrean dan penjadwalan cron.
+- [Dokumentasi Notifikasi](file:///docs/notifications.md) — Konfigurasi template email, web-push, dan adapter notifikasi.
+- [Petunjuk Scripts](file:///scripts/README.md) — Rincian skrip di direktori `scripts/`.
 
 ---
 
