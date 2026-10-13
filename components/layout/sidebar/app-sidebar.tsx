@@ -76,10 +76,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const { user: sessionUser } = useSession();
   const [user, setUser] = useState<any>(null);
-  const isSuperadmin =
-    pathname?.startsWith("/superadmin") ||
+  const isSuperadminUser =
     !!sessionUser?.isSuperadmin ||
     user?.app_metadata?.role === "superadmin";
+  const isOnSuperadminRoute = !!pathname?.startsWith("/superadmin");
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [activeOrg, setActiveOrg] = useState<Organization | null>(null);
 
@@ -115,7 +115,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           );
           const res = await getOrganizationDetailsAction(tenantSlug);
           
-          if (res.tenant && (isSuperadmin || res.permissions.length > 0)) {
+          if (res.tenant && (isSuperadminUser || res.permissions.length > 0)) {
             orgs.unshift({
               id: res.tenant.id,
               name: res.tenant.name,
@@ -294,7 +294,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     <>
       <Sidebar collapsible="icon" {...props}>
         <SidebarHeader>
-          {isSuperadmin ? (
+          {isOnSuperadminRoute && isSuperadminUser ? (
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
@@ -406,7 +406,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           setDropdownOpen(false);
                         }}>
                         <Plus className="size-4" />
-                        <span>{organizations.length > 0 ? "Gabung Sekolah" : t("common.neworg")}</span>
+                        <span>{organizations.length > 0 ? "Tambah Organisasi" : t("common.neworg")}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -420,7 +420,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarContent>
         <SidebarFooter>
           {/* Memanggil komponen TrialCard yang baru dibuat */}
-          {!isSuperadmin && activeOrg && (
+          {!isOnSuperadminRoute && activeOrg && (
             <TrialCard
               slug={activeOrg.slug}
               subscription={subscription}
