@@ -212,7 +212,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                       className="w-full"
                       size="lg"
                     >
-                      {isPopular ? "Mulai Sekarang" : "Mulai Gratis"}
+                      Mulai
                     </Button>
                   </a>
                 </div>
