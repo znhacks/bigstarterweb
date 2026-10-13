@@ -1,4 +1,4 @@
-# BigStarter Web
+# Jurnal Mengajar Panel
 
 > **Modern, Enterprise-Grade Multi-Tenant SaaS Starter Kit** dibangun dengan Next.js 16 (App Router), React 19, Supabase, Tailwind CSS v4, dan arsitektur modular yang siap diwariskan atau dikembangkan ke skala produksi.
 
