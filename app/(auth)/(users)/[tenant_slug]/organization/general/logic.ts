@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { PERMISSIONS, hasPermission, type PermissionName } from "@/modules/rbac/shared";
 import { useLocale, useTranslations } from "next-intl";
 import { tenantConfig } from "@/config/tenant"; // Pastikan path import ini sesuai
-import { normalizeTenantUpdatePayload, updateTenantSchema } from "@/lib/validation/tenants";
+import { normalizeTenantUpdatePayload, updateTenantSchema } from "@/lib/validations/tenants";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { membershipRepository } from "@/supabase/repositories/memberships";
 import { deleteOrganizationAction } from "./actions";

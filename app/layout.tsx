@@ -6,7 +6,6 @@ import { ThemeProvider } from "next-themes";
 import GoogleAnalyticsInit from "@/lib/ga";
 import { fontVariables } from "@/lib/fonts";
 import NextTopLoader from "nextjs-toploader";
-import Script from "next/script";
 import "./globals.css";
 import { ActiveThemeProvider } from "@/components/active-theme";
 import { DEFAULT_THEME } from "@/lib/themes";
@@ -51,12 +50,6 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning dir={dir}>
-      <head>
-        <Script
-          src="https://bigstarter.vercel.app/iframe-listener.js"
-          strategy="afterInteractive"
-        />
-      </head>
       <body
         suppressHydrationWarning
         className={cn("bg-background group/layout font-sans", fontVariables)}

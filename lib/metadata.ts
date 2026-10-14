@@ -35,8 +35,7 @@ export function constructMetadata({
       card: "summary_large_image",
       title: pageTitle,
       description,
-      images: [image],
-      creator: "@username_twitter"
+      images: [image]
     },
     metadataBase: (() => {
       try {

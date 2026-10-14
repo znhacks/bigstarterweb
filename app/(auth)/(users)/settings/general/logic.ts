@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useTranslations, useLocale } from "next-intl";
 import { AddressData } from "@/components/ui/address-form";
 import { getAddressConfig } from "@/config/i18n-culture";
-import { updateProfileSchema } from "@/lib/validation/profiles";
+import { updateProfileSchema } from "@/lib/validations/profiles";
 import { profileRepository } from "@/supabase/repositories/profiles";
 import { uploadUserAvatarAction } from "@/app/actions/upload";
 
