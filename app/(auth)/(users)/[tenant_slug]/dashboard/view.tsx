@@ -67,30 +67,120 @@ function UserWorkspaceDashboardView({
   const tenantSlug = activeTenant?.slug || "";
   const activeMembership = memberships.find((m) => m.tenant_id === activeTenant?.id);
   const userRole = activeMembership?.roles?.name || "Anggota";
+  const [showGuide, setShowGuide] = React.useState(false);
 
+  const planPrefix = tenantSubscription?.plan_id
+    ? tenantSubscription.plan_id.toUpperCase().includes("ULTRA")
+      ? "ULTRA"
+      : tenantSubscription.plan_id.toUpperCase().includes("PRO")
+        ? "PRO"
+        : "FREE"
+    : "FREE";
 
   return (
     <div className="mx-auto w-full space-y-6 py-4">
 
+      {/* PAGE HEADER */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between pb-3 border-b border-border/60">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Selamat datang, {profile?.full_name || "Bapak/Ibu Guru"}
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            Panel monitoring dan rekapitulasi jurnal mengajar sekolah.
+          </p>
+        </div>
+        {!showGuide ? (
+          <button
+            onClick={() => setShowGuide(true)}
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors p-0 h-auto self-start sm:self-auto hover:underline underline-offset-4">
+            Panduan?
+          </button>
+        ) : (
+          <button
+            onClick={() => setShowGuide(false)}
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors p-0 h-auto self-start sm:self-auto hover:underline underline-offset-4">
+            Tutup &times;
+          </button>
+        )}
+      </div>
 
-      {/* TOP BANNER / GREETING & QUICK ACTIONS */}
-      <div className="bg-card border-border flex flex-col gap-4 rounded-xl border p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
-                Selamat datang, {profile?.full_name || "Anggota Workspace"}
-              </h1>
+      {/* ONBOARDING WORKFLOW (CLEAN INTEGRATED FLOW) */}
+      {showGuide && (
+        <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs transition-all">
+          <div className="mb-4">
+            <h2 className="text-sm font-semibold text-foreground">
+              Alur Menghubungkan Sekolah
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Langkah 1 */}
+            <div className="flex flex-col justify-between space-y-3">
+              <div className="space-y-1.5">
+                <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <span className="font-mono text-[11px] text-muted-foreground font-bold">01.</span>
+                  Salin Kode Aktivasi
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Ambil kode unik sekolah berformat <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-[11px] font-medium text-foreground">{planPrefix}-xxxx</code> dari menu aktivasi.
+                </p>
+              </div>
+              {tenantSlug && (
+                <div>
+                  <Button asChild size="sm" variant="outline" className="h-7 text-xs font-medium">
+                    <Link href={`/${tenantSlug}/monitoring/activation`}>
+                      Salin
+                    </Link>
+                  </Button>
+                </div>
+              )}
             </div>
 
+            {/* Langkah 2 */}
+            <div className="flex flex-col justify-between space-y-3 md:border-l md:border-border/60 md:pl-6">
+              <div className="space-y-1.5">
+                <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <span className="font-mono text-[11px] text-muted-foreground font-bold">02.</span>
+                  Admin Sekolah Masukkan Kode
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Buka portal <strong>jurnalmengajarku.web.app</strong> lalu masukkan kode aktivasi tersebut untuk menautkan sekolah.
+                </p>
+              </div>
+              <div>
+                <Button asChild size="sm" variant="outline" className="h-7 text-xs font-medium">
+                  <a href="https://jurnalmengajarku.web.app" target="_blank" rel="noopener noreferrer">
+                    Buka
+                  </a>
+                </Button>
+              </div>
+            </div>
+
+            {/* Langkah 3 */}
+            <div className="flex flex-col justify-between space-y-3 md:border-l md:border-border/60 md:pl-6">
+              <div className="space-y-1.5">
+                <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <span className="font-mono text-[11px] text-muted-foreground font-bold">03.</span>
+                  Pantau Rekap Real-time
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Data jam mengajar, materi, dan riwayat jurnal guru yang terhubung akan otomatis tampil di panel ini.
+                </p>
+              </div>
+              {tenantSlug && (
+                <div>
+                  <Button asChild size="sm" variant="outline" className="h-7 text-xs font-medium">
+                    <Link href={`/${tenantSlug}/monitoring/journals`}>
+                      Lihat
+                    </Link>
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          {/* Action buttons can go here */}
-        </div>
-      </div>
+      )}
 
 
       {/* Main Content Split */}
