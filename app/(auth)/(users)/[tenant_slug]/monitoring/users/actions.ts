@@ -87,27 +87,44 @@ export async function getSchoolUsersData(tenantSlug: string): Promise<{
       .from("schools")
       .select("id, name, code, npsn");
 
-    let matchedSchools = (schools || []).filter((s: any) =>
-      schoolCodes.some((code: string) => {
-        const cLower = code.toLowerCase();
-        return (
-          (s.code && s.code.toLowerCase() === cLower) ||
-          (s.id && s.id.toString().toLowerCase() === cLower) ||
-          (s.npsn && s.npsn.toString().toLowerCase() === cLower) ||
-          (s.name && s.name.toLowerCase().includes(cLower)) ||
-          cLower.includes((s.name || "").toLowerCase())
-        );
-      })
-    );
+    const tenantNameLower = (tenant.name || "").trim().toLowerCase();
 
-    if (matchedSchools.length === 0 && (schools || []).length > 0) {
-      matchedSchools = schools || [];
-    }
+    const matchedSchoolsRaw = (schools || []).filter((s: any) => {
+      const sCode = (s.code || "").trim().toLowerCase();
+      const sId = (s.id || "").toString().trim().toLowerCase();
+      const sNpsn = (s.npsn || "").toString().trim().toLowerCase();
+      const sName = (s.name || "").trim().toLowerCase();
+      const sCodes = sCode.split(",").map((c: string) => c.trim()).filter(Boolean);
+
+      const codeMatch = schoolCodes.some((code: string) => {
+        const cLower = code.trim().toLowerCase();
+        if (!cLower) return false;
+        const cTokens = cLower.split(",").map((t: string) => t.trim()).filter(Boolean);
+        return cTokens.some((token) =>
+          token === sCode ||
+          sCodes.includes(token) ||
+          token === sId ||
+          (sNpsn && token === sNpsn) ||
+          (sName && (sName === token || sName.includes(token)))
+        );
+      });
+
+      const nameMatch = Boolean(
+        tenantNameLower &&
+        sName &&
+        (sName === tenantNameLower || sName.includes(tenantNameLower) || tenantNameLower.includes(sName))
+      );
+
+      return codeMatch || nameMatch;
+    });
+
+    const namedSchools = matchedSchoolsRaw.filter((s: any) => s.name && s.name.trim() !== "");
+    const matchedSchools = namedSchools.length > 0 ? namedSchools : matchedSchoolsRaw;
 
     const schoolIds = matchedSchools.map((s: any) => s.id);
-    const tenantNameDisplay = matchedSchools.map((s: any) => s.name).join(", ") || tenant.name;
+    const tenantNameDisplay = matchedSchools.map((s: any) => s.name).filter(Boolean).join(", ") || tenant.name;
     const schoolMap = new Map<string, { name: string; code: string }>();
-    matchedSchools.forEach((s: any) => schoolMap.set(s.id, { name: s.name, code: s.code }));
+    matchedSchools.forEach((s: any) => schoolMap.set(s.id, { name: s.name || tenant.name, code: s.code || "" }));
 
     const users: SchoolUserItem[] = [];
 

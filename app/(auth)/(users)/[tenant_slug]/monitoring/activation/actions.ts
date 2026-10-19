@@ -217,13 +217,22 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
     let codes: { code: string; status: boolean; isPro: boolean; tier: CodeTier; isUsed: boolean; schoolName: string | null }[] = [];
     
     if (codesList.length > 0) {
-      const { data: schoolsData } = await dbClient
+      const { data: allSchoolsData } = await dbClient
         .from("schools")
-        .select("name, code, status, subscription_plan")
-        .in("code", codesList);
+        .select("id, name, code, status, subscription_plan");
 
       codes = codesList.map((code: string) => {
-        const schoolData = schoolsData?.find((s: any) => s.code === code);
+        const cLower = code.trim().toLowerCase();
+
+        // Find matching schools for this code (support exact, comma-separated, or token match)
+        const matchingSchools = (allSchoolsData || []).filter((s: any) => {
+          const sCodes = (s.code || "").split(",").map((c: string) => c.trim().toLowerCase()).filter(Boolean);
+          return sCodes.includes(cLower) || (s.code && s.code.toLowerCase() === cLower);
+        });
+
+        // Prioritize school with a non-empty name
+        const schoolData = matchingSchools.find((s: any) => s.name && s.name.trim() !== "") || matchingSchools[0];
+
         let plan = (schoolData?.subscription_plan || "").toLowerCase() as CodeTier;
         if (!plan || plan === "free") {
           const upperCode = code.toUpperCase();
@@ -237,7 +246,7 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
           status: schoolData ? schoolData.status === "active" : true,
           isPro: finalTier === "pro" || finalTier === "ultra",
           tier: finalTier,
-          isUsed: !!schoolData && !!schoolData.name,
+          isUsed: !!schoolData && !!schoolData.name && schoolData.name.trim() !== "",
           schoolName: schoolData?.name || null
         };
       });
@@ -274,8 +283,21 @@ export async function toggleJurnalActivationCode(tenantSlug: string, codeToToggl
     const newStatus = isActive ? "active" : "inactive";
     const updatePayload: any = { status: newStatus };
 
-    const { error } = await dbClient.from("schools").update(updatePayload).eq("code", codeToToggle);
-    if (error) return { success: false, error: error.message };
+    const { data: allSchools } = await dbClient.from("schools").select("id, code");
+    const cLower = codeToToggle.trim().toLowerCase();
+    const targetSchools = (allSchools || []).filter((s: any) => {
+      const sCodes = (s.code || "").split(",").map((c: string) => c.trim().toLowerCase()).filter(Boolean);
+      return sCodes.includes(cLower) || (s.code && s.code.toLowerCase() === cLower);
+    });
+
+    if (targetSchools.length > 0) {
+      const ids = targetSchools.map((s: any) => s.id);
+      const { error } = await dbClient.from("schools").update(updatePayload).in("id", ids);
+      if (error) return { success: false, error: error.message };
+    } else {
+      const { error } = await dbClient.from("schools").update(updatePayload).eq("code", codeToToggle);
+      if (error) return { success: false, error: error.message };
+    }
 
     return { success: true };
   } catch (error: any) {
@@ -335,20 +357,26 @@ export async function updateCodeTierAction(
     }
 
     // 3. Update tabel schools
-    const { data: existingSchool } = await dbClient
+    const { data: allSchools } = await dbClient
       .from("schools")
-      .select("id, max_teachers")
-      .eq("code", codeToUpdate)
-      .maybeSingle();
+      .select("id, name, code, max_teachers");
 
+    const cLower = codeToUpdate.trim().toLowerCase();
+    const matchingSchools = (allSchools || []).filter((s: any) => {
+      const sCodes = (s.code || "").split(",").map((c: string) => c.trim().toLowerCase()).filter(Boolean);
+      return sCodes.includes(cLower) || (s.code && s.code.toLowerCase() === cLower);
+    });
+
+    const targetSchool = matchingSchools.find((s: any) => s.name && s.name.trim() !== "") || matchingSchools[0];
     const maxTeachers =
       targetPlan === "ultra"
-        ? Math.max(150, existingSchool?.max_teachers || 0)
+        ? Math.max(150, targetSchool?.max_teachers || 0)
         : targetPlan === "pro"
-        ? Math.max(50, existingSchool?.max_teachers || 0)
+        ? Math.max(50, targetSchool?.max_teachers || 0)
         : 30;
 
-    if (existingSchool) {
+    if (matchingSchools.length > 0) {
+      const ids = matchingSchools.map((s: any) => s.id);
       const { error } = await dbClient
         .from("schools")
         .update({
@@ -356,7 +384,7 @@ export async function updateCodeTierAction(
           status: "active",
           max_teachers: maxTeachers
         })
-        .eq("code", codeToUpdate);
+        .in("id", ids);
 
       if (error) return { success: false, error: error.message };
     } else {
@@ -388,10 +416,24 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
     const dbClient = supabaseAdmin || supabase;
 
     // 2. Putuskan hubungan di database Jurnal Mengajarku (kosongkan kodenya, JANGAN hapus sekolahnya!)
-    await dbClient
+    const { data: allSchools } = await dbClient
       .from("schools")
-      .update({ code: "", subscription_plan: "free" })
-      .eq("code", codeToDelete);
+      .select("id, code");
+
+    const cLower = codeToDelete.trim().toLowerCase();
+    for (const s of allSchools || []) {
+      const sCodes = (s.code || "").split(",").map((c: string) => c.trim()).filter(Boolean);
+      if (sCodes.map((c: string) => c.toLowerCase()).includes(cLower) || (s.code && s.code.toLowerCase() === cLower)) {
+        const remaining = sCodes.filter((c: string) => c.toLowerCase() !== cLower);
+        await dbClient
+          .from("schools")
+          .update({
+            code: remaining.join(","),
+            ...(remaining.length === 0 ? { subscription_plan: "free" } : {})
+          })
+          .eq("id", s.id);
+      }
+    }
 
     // 3. Update the tenant in jmpanel to remove this code
     const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
@@ -410,18 +452,24 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
 
 export async function getSchoolDataAction(code: string) {
   try {
-    const { data, error } = await supabaseAdmin
+    const { data: allSchools, error } = await supabaseAdmin
       .from("schools")
-      .select("name, address, phone, max_teachers")
-      .eq("code", code)
-      .maybeSingle();
+      .select("id, name, address, phone, max_teachers, code");
 
     if (error) {
       console.error("Error fetching school data:", error);
       return { success: false, error: "Gagal memuat data sekolah." };
     }
 
-    return { success: true, data };
+    const cLower = code.trim().toLowerCase();
+    const matches = (allSchools || []).filter((s: any) => {
+      const sCodes = (s.code || "").split(",").map((c: string) => c.trim().toLowerCase()).filter(Boolean);
+      return sCodes.includes(cLower) || (s.code && s.code.toLowerCase() === cLower);
+    });
+
+    const target = matches.find((s: any) => s.name && s.name.trim() !== "") || matches[0];
+
+    return { success: true, data: target || null };
   } catch (error: any) {
     console.error("Exception fetching school data:", error);
     return { success: false, error: error.message || "Terjadi kesalahan sistem." };
@@ -436,11 +484,17 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
       return { success: false, error: "Tidak terautentikasi." };
     }
 
-    const { data: school } = await supabaseAdmin
+    const { data: allSchools } = await supabaseAdmin
       .from("schools")
-      .select("subscription_plan")
-      .eq("code", code)
-      .maybeSingle();
+      .select("id, name, code, subscription_plan");
+
+    const cLower = code.trim().toLowerCase();
+    const matches = (allSchools || []).filter((s: any) => {
+      const sCodes = (s.code || "").split(",").map((c: string) => c.trim().toLowerCase()).filter(Boolean);
+      return sCodes.includes(cLower) || (s.code && s.code.toLowerCase() === cLower);
+    });
+
+    const school = matches.find((s: any) => s.name && s.name.trim() !== "") || matches[0];
 
     const plan = (school?.subscription_plan || "free").toLowerCase();
     const maxLimit = plan === "ultra" ? 150 : plan === "pro" ? 50 : 30;
@@ -452,14 +506,26 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
       };
     }
 
-    const { error } = await supabaseAdmin
-      .from("schools")
-      .update(payload)
-      .eq("code", code);
+    if (school) {
+      const { error } = await supabaseAdmin
+        .from("schools")
+        .update(payload)
+        .eq("id", school.id);
 
-    if (error) {
-      console.error("Error updating school data:", error);
-      return { success: false, error: "Gagal menyimpan data sekolah." };
+      if (error) {
+        console.error("Error updating school data:", error);
+        return { success: false, error: "Gagal menyimpan data sekolah." };
+      }
+    } else {
+      const { error } = await supabaseAdmin
+        .from("schools")
+        .update(payload)
+        .eq("code", code);
+
+      if (error) {
+        console.error("Error updating school data:", error);
+        return { success: false, error: "Gagal menyimpan data sekolah." };
+      }
     }
 
     return { success: true };

@@ -95,29 +95,50 @@ export async function getManageUsersData(tenantSlug: string): Promise<{
       .from("schools")
       .select("id, name, code, npsn");
 
-    // Hanya pilih sekolah yang kodenya terhubung dengan kode aktivasi JM Panel tenant ini
-    const matchedSchools = (schools || []).filter((s: any) => {
-      if (!s.name) return false;
+    const tenantNameLower = (tenant.name || "").trim().toLowerCase();
+
+    const matchedSchoolsRaw = (schools || []).filter((s: any) => {
       const sCode = (s.code || "").trim().toLowerCase();
       const sId = (s.id || "").toString().trim().toLowerCase();
       const sNpsn = (s.npsn || "").toString().trim().toLowerCase();
+      const sName = (s.name || "").trim().toLowerCase();
+      const sCodes = sCode.split(",").map((c: string) => c.trim()).filter(Boolean);
 
-      return schoolCodes.some((code: string) => {
+      const codeMatch = schoolCodes.some((code: string) => {
         const cLower = code.trim().toLowerCase();
-        return cLower && (sCode === cLower || sId === cLower || sNpsn === cLower);
+        if (!cLower) return false;
+        const cTokens = cLower.split(",").map((t: string) => t.trim()).filter(Boolean);
+        return cTokens.some((token) =>
+          token === sCode ||
+          sCodes.includes(token) ||
+          token === sId ||
+          (sNpsn && token === sNpsn) ||
+          (sName && (sName === token || sName.includes(token)))
+        );
       });
+
+      const nameMatch = Boolean(
+        tenantNameLower &&
+        sName &&
+        (sName === tenantNameLower || sName.includes(tenantNameLower) || tenantNameLower.includes(sName))
+      );
+
+      return codeMatch || nameMatch;
     });
 
+    const namedSchools = matchedSchoolsRaw.filter((s: any) => s.name && s.name.trim() !== "");
+    const matchedSchools = namedSchools.length > 0 ? namedSchools : matchedSchoolsRaw;
+
     const schoolIds = matchedSchools.map((s: any) => s.id);
-    const tenantNameDisplay = matchedSchools.map((s: any) => s.name).join(", ") || tenant.name;
+    const tenantNameDisplay = matchedSchools.map((s: any) => s.name).filter(Boolean).join(", ") || tenant.name;
     const connectedSchools: ConnectedSchoolOption[] = matchedSchools.map((s: any) => ({
       id: s.id,
-      name: s.name || s.code,
+      name: s.name || tenant.name || s.code,
       code: s.code || ""
     }));
 
     const schoolMap = new Map<string, { name: string; code: string }>();
-    matchedSchools.forEach((s) => schoolMap.set(s.id, { name: s.name, code: s.code || "" }));
+    matchedSchools.forEach((s) => schoolMap.set(s.id, { name: s.name || tenant.name, code: s.code || "" }));
 
     const users: ManageUserItem[] = [];
 

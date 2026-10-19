@@ -109,25 +109,46 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
       .from("schools")
       .select("id, name, code, npsn");
 
-    const matchedSchools = (allSchools || []).filter((s: any) =>
-      schoolCodes.some((code: string) => {
-        const c = code.trim().toLowerCase();
-        return (
-          (s.code && s.code.toLowerCase() === c) ||
-          (s.id && s.id.toString().toLowerCase() === c) ||
-          (s.npsn && s.npsn.toString().toLowerCase() === c) ||
-          (s.name && s.name.toLowerCase().includes(c)) ||
-          c.includes((s.name || "").toLowerCase())
+    const tenantNameLower = (tenant.name || "").trim().toLowerCase();
+
+    const matchedSchoolsRaw = (allSchools || []).filter((s: any) => {
+      const sCode = (s.code || "").trim().toLowerCase();
+      const sId = (s.id || "").toString().trim().toLowerCase();
+      const sNpsn = (s.npsn || "").toString().trim().toLowerCase();
+      const sName = (s.name || "").trim().toLowerCase();
+      const sCodes = sCode.split(",").map((c: string) => c.trim()).filter(Boolean);
+
+      const codeMatch = schoolCodes.some((code: string) => {
+        const cLower = code.trim().toLowerCase();
+        if (!cLower) return false;
+        const cTokens = cLower.split(",").map((t: string) => t.trim()).filter(Boolean);
+        return cTokens.some((token) =>
+          token === sCode ||
+          sCodes.includes(token) ||
+          token === sId ||
+          (sNpsn && token === sNpsn) ||
+          (sName && (sName === token || sName.includes(token)))
         );
-      })
-    );
+      });
+
+      const nameMatch = Boolean(
+        tenantNameLower &&
+        sName &&
+        (sName === tenantNameLower || sName.includes(tenantNameLower) || tenantNameLower.includes(sName))
+      );
+
+      return codeMatch || nameMatch;
+    });
+
+    const namedSchools = matchedSchoolsRaw.filter((s: any) => s.name && s.name.trim() !== "");
+    const matchedSchools = namedSchools.length > 0 ? namedSchools : matchedSchoolsRaw;
 
     const schoolMap = new Map<string, { name: string; code: string }>();
     const schoolIds: string[] = [];
     matchedSchools.forEach((s: any) => {
       const labelCode = s.code || s.npsn || s.id;
-      schoolMap.set(s.id, { name: s.name, code: labelCode });
-      if (s.code) schoolMap.set(s.code, { name: s.name, code: s.code });
+      schoolMap.set(s.id, { name: s.name || tenant.name, code: labelCode });
+      if (s.code) schoolMap.set(s.code, { name: s.name || tenant.name, code: s.code });
       schoolIds.push(s.id);
     });
 
@@ -204,6 +225,7 @@ export async function getActivityLogsData(tenantSlug: string): Promise<{
     const schoolCodeQueryList = Array.from(new Set([
       ...schoolCodes,
       ...matchedSchools.map((s: any) => s.code).filter(Boolean),
+      ...matchedSchools.flatMap((s: any) => (s.code || "").split(",").map((c: string) => c.trim()).filter(Boolean)),
       ...matchedSchools.map((s: any) => s.id).filter(Boolean)
     ]));
 
