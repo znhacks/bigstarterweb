@@ -274,26 +274,29 @@ export function LoginForm() {
       )}
 
       {reason === "banned" && (
-        <Alert variant="destructive" className="rounded-xl">
+        <Alert variant="destructive" className="rounded-xl space-y-1.5 text-left">
           <ShieldAlert className="h-4 w-4" />
-          <AlertTitle>{t("banned.title")}</AlertTitle>
-          <AlertDescription>
-            {t("banned.desc")}
+          <AlertTitle className="font-semibold">{t("banned.title")}</AlertTitle>
+          <AlertDescription className="space-y-1 text-xs">
+            <p>{t("banned.desc")}</p>
 
             {bannedInfo?.reason && (
-              <span className="block">
-                {t("banned.reason")}: {bannedInfo.reason}
-              </span>
+              <p className="pt-0.5">
+                <span className="font-semibold">{t("banned.reason")}:</span>{" "}
+                <span>{bannedInfo.reason}</span>
+              </p>
             )}
 
             {bannedInfo?.until && (
-              <span className="block">
-                {t("banned.until")}:{" "}
-                {formatDateTime(bannedInfo.until, locale, {
-                  dateStyle: "medium",
-                  timeStyle: "short"
-                })}
-              </span>
+              <p>
+                <span className="font-semibold">{t("banned.until")}:</span>{" "}
+                <span>
+                  {formatDateTime(bannedInfo.until, locale, {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                  })}
+                </span>
+              </p>
             )}
           </AlertDescription>
         </Alert>

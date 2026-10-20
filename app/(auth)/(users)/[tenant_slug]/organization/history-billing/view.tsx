@@ -63,15 +63,6 @@ export function BillingHistory() {
       )
     },
     {
-      accessorKey: "order_id",
-      header: t("history.table.txId"),
-      cell: ({ row }) => (
-        <span className="font-mono text-xs whitespace-nowrap text-slate-500">
-          {row.getValue("order_id")}
-        </span>
-      )
-    },
-    {
       accessorKey: "plan_name",
       header: t("history.table.planName"),
       cell: ({ row }) => (
@@ -161,7 +152,7 @@ export function BillingHistory() {
       {/* Toolbar dan tabel riwayat transaksi */}
       <DataGrid table={table} columns={columns} noResultsText={t("history.table.empty")}>
         <DataGridToolbar>
-          <DataGridSearch columnId="order_id" placeholder={t("history.table.txId")} />
+          <DataGridSearch columnId="plan_name" placeholder={t("history.table.search") || "Cari nama paket..."} />
         </DataGridToolbar>
         <DataGridContent>
           <DataGridTable />

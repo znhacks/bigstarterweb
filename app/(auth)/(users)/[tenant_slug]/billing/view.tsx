@@ -134,22 +134,6 @@ export function ManageBillingView() {
       )
     },
     {
-      accessorKey: "order_id",
-      header: tBilling("history.table.txId") || "ID Transaksi",
-      cell: ({ row }) => (
-        <span
-          className="font-mono text-xs whitespace-nowrap text-slate-500 cursor-pointer hover:text-foreground hover:underline transition-colors"
-          onClick={(e) => {
-            e.stopPropagation();
-            navigator.clipboard.writeText(row.getValue("order_id"));
-            toast.success("ID Transaksi berhasil disalin!");
-          }}
-        >
-          {row.getValue("order_id")}
-        </span>
-      )
-    },
-    {
       accessorKey: "plan_name",
       header: tBilling("history.table.planName") || "Nama Paket",
       cell: ({ row }) => (
@@ -376,7 +360,7 @@ export function ManageBillingView() {
             <>
               <DataGrid table={table} columns={columns} noResultsText={tBilling("history.table.empty") || "Belum ada riwayat transaksi"}>
                 <DataGridToolbar>
-                  <DataGridSearch columnId="order_id" placeholder={tBilling("history.table.txId") || "Cari ID Transaksi..."} />
+                  <DataGridSearch columnId="plan_name" placeholder={tBilling("history.table.search") || "Cari nama paket..."} />
                 </DataGridToolbar>
                 <DataGridContent>
                   <DataGridTable

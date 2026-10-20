@@ -228,9 +228,9 @@
       },
       "banned": {
         "title": "Akun ditangguhkan",
-        "desc": "Akun anda telah ditangguh kan oleh pihak administrasi.",
-        "reason": "Reason: {{reason}}",
-        "until": "Until: {{date}}"
+        "desc": "Akun Anda telah ditangguhkan oleh pihak administrasi.",
+        "reason": "Alasan",
+        "until": "Ditangguhkan hingga"
       },
       "otp": "OTP"
     },
@@ -639,6 +639,7 @@
           "amount": "Jumlah",
           "status": "Status",
           "action": "Tindakan",
+          "search": "Cari nama paket...",
           "empty": "Tidak ada riwayat transaksi.",
           "viewInvoice": "Lihat Invoice"
         }
