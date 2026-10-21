@@ -316,35 +316,67 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               </SidebarMenuItem>
             </SidebarMenu>
           ) : (
-            !tenantConfig.organizations.hideOrganization && (
+            <>
+              {/* Identitas Platform Web (JM-Panel) */}
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-                    <DropdownMenuTrigger asChild>
-                      <SidebarMenuButton className="hover:text-foreground h-9 group-data-[collapsible=icon]:px-0!">
-                        {activeOrg?.logo ? (
-                          <img
-                            src={activeOrg.logo}
-                            alt={activeOrg.name}
-                            className="me-1 size-8 rounded-[5px] transition-all group-data-collapsible:size-6 group-data-[collapsible=icon]:size-8"
-                          />
-                        ) : (
-                          <Logo />
-                        )}
-                        <span className="text-foreground truncate font-semibold">
-                          {isLoading ? (
-                            <span className="text-muted-foreground text-xs">
-                              {t("common.loading")}
-                            </span>
-                          ) : activeOrg ? (
-                            activeOrg.name
-                          ) : (
-                            t("common.notenant")
-                          )}
+                  <SidebarMenuButton
+                    asChild
+                    size="lg"
+                    className="hover:text-foreground h-9 group-data-[collapsible=icon]:px-0!">
+                    <Link
+                      href={activeOrg?.slug ? `/${activeOrg.slug}/dashboard` : "/"}
+                      className="flex items-center gap-2">
+                      <img
+                        src={siteConfig.logo}
+                        alt={siteConfig.name}
+                        className="me-1 size-8 rounded-[5px] transition-all group-data-collapsible:size-6 group-data-[collapsible=icon]:size-8"
+                      />
+                      <div className="grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                        <span className="truncate font-bold">{siteConfig.name}</span>
+                        <span className="text-muted-foreground truncate text-[11px] font-normal">
+                          Monitoring Jurnal Mengajar
                         </span>
-                        <ChevronsUpDown className="ms-auto group-data-[collapsible=icon]:hidden" />
-                      </SidebarMenuButton>
-                    </DropdownMenuTrigger>
+                      </div>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+
+              {/* Switcher Organisasi / Sekolah */}
+              {!tenantConfig.organizations.hideOrganization && (
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+                      <DropdownMenuTrigger asChild>
+                        <SidebarMenuButton className="hover:text-foreground h-9 group-data-[collapsible=icon]:px-0! border border-border/50 bg-muted/20 hover:bg-muted/50 transition-colors">
+                          {activeOrg?.logo ? (
+                            <img
+                              src={activeOrg.logo}
+                              alt={activeOrg.name}
+                              className="me-1 size-8 rounded-[5px] transition-all group-data-collapsible:size-6 group-data-[collapsible=icon]:size-8"
+                            />
+                          ) : (
+                            <div className="bg-background flex size-8 items-center justify-center rounded-[5px] border shrink-0">
+                              <Building2 className="text-muted-foreground size-4" />
+                            </div>
+                          )}
+                          <div className="grid flex-1 text-start text-xs leading-tight group-data-[collapsible=icon]:hidden min-w-0">
+                            <span className="text-foreground truncate font-semibold text-xs">
+                              {isLoading ? (
+                                <span className="text-muted-foreground text-xs">
+                                  {t("common.loading")}
+                                </span>
+                              ) : activeOrg ? (
+                                activeOrg.name
+                              ) : (
+                                t("common.notenant")
+                              )}
+                            </span>
+                          </div>
+                          <ChevronsUpDown className="ms-auto size-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                        </SidebarMenuButton>
+                      </DropdownMenuTrigger>
                     <DropdownMenuContent
                       className="mt-4 w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
                       side={isMobile ? "bottom" : "right"}
@@ -412,8 +444,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   </DropdownMenu>
                 </SidebarMenuItem>
               </SidebarMenu>
-            )
-          )}
+            )}
+          </>
+        )}
         </SidebarHeader>
         <SidebarContent>
           <NavMain />
