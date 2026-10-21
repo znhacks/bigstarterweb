@@ -30,22 +30,15 @@ export async function verifyTurnstileToken(
   remoteIp?: string
 ): Promise<VerifyTurnstileResult> {
   const secretKey = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
+  const siteKey = process.env.NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY;
 
-  // Development / Staging Graceful Bypass jika secret key belum diset
-  if (!secretKey) {
-    if (process.env.NODE_ENV !== "production") {
-      console.warn(
-        "[Turnstile] CLOUDFLARE_TURNSTILE_SECRET_KEY belum diset di .env. Melewati verifikasi untuk development."
-      );
-      return { success: true };
-    }
-    return {
-      success: false,
-      error: "Cloudflare Turnstile secret key tidak terkonfigurasi di server."
-    };
+  // Jika Turnstile tidak dikonfigurasi di environment (Vercel / .env),
+  // lewati verifikasi secara aman agar login & registrasi tidak terblokir.
+  if (!secretKey || secretKey.trim().length === 0 || !siteKey || siteKey.trim().length === 0) {
+    return { success: true };
   }
 
-  // Jika token kosong atau tidak dikirim
+  // Jika token kosong atau tidak dikirim saat Turnstile aktif
   if (!token || typeof token !== "string" || token.trim().length === 0) {
     // Cloudflare dummy test keys untuk development
     if (process.env.NODE_ENV !== "production") {
