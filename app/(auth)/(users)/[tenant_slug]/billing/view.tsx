@@ -161,11 +161,23 @@ export function ManageBillingView() {
     {
       accessorKey: "status",
       header: tBilling("history.table.status") || "Status",
-      cell: ({ row }) => (
-        <Badge className="rounded-full border-emerald-500/20 bg-emerald-500/10 font-medium text-emerald-600 dark:text-emerald-500 hover:bg-emerald-500/20">
-          {String(row.getValue("status")).toUpperCase()}
-        </Badge>
-      )
+      cell: ({ row }) => {
+        const rawStatus = String(row.getValue("status")).toLowerCase();
+        const isPaid = ["paid", "completed", "success", "settlement"].includes(rawStatus);
+        const isPending = rawStatus === "pending";
+        return (
+          <Badge
+            className={`rounded-full font-semibold text-[10px] uppercase ${
+              isPaid
+                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 hover:bg-emerald-500/20"
+                : isPending
+                  ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
+                  : "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-500 hover:bg-red-500/20"
+            }`}>
+            {isPaid ? "LUNAS" : isPending ? "BELUM DIBAYAR" : rawStatus.toUpperCase()}
+          </Badge>
+        );
+      }
     },
     {
       id: "actions",
@@ -334,6 +346,96 @@ export function ManageBillingView() {
           )}
         </CardContent>
       </Card>
+
+      {/* Tagihan Menunggu Pembayaran (HANYA muncul jika masa aktif <= 7 hari atau kedaluwarsa) */}
+      {(() => {
+        // Jika masa aktif masih lebih dari 7 hari (> 1 minggu), jangan tampilkan tagihan
+        if (daysLeft === null || daysLeft === undefined || daysLeft > 7) {
+          return null;
+        }
+
+        const pendingInvoice = transactions.find(
+          (tx) => tx.status?.toLowerCase() === "pending"
+        );
+        if (!pendingInvoice) return null;
+
+        return (
+          <Card className="overflow-hidden border-2 border-amber-500/40 bg-amber-500/5 shadow-xs">
+            <CardHeader className="bg-amber-500/10 border-b border-amber-500/20 py-3">
+              <div className="flex flex-row items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <CreditCard className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  <CardTitle className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                    Tagihan Menunggu Pembayaran
+                  </CardTitle>
+                </div>
+                <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30 px-2.5 py-0.5 font-bold text-xs">
+                  BELUM DIBAYAR
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-muted-foreground">
+                      {pendingInvoice.order_id}
+                    </span>
+                    <span className="text-muted-foreground">•</span>
+                    <span className="text-sm font-bold text-foreground">
+                      {pendingInvoice.plan_name}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Jatuh tempo:{" "}
+                    <strong className="text-foreground">
+                      {activeSub?.endsAt
+                        ? formatDateTime(activeSub.endsAt, locale, { dateStyle: "long" })
+                        : formatDateTime(pendingInvoice.created_at, locale, { dateStyle: "long" })}
+                    </strong>
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <div className="text-left sm:text-right">
+                    <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                      Total Tagihan
+                    </span>
+                    <p className="text-xl font-extrabold text-foreground">
+                      {formatTransactionAmount(
+                        pendingInvoice.amount,
+                        pendingInvoice.currency,
+                        pendingInvoice.amount_in_idr,
+                        locale
+                      )}
+                    </p>
+                  </div>
+                  <Button
+                    disabled={!isPurchaseEnabled}
+                    onClick={() => {
+                      if (!isPurchaseEnabled) return;
+                      const planToRenew =
+                        currentPlan || convertedPlans.find((p) => p.id === activeSub?.planId);
+                      if (planToRenew) {
+                        const targetCycle = (subInterval as "monthly" | "yearly") || "monthly";
+                        setBillingCycle(targetCycle);
+                        setCheckoutCycle(targetCycle);
+                        handleChoosePlan(planToRenew);
+                      } else {
+                        toast.error("Data paket tidak ditemukan.");
+                      }
+                    }}
+                    className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs gap-1.5 shadow-sm h-10 px-4"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    Bayar Sekarang
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* Riwayat Transaksi */}
       <Card>

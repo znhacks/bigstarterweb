@@ -867,6 +867,16 @@ export async function getTenantDashboardDataAction(
       }
     }
 
+    // Pastikan tagihan perpanjangan otomatis terbit jika mendekati jatuh tempo
+    if (resolvedTenantId && subData) {
+      try {
+        const { ensureUpcomingInvoiceForTenant } = await import("@/lib/billing/invoice-generator");
+        await ensureUpcomingInvoiceForTenant(resolvedTenantId, subData, targetTenant?.slug);
+      } catch (invErr) {
+        console.warn("Gagal memastikan upcoming invoice di getTenantDashboardDataAction:", invErr);
+      }
+    }
+
     // 5. Fetch Transactions
     const { data: txsData } = await systemSupabase
       .from("transactions")

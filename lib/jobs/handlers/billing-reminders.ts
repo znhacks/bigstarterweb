@@ -133,6 +133,16 @@ defineJob(CHECK_BILLING_EXPIRATIONS, async (_payload, ctx) => {
       reminderCount++;
       processedCount++;
     }
+
+    // Pastikan tagihan perpanjangan (invoice pending) otomatis terbit
+    if (daysLeft <= 7) {
+      try {
+        const { ensureUpcomingInvoiceForTenant } = await import("@/lib/billing/invoice-generator");
+        await ensureUpcomingInvoiceForTenant(sub.tenant_id, sub, tenantSlug);
+      } catch (invErr) {
+        console.warn("[billing-reminders] Gagal memastikan invoice pending:", invErr);
+      }
+    }
   }
 
   return { processed: processedCount, expired: expiredCount, remindersSent: reminderCount };

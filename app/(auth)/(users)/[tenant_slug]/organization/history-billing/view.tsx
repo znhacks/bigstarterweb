@@ -90,11 +90,23 @@ export function BillingHistory() {
     {
       accessorKey: "status",
       header: t("history.table.status"),
-      cell: ({ row }) => (
-        <Badge className="rounded-full border-emerald-500/10 bg-emerald-50 font-medium text-emerald-600 hover:bg-emerald-100/50">
-          {String(row.getValue("status")).toUpperCase()}
-        </Badge>
-      )
+      cell: ({ row }) => {
+        const rawStatus = String(row.getValue("status")).toLowerCase();
+        const isPaid = ["paid", "completed", "success", "settlement"].includes(rawStatus);
+        const isPending = rawStatus === "pending";
+        return (
+          <Badge
+            className={`rounded-full font-medium ${
+              isPaid
+                ? "border-emerald-500/20 bg-emerald-50 text-emerald-600 hover:bg-emerald-100/50"
+                : isPending
+                  ? "border-amber-500/30 bg-amber-50 text-amber-600 hover:bg-amber-100/50"
+                  : "border-red-500/20 bg-red-50 text-red-600 hover:bg-red-100/50"
+            }`}>
+            {isPaid ? "LUNAS" : isPending ? "BELUM DIBAYAR" : rawStatus.toUpperCase()}
+          </Badge>
+        );
+      }
     },
     {
       id: "actions",

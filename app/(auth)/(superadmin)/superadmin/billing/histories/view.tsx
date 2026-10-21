@@ -164,16 +164,27 @@ export function SuperadminTransactionsPage() {
       header: t("table.status"),
       cell: (row) => {
         const tx = row;
-        const isRefunded = tx.status === "refunded";
+        const status = (tx.status || "").toLowerCase();
+        const isRefunded = status === "refunded" || status === "failed";
+        const isPending = status === "pending";
+        const isPaid = ["paid", "completed", "success", "settlement", "capture"].includes(status);
+
         return (
           <Badge
             className={`rounded-full text-[9px] font-bold uppercase ${
               isRefunded
                 ? "border border-red-500/20 bg-red-500/10 text-red-600"
-                : "border border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
+                : isPending
+                  ? "border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                  : "border border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
             }`}>
-            {}
-            {t.has(`statuses.${tx.status}`) ? t(`statuses.${tx.status}`) : tx.status}
+            {isPending
+              ? "BELUM DIBAYAR"
+              : isPaid
+                ? "LUNAS"
+                : t.has(`statuses.${tx.status}`)
+                  ? t(`statuses.${tx.status}`)
+                  : tx.status}
           </Badge>
         );
       }

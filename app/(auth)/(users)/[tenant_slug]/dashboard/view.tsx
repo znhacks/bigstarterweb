@@ -229,6 +229,7 @@ function UserWorkspaceDashboardView({
                         const isSuccess = ["paid", "completed", "success", "settlement"].includes(
                           tx.status?.toLowerCase()
                         );
+                        const isPending = tx.status?.toLowerCase() === "pending";
                         return (
                           <tr
                             key={tx.id}
@@ -244,11 +245,14 @@ function UserWorkspaceDashboardView({
                             </td>
                             <td className="py-3">
                               <Badge
-                                className={`rounded-full text-[10px] font-bold uppercase ${isSuccess
-                                  ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
-                                  : "bg-red-500/15 text-red-600 hover:bg-red-500/15"
-                                  }`}>
-                                {tx.status}
+                                className={`rounded-full text-[10px] font-bold uppercase ${
+                                  isSuccess
+                                    ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
+                                    : isPending
+                                      ? "bg-amber-500/15 text-amber-600 hover:bg-amber-500/15"
+                                      : "bg-red-500/15 text-red-600 hover:bg-red-500/15"
+                                }`}>
+                                {isSuccess ? "Lunas" : isPending ? "Belum Dibayar" : tx.status}
                               </Badge>
                             </td>
                           </tr>

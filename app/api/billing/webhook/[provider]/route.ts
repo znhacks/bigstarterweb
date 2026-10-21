@@ -298,9 +298,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
         exchange_api_used: exchangeApiUsed
       };
 
+      // Cari apakah ada draft invoice pending untuk tenant ini yang menunggu pelunasan
+      const { data: pendingDraftTx } = await txRepo.query()
+        .select("id")
+        .eq("tenant_id", tenantId)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
       let txError;
       if (existingTx) {
         const { error } = await txRepo.query().update(txPayload).eq("id", existingTx.id);
+        txError = error;
+      } else if (pendingDraftTx) {
+        const { error } = await txRepo.query().update(txPayload).eq("id", pendingDraftTx.id);
         txError = error;
       } else {
         const { error } = await txRepo.query().insert({
