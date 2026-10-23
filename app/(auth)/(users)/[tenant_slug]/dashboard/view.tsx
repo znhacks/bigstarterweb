@@ -80,7 +80,6 @@ function UserWorkspaceDashboardView({
   return (
     <div className="mx-auto w-full space-y-6 py-4">
 
-      {/* PAGE HEADER */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between pb-3 border-b border-border/60">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -105,7 +104,6 @@ function UserWorkspaceDashboardView({
         )}
       </div>
 
-      {/* ONBOARDING WORKFLOW (CLEAN INTEGRATED FLOW) */}
       {showGuide && (
         <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs transition-all">
           <div className="mb-4">
@@ -115,7 +113,6 @@ function UserWorkspaceDashboardView({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Langkah 1 */}
             <div className="flex flex-col justify-between space-y-3">
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -137,7 +134,6 @@ function UserWorkspaceDashboardView({
               )}
             </div>
 
-            {/* Langkah 2 */}
             <div className="flex flex-col justify-between space-y-3 md:border-l md:border-border/60 md:pl-6">
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -157,7 +153,6 @@ function UserWorkspaceDashboardView({
               </div>
             </div>
 
-            {/* Langkah 3 */}
             <div className="flex flex-col justify-between space-y-3 md:border-l md:border-border/60 md:pl-6">
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -183,11 +178,8 @@ function UserWorkspaceDashboardView({
       )}
 
 
-      {/* Main Content Split */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* LEFT COLUMN */}
         <div className="space-y-6 lg:col-span-2">
-          {/* Recent Invoices & Billing Transactions */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
@@ -265,7 +257,6 @@ function UserWorkspaceDashboardView({
             </CardContent>
           </Card>
 
-          {/* Team Members List */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
@@ -326,36 +317,39 @@ function UserWorkspaceDashboardView({
               </div>
             </CardContent>
           </Card>
-          {/* Recent Activity Feed */}
           <Card>
             <CardHeader className="border-b pb-4">
               <CardTitle className="text-base font-bold">Aktivitas Terbaru</CardTitle>
             </CardHeader>
             <CardContent className="pt-4">
-              <div className="space-y-3.5">
-                {recentActivities.map((activity, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs">
-                    <div className="mt-0.5 bg-primary/10 text-primary rounded-full p-1">
-                      <Activity className="h-3.5 w-3.5" />
+              {recentActivities.length === 0 ? (
+                <p className="py-6 text-center text-muted-foreground text-xs">
+                  Belum ada riwayat aktivitas terbaru di workspace ini.
+                </p>
+              ) : (
+                <div className="space-y-3.5">
+                  {recentActivities.map((activity, idx) => (
+                    <div key={idx} className="flex items-start gap-2.5 text-xs">
+                      <div className="mt-0.5 bg-primary/10 text-primary rounded-full p-1">
+                        <Activity className="h-3.5 w-3.5" />
+                      </div>
+                      <div className="space-y-0.5">
+                        <p className="text-foreground font-medium text-xs leading-tight">
+                          {activity.event}
+                        </p>
+                        <span className="text-muted-foreground text-[10px] block">
+                          {activity.time}
+                        </span>
+                      </div>
                     </div>
-                    <div className="space-y-0.5">
-                      <p className="text-foreground font-medium text-xs leading-tight">
-                        {activity.event}
-                      </p>
-                      <span className="text-muted-foreground text-[10px] block">
-                        {activity.time}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
 
-        {/* RIGHT COLUMN / SIDEBAR */}
         <div className="space-y-6 lg:col-span-1">
-          {/* Detailed Subscription Card */}
           <Card>
             <CardHeader className="border-b pb-4">
               <CardTitle className="text-base font-bold">

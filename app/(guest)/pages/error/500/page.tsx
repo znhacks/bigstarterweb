@@ -1,11 +1,13 @@
+import Link from "next/link";
 import { generateMeta } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
+import { ArrowRight, RotateCw } from "lucide-react";
 
 export async function generateMetadata() {
   return generateMeta({
-    title: "500 Page",
-    description:
-      "This is an example of a template for 500 error pages. Built with shadcn/ui, Tailwind CSS and Next.js.",
+    title: "500 - Terjadi Gangguan Server",
+    description: "Terjadi kesalahan internal pada server. Silakan coba beberapa saat lagi.",
     canonical: "/pages/error/500"
   });
 }
@@ -13,31 +15,28 @@ export async function generateMetadata() {
 export default function Page() {
   const t = useTranslations("guest.error.500");
   return (
-    <div className="from-background to-secondary/10 flex min-h-screen flex-col items-center justify-center bg-gradient-to-b p-4">
-      <div className="w-full max-w-3xl space-y-4 lg:space-y-8">
-        <div className="relative flex h-64 items-center justify-center overflow-hidden rounded-lg border border-red-600/10 bg-red-500/5 sm:h-80">
-          <div className="absolute inset-0 grid grid-cols-10 grid-rows-10 opacity-10">
-            {Array.from({ length: 100 }).map((_, i) => (
-              <div
-                key={i}
-                className="border-1 border-red-600/30"
-                style={{
-                  opacity: Math.random() * 0.5 + 0.5
-                }}
-              />
-            ))}
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+      <div className="w-full max-w-xl space-y-6 text-center">
+        <div className="border border-destructive/20 bg-destructive/5 rounded-2xl p-8 sm:p-12">
+          <div className="text-destructive mb-2 text-7xl font-extrabold tracking-tight sm:text-8xl">
+            {t("500")}
           </div>
+          <h1 className="text-foreground text-xl font-semibold sm:text-2xl">{t("title")}</h1>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Sistem kami mendeteksi kendala saat memproses permintaan Anda.
+          </p>
+        </div>
 
-          <div className="relative z-10 text-center">
-            <div className="mb-4 text-8xl font-black tracking-tighter text-red-600 sm:text-9xl">
-              {t("500")}
-            </div>
-            <div className="text-foreground text-xl font-medium sm:text-2xl">{t("title")}</div>
-          </div>
-
-          <div className="from-background/80 absolute right-0 bottom-0 left-0 h-1/3 bg-gradient-to-t to-transparent" />
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Button asChild variant="default" size="lg">
+            <Link href="/">
+              Kembali ke Beranda
+              <ArrowRight className="ms-2 h-4 w-4" />
+            </Link>
+          </Button>
         </div>
       </div>
     </div>
   );
 }
+

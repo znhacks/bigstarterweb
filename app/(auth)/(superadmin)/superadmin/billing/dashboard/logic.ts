@@ -60,8 +60,6 @@ export function useSuperadminBilling() {
       setIsLoading(false);
     }
   };
-
-  // --- LOGIK FILTER DATA ---
   const filteredData = useMemo(() => {
     const tenantMap = new Map(subscriptions.map((s) => [s.tenant_id, s.tenants?.name]));
     const txs = transactions

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 
 export function LandingFooter() {
   const t = useTranslations("landing");
@@ -22,7 +21,7 @@ export function LandingFooter() {
             <h3 className="font-semibold mb-4 text-lg">Company</h3>
             <ul className="space-y-2 text-muted-foreground">
               <li><Link href="/about" className="hover:text-foreground">{t("nav.about")}</Link></li>
-              <li><button onClick={() => toast("Fitur kontak masih dalam tahap development.")} className="hover:text-foreground">Contact</button></li>
+              <li><Link href="/contact" className="hover:text-foreground">Kontak</Link></li>
             </ul>
           </div>
           <div>

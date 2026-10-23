@@ -34,8 +34,6 @@ export function useOrganizationGeneral() {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [description, setDescription] = useState("");
   const [website, setWebsite] = useState("");
-
-  // --- 1. STATE BARU UNTUK KONTAK, PAJAK, ALAMAT & i18n ---
   const [businessEmail, setBusinessEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [taxId, setTaxId] = useState("");
@@ -234,7 +232,7 @@ export function useOrganizationGeneral() {
     }
   };
 
-  // --- 4. FUNGSI BARU UNTUK MENYIMPAN PENGATURAN SPESIFIK ---
+  // Simpan detail kontak, perpajakan, dan alamat organisasi.
   const handleSaveAdditionalDetails = async () => {
     if (!activeOrgId) return;
     setIsSaving(true);
@@ -371,8 +369,6 @@ export function useOrganizationGeneral() {
   const isReadOnly = !isSuperadmin && !isOwnerOrAdmin && userPermissions !== null && !hasPermission(userPermissions, PERMISSIONS.organizationUpdate);
   // Hapus organisasi hanya utk Superadmin atau Owner
   const canDeleteOrg = isSuperadmin || isOwnerOrAdmin || hasPermission(userPermissions, PERMISSIONS.organizationDelete);
-
-  // --- 5. PASTIKAN SEMUA STATE DAN FUNGSI BARU DIKEMBALIKAN ---
   return {
     t,
     tCommon,

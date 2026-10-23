@@ -1,23 +1,26 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Zap, Shield, Activity } from "lucide-react";
+import { Smartphone, FileSpreadsheet, Building2 } from "lucide-react";
 
 export function FeaturesSection() {
   const t = useTranslations("landing");
 
   const features = [
     {
-      key: "fast",
-      icon: <Zap className="w-10 h-10 text-primary" />,
+      key: "sync",
+      icon: <Smartphone className="w-8 h-8 text-primary" />,
+      highlight: true
     },
     {
-      key: "secure",
-      icon: <Shield className="w-10 h-10 text-primary" />,
+      key: "export",
+      icon: <FileSpreadsheet className="w-8 h-8 text-primary" />,
+      highlight: false
     },
     {
-      key: "reliable",
-      icon: <Activity className="w-10 h-10 text-primary" />,
+      key: "multischool",
+      icon: <Building2 className="w-8 h-8 text-primary" />,
+      highlight: false
     },
   ];
 

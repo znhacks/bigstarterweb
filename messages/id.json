@@ -1488,24 +1488,24 @@
     "hero": {
       "title": "Kelola Jurnal Mengajar kini lebih mudah",
       "subtitle": "Platform digital untuk mengelola aplikasi jurnal mengajar lebih mendalam.",
-      "ctaPrimary": "Mulai Sekarang",
-      "ctaSecondary": "Pelajari Lebih Lanjut"
+      "ctaPrimary": "Buka Dashboard Workspace",
+      "ctaSecondary": "Lihat Fitur Monitoring"
     },
     "features": {
-      "title": "Semua yang Anda Butuhkan",
-      "subtitle": "Fitur canggih yang dirancang untuk membantu sekolah anda lebih praktis.",
+      "title": "Fitur Utama JM-Panel",
+      "subtitle": "Dirancang khusus untuk monitoring jurnal mengajar, rekapitulasi jam guru, dan manajemen multi-sekolah.",
       "items": {
-        "fast": {
-          "title": "Fleksibel & Cepat",
-          "description": "Rasakan fleksibilitas dan kecepatan dalam mengelola jurnal."
+        "sync": {
+          "title": "Sinkronisasi Otomatis",
+          "description": "Terhubung langsung dengan aplikasi mobile Jurnal Mengajarku milik guru secara real-time."
         },
-        "secure": {
-          "title": "Keamanan",
-          "description": "Data Anda tersimpan dengan aman, akses kapan saja tanpa khawatir."
+        "export": {
+          "title": "Rekapitulasi & Ekspor CSV",
+          "description": "Unduh laporan aktivitas belajar mengajar, materi, dan jam kerja dalam format spreadsheet siap cetak."
         },
-        "reliable": {
-          "title": "Kontrol penuh",
-          "description": "Jurnal sekolah sepenuhnya berada di bawah kendali Anda."
+        "multischool": {
+          "title": "Kendali Multi-Sekolah",
+          "description": "Kelola beberapa unit sekolah, atur perizinan kurikulum, dan monitor kehadiran guru dalam satu pintu."
         }
       }
     },

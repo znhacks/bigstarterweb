@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getServerSession } from "@/lib/session";
 import { getUserTenants } from "@/services/tenant";
 import { LandingHeader } from "@/components/landing/header";
@@ -38,6 +39,11 @@ export default async function AboutPage() {
             <p className="text-muted-foreground leading-relaxed">
               Kami terus berinovasi untuk memberikan pengalaman terbaik bagi ekosistem pendidikan di Indonesia. Jangan ragu untuk menghubungi kami jika Anda memiliki masukan atau pertanyaan lebih lanjut.
             </p>
+            <div>
+              <Link href="/contact" className="inline-flex items-center text-primary font-medium hover:underline text-sm">
+                Buka Formulir Kontak &rarr;
+              </Link>
+            </div>
           </div>
         </div>
       </div>

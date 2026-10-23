@@ -340,21 +340,49 @@ export function useUserWorkspaceDashboard() {
     };
   }, [memberships, tenantMembers, tenantSubscription, locale]);
 
-  const recentActivities = useMemo(
-    () =>
-      locale === "id"
-        ? [
-          { event: "Langganan berhasil diperbarui", time: "2 jam yang lalu" },
-          { event: "Konfigurasi workspace diperbarui", time: "1 hari yang lalu" },
-          { event: "Kupon WELCOME50 diterapkan", time: "Minggu lalu" }
-        ]
-        : [
-          { event: "Subscription renewed successfully", time: "2 hours ago" },
-          { event: "Workspace configuration updated", time: "1 day ago" },
-          { event: "Coupon WELCOME50 applied", time: "Last week" }
-        ],
-    [locale]
-  );
+  const recentActivities = useMemo(() => {
+    const list: { event: string; time: string; timestamp: number }[] = [];
+
+    if (tenantSubscription?.created_at) {
+      list.push({
+        event: locale === "id"
+          ? `Status langganan: ${tenantSubscription.plan_id ? tenantSubscription.plan_id.toUpperCase() : "Aktif"}`
+          : `Subscription status: ${tenantSubscription.plan_id ? tenantSubscription.plan_id.toUpperCase() : "Active"}`,
+        time: getRelativeTime(tenantSubscription.created_at),
+        timestamp: new Date(tenantSubscription.created_at).getTime()
+      });
+    }
+
+    (tenantTransactions || []).slice(0, 3).forEach((tx) => {
+      const isPaid = ["paid", "completed", "success", "settlement"].includes(tx.status?.toLowerCase());
+      list.push({
+        event: locale === "id"
+          ? `Transaksi ${tx.plan_name || "paket"} (${isPaid ? "Lunas" : tx.status})`
+          : `Transaction ${tx.plan_name || "plan"} (${isPaid ? "Paid" : tx.status})`,
+        time: getRelativeTime(tx.created_at),
+        timestamp: new Date(tx.created_at).getTime()
+      });
+    });
+
+    (tenantMembers || []).slice(0, 3).forEach((m) => {
+      if (m.created_at) {
+        const name = m.profiles?.full_name || m.profiles?.email || (locale === "id" ? "Anggota" : "Member");
+        list.push({
+          event: locale === "id"
+            ? `${name} bergabung sebagai ${m.roles?.name || "Anggota"}`
+            : `${name} joined as ${m.roles?.name || "Member"}`,
+          time: getRelativeTime(m.created_at),
+          timestamp: new Date(m.created_at).getTime()
+        });
+      }
+    });
+
+    return list
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 5)
+      .map(({ event, time }) => ({ event, time }));
+  }, [tenantSubscription, tenantTransactions, tenantMembers, getRelativeTime, locale]);
+
 
   return {
     locale,

@@ -15,7 +15,7 @@ import {
   School,
   FileText,
   Download,
-  Sparkles,
+  ArrowUpRight,
   ChevronDown,
   FileSpreadsheet
 } from "lucide-react";
@@ -761,7 +761,7 @@ export function JournalLogsView({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-3">
-              <Sparkles className="h-6 w-6" />
+              <FileSpreadsheet className="h-6 w-6" />
             </div>
             <DialogTitle className="text-center text-lg font-bold">
               Tingkatkan ke Pro untuk Ekspor Data
@@ -797,7 +797,7 @@ export function JournalLogsView({
             </Button>
             <Button asChild size="sm" className="w-full sm:w-auto">
               <Link href={`/${tenantSlug}/pricing`}>
-                <Sparkles className="me-1.5 h-3.5 w-3.5" />
+                <ArrowUpRight className="me-1.5 h-3.5 w-3.5" />
                 Lihat Paket Langganan
               </Link>
             </Button>
