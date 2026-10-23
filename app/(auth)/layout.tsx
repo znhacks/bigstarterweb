@@ -16,10 +16,6 @@ export default async function AuthLayout({
   const headersList = await headers();
   const currentPath = headersList.get("x-current-path") || "";
 
-  // Halaman verifikasi keamanan wajib ditampilkan fullscreen tanpa sidebar/navigasi
-  if (currentPath.startsWith("/verify-security")) {
-    return <>{children}</>;
-  }
 
   const cookieStore = await cookies();
   const defaultOpen =

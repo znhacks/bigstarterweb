@@ -31,8 +31,7 @@ import {
   BadgeCheck,
   Headset,
   Bell,
-  Activity,
-  ShieldAlert
+  Activity
 } from "lucide-react";
 import Link from "next/link";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -111,21 +110,9 @@ export const navItems: NavGroup[] = [
       },
       {
         title: "users.monitoring",
-        href: "/monitoring/activity-logs",
+        href: "/monitoring/journals",
         icon: Activity,
         items: [
-          {
-            title: "users.activity-logs",
-            href: "/monitoring/activity-logs",
-            tenantScoped: true,
-            permissions: [PERMISSIONS.monitoringActivityLogs]
-          },
-          {
-            title: "users.manage-users",
-            href: "/monitoring/manage-users",
-            tenantScoped: true,
-            permissions: [PERMISSIONS.monitoringManageUsers]
-          },
           {
             title: "users.journals",
             href: "/monitoring/journals",
@@ -137,6 +124,12 @@ export const navItems: NavGroup[] = [
             href: "/monitoring/activation",
             tenantScoped: true,
             permissions: [PERMISSIONS.monitoringActivation]
+          },
+          {
+            title: "users.manage-users",
+            href: "/monitoring/manage-users",
+            tenantScoped: true,
+            permissions: [PERMISSIONS.monitoringManageUsers]
           }
         ]
       },
@@ -177,11 +170,6 @@ export const navItems: NavGroup[] = [
         title: "superadmin.roles",
         href: "/superadmin/roles",
         icon: ShieldCheck
-      },
-      {
-        title: "superadmin.security-logs",
-        href: "/superadmin/security-logs",
-        icon: ShieldAlert
       },
       {
         title: "superadmin.organization",
