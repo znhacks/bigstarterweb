@@ -91,7 +91,6 @@ export default async function TenantLayout({
       );
     }
   }
-  // ─────────────────────────────────────────────────────────────
 
   return <SubscriptionGuard>{children}</SubscriptionGuard>;
 }

@@ -28,9 +28,9 @@ export function IntegrationSection() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-md mb-4 tracking-wide uppercase">
+          <p className="text-xs font-semibold text-primary tracking-wider uppercase mb-3">
             Ekosistem Multiplatform
-          </div>
+          </p>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
             Hubungkan dengan{" "}
             <a

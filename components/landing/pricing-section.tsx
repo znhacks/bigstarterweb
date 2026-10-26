@@ -180,17 +180,19 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
               return (
                 <div
                   key={plan.id}
-                  className={`relative bg-background rounded-3xl border p-6 flex flex-col w-full transition-transform duration-200 ${isPopular
-                    ? "border-primary shadow-xl"
-                    : "shadow-sm"
+                  className={`relative bg-background rounded-2xl border p-6 flex flex-col w-full transition-all duration-200 ${isPopular
+                    ? "border-primary shadow-lg ring-1 ring-primary/20"
+                    : "shadow-sm hover:shadow-md"
                     }`}
                 >
-                  {isPopular && (
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
-                      Disarankan
-                    </div>
-                  )}
-                  <h3 className="text-2xl font-semibold mb-4">{planName}</h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-2xl font-semibold">{planName}</h3>
+                    {isPopular && (
+                      <span className="bg-primary/10 text-primary border border-primary/20 text-xs font-semibold px-2.5 py-1 rounded-full">
+                        Disarankan
+                      </span>
+                    )}
+                  </div>
                   <div className="mb-6 flex items-baseline gap-1.5 flex-wrap">
                     <span className="text-4xl sm:text-5xl font-extrabold transition-all duration-300 whitespace-nowrap">
                       {priceLabel}
@@ -236,7 +238,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                 return (
                   <div
                     key={plan.id}
-                    className="relative bg-background rounded-3xl border border-primary/40 shadow-xl p-8 sm:p-10 flex flex-col w-full max-w-2xl mx-auto"
+                    className="relative bg-background rounded-2xl border border-primary/40 shadow-xl p-8 sm:p-10 flex flex-col w-full max-w-2xl mx-auto"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
                       <div>

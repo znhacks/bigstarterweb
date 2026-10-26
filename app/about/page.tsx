@@ -26,7 +26,7 @@ export default async function AboutPage() {
         <div className="max-w-3xl mx-auto space-y-8">
           <h1 className="text-4xl font-extrabold tracking-tight">Tentang Jurnal Mengajarku</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Jurnal Mengajarku hadir sebagai solusi modern untuk memudahkan para guru dalam mencatat, memantau, dan melaporkan aktivitas belajar mengajar di kelas. Kami percaya bahwa teknologi harus menjadi alat bantu yang meringankan beban administratif, sehingga guru dapat lebih fokus pada hal yang paling penting: mendidik siswa.
+            Jurnal Mengajarku mempermudah para guru dan pihak sekolah mencatat, memantau, dan melaporkan aktivitas belajar mengajar di kelas. Kami membangun platform ini untuk meringankan beban administratif harian, sehingga guru dapat sepenuhnya berfokus pada pendampingan siswa.
           </p>
           <div className="space-y-4">
             <h2 className="text-2xl font-bold">Misi Kami</h2>
@@ -37,11 +37,11 @@ export default async function AboutPage() {
           <div className="space-y-4">
             <h2 className="text-2xl font-bold">Hubungi Kami</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Kami terus berinovasi untuk memberikan pengalaman terbaik bagi ekosistem pendidikan di Indonesia. Jangan ragu untuk menghubungi kami jika Anda memiliki masukan atau pertanyaan lebih lanjut.
+              Kami terus menyempurnakan platform ini untuk ekosistem pendidikan di Indonesia. Jika Anda memiliki pertanyaan atau masukan, jangan ragu untuk menghubungi kami.
             </p>
             <div>
               <Link href="/contact" className="inline-flex items-center text-primary font-medium hover:underline text-sm">
-                Buka Formulir Kontak &rarr;
+                Buka formulir kontak
               </Link>
             </div>
           </div>
