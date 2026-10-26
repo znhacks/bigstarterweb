@@ -167,13 +167,12 @@ export function ManageBillingView() {
         const isPending = rawStatus === "pending";
         return (
           <Badge
-            className={`rounded-full font-semibold text-[10px] uppercase ${
-              isPaid
-                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 hover:bg-emerald-500/20"
-                : isPending
-                  ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
-                  : "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-500 hover:bg-red-500/20"
-            }`}>
+            className={`rounded-full font-semibold text-[10px] uppercase ${isPaid
+              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 hover:bg-emerald-500/20"
+              : isPending
+                ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
+                : "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-500 hover:bg-red-500/20"
+              }`}>
             {isPaid ? "LUNAS" : isPending ? "BELUM DIBAYAR" : rawStatus.toUpperCase()}
           </Badge>
         );
@@ -269,7 +268,7 @@ export function ManageBillingView() {
 
               <div className="p-4 rounded-xl border bg-card flex flex-col justify-center space-y-1.5">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                  Tanggal Berlangganan
+                  Berlangganan
                 </span>
                 <p className="text-sm font-bold text-foreground">
                   {activeSub.startsAt
@@ -280,7 +279,7 @@ export function ManageBillingView() {
 
               <div className="p-4 rounded-xl border bg-card flex flex-col justify-center space-y-1.5">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                  Tanggal Berakhir
+                  Berakhir
                 </span>
                 <p className="text-sm font-bold text-foreground">
                   {activeSub.endsAt
@@ -550,7 +549,7 @@ export function ManageBillingView() {
                           }`}
                       >
                         <span className="font-semibold">
-                          Bulanan (+30 Hari)
+                          +30 Hari
                         </span>
                         <span className="text-[10px] text-muted-foreground">
                           {formatPrice(monthlyAmount)}
@@ -568,8 +567,8 @@ export function ManageBillingView() {
                           : "border-transparent text-muted-foreground hover:text-foreground"
                           }`}
                       >
-                        <span className="font-semibold text-primary">
-                          Tahunan (+1 Tahun)
+                        <span className="font-semibold">
+                          +1 Tahun
                         </span>
                         <span className="text-[10px] text-muted-foreground">
                           {formatPrice(yearlyAmount)}

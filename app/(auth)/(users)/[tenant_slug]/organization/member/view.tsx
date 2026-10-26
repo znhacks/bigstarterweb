@@ -14,7 +14,10 @@ import {
   Search,
   Copy,
   Check,
-  Key
+  Key,
+  Eye,
+  EyeOff,
+  RefreshCw
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -88,7 +91,13 @@ export function OrganizationMembers() {
     handleSearchSubmit,
     handleLoadMore,
     hasMore,
-    isFetchingMore
+    isFetchingMore,
+    isCodeRevealed,
+    setIsCodeRevealed,
+    isRegeneratingCode,
+    showRegenerateDialog,
+    setShowRegenerateDialog,
+    handleRegenerateCode
   } = useOrganizationMembers();
 
   const loadMoreRef = React.useRef<HTMLDivElement | null>(null);
@@ -257,36 +266,57 @@ export function OrganizationMembers() {
                 </div>
               )}
 
-              {/* Sub-section: Kode Undangan Organisasi */}
+              {/* Sub-section: Kode Undangan */}
               {orgSlug && (
                 <div className="border-t border-border/60 bg-muted/20 p-4 rounded-xl space-y-2 mt-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <Key className="h-4 w-4 text-emerald-600" /> Kode Undangan Organisasi
+                        <Key className="h-4 w-4 text-emerald-600" /> Kode Undangan
                       </h3>
                       <p className="text-xs text-muted-foreground mt-0.5">
                         Bagikan kode ini ke anggota baru agar mereka dapat bergabung saat melakukan pendaftaran.
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <div className="font-mono text-sm font-bold bg-background border border-border/80 px-3 py-1.5 rounded-lg text-foreground whitespace-nowrap">
-                        ••••••••••••
+                    <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
+                      <div className="flex h-9 items-center justify-between gap-2.5 rounded-lg border border-border/80 bg-background px-3 font-mono text-xs font-bold text-foreground">
+                        <span className="tracking-wider select-all">
+                          {isCodeRevealed ? orgSlug : "••••••••••••"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setIsCodeRevealed(!isCodeRevealed)}
+                          className="text-muted-foreground hover:text-foreground transition-colors p-0.5"
+                          title={isCodeRevealed ? "Sembunyikan Kode" : "Tampilkan Kode"}>
+                          {isCodeRevealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </button>
                       </div>
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="icon"
                         disabled={isLimitReached}
                         onClick={() => {
                           navigator.clipboard.writeText(orgSlug);
                           setCopiedCode(true);
                           setTimeout(() => setCopiedCode(false), 2000);
                         }}
-                        className="h-9">
+                        className="h-9 w-9 shrink-0"
+                        title={copiedCode ? "Tersalin!" : "Salin Kode"}>
                         {copiedCode ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-                        <span className="ms-1.5 text-xs">{copiedCode ? "Tersalin!" : "Salin Kode"}</span>
                       </Button>
+                      {canInvite && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          disabled={isRegeneratingCode}
+                          onClick={() => setShowRegenerateDialog(true)}
+                          className="h-9 w-9 text-muted-foreground hover:text-foreground shrink-0"
+                          title="Generate Kode Baru">
+                          <RefreshCw className={`h-4 w-4 ${isRegeneratingCode ? "animate-spin" : ""}`} />
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -510,6 +540,39 @@ export function OrganizationMembers() {
               onClick={handleConfirmRemoveMember}
               className="bg-destructive hover:bg-destructive/90 text-destructive-foreground">
               {t("dialogDelete.btnRemove")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* SHADCN DIALOG KONFIRMASI REGENERATE KODE UNDANGAN */}
+      <AlertDialog
+        open={showRegenerateDialog}
+        onOpenChange={setShowRegenerateDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Buat Kode Undangan Baru?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Kode undangan lama akan dinonaktifkan dan tidak dapat digunakan lagi untuk bergabung. Anggota baru harus menggunakan kode baru ini untuk mendaftar atau bergabung ke sekolah Anda.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isRegeneratingCode}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleRegenerateCode();
+              }}
+              disabled={isRegeneratingCode}
+              className="bg-primary text-primary-foreground">
+              {isRegeneratingCode ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  Membuat...
+                </>
+              ) : (
+                "Ya, Buat Kode Baru"
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

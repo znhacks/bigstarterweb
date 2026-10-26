@@ -215,12 +215,12 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
       )}
 
       <div className="space-y-6">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="space-y-1">
+        <div className="flex flex-col items-center justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="space-y-1 text-center sm:text-left">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">{t("changeTitle")}</h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-col items-center justify-center w-full gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
             {/* Category Toggle: Paket vs Enterprise */}
             <div className="inline-flex items-center p-1 rounded-full bg-muted/80 border border-border/50">
               <button

@@ -264,11 +264,11 @@
       "optionJoinOrg": "Gabung Sekolah",
       "orgName": "Nama Sekolah",
       "orgNamePlaceholder": "misal: SMKN 11 Malang",
-      "inviteCode": "Kode / Slug Sekolah",
-      "inviteCodePlaceholder": "Masukkan kode atau nama sekolah",
-      "invalidInviteCode": "Kode atau nama sekolah tidak valid atau tidak ditemukan.",
+      "inviteCode": "Kode Undangan",
+      "inviteCodePlaceholder": "Masukkan kode undangan",
+      "invalidInviteCode": "Kode undangan tidak valid atau tidak ditemukan.",
       "orgNameRequired": "Nama sekolah minimal harus 2 karakter.",
-      "inviteCodeRequired": "Silakan masukkan kode atau nama sekolah."
+      "inviteCodeRequired": "Silakan masukkan kode undangan."
     },
     "create-tenant": {
       "title": "Satu langkah lagi!",

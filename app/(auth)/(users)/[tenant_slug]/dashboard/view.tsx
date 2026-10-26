@@ -237,13 +237,12 @@ function UserWorkspaceDashboardView({
                             </td>
                             <td className="py-3">
                               <Badge
-                                className={`rounded-full text-[10px] font-bold uppercase ${
-                                  isSuccess
+                                className={`rounded-full text-[10px] font-bold uppercase ${isSuccess
                                     ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
                                     : isPending
                                       ? "bg-amber-500/15 text-amber-600 hover:bg-amber-500/15"
                                       : "bg-red-500/15 text-red-600 hover:bg-red-500/15"
-                                }`}>
+                                  }`}>
                                 {isSuccess ? "Lunas" : isPending ? "Belum Dibayar" : tx.status}
                               </Badge>
                             </td>
@@ -260,7 +259,7 @@ function UserWorkspaceDashboardView({
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
-                <CardTitle className="text-base font-bold">Tim Pengelola Workspace</CardTitle>
+                <CardTitle className="text-base font-bold">Tim Pengelola Panel</CardTitle>
               </div>
               {tenantSlug && (
                 <Button asChild variant="ghost" size="sm" className="h-8 text-xs px-2">

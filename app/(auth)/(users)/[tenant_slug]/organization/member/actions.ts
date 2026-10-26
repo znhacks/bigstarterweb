@@ -248,3 +248,81 @@ export async function getInvitationLinkAction(
     return { error: e?.message || "Gagal membuat tautan undangan." };
   }
 }
+
+/** Regenerate / perbarui kode undangan organisasi (slug tenant). Wajib permission members.invite atau organization.update. */
+export async function regenerateInviteCodeAction(
+  tenantId: string
+): Promise<{ success?: boolean; newSlug?: string; error?: string }> {
+  try {
+    const { supabase, user, authority } = await resolveAuthority(tenantId);
+    if (!supabase || !authority || !user) return { error: "Tidak terautentikasi." };
+    if (
+      !hasPermission(authority.permissions, PERMISSIONS.membersInvite) &&
+      !hasPermission(authority.permissions, PERMISSIONS.organizationUpdate)
+    ) {
+      return { error: "Akses ditolak: Anda tidak memiliki izin untuk memperbarui kode undangan." };
+    }
+
+    const { supabaseAdmin } = await import("@/lib/api/supabase-server");
+    const { tenantRepository } = await import("@/supabase/repositories/tenants");
+    const tenantRepo = await tenantRepository(supabaseAdmin);
+
+    const { data: tenant } = await tenantRepo
+      .query()
+      .select("id, name, slug")
+      .eq("id", tenantId)
+      .single();
+
+    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+
+    // Buat slug baru dengan akhiran acak yang unik (6 karakter alphanumeric)
+    const baseSlug = (tenant.name || "sekolah")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)+/g, "");
+
+    let newSlug = "";
+    let isUnique = false;
+    let attempts = 0;
+
+    while (!isUnique && attempts < 10) {
+      attempts++;
+      const randomSuffix = Math.random().toString(36).substring(2, 8);
+      newSlug = `${baseSlug}-${randomSuffix}`;
+
+      const { data: existing } = await tenantRepo
+        .query()
+        .select("id")
+        .eq("slug", newSlug)
+        .maybeSingle();
+
+      if (!existing) {
+        isUnique = true;
+      }
+    }
+
+    if (!isUnique) {
+      return { error: "Gagal membuat kode undangan unik. Silakan coba lagi." };
+    }
+
+    const { error: updateError } = await tenantRepo
+      .query()
+      .update({ slug: newSlug })
+      .eq("id", tenantId);
+
+    if (updateError) return { error: updateError.message || "Gagal memperbarui kode undangan." };
+
+    recordAuditLog({
+      tenantId,
+      userId: user.id,
+      action: "INVITE_CODE_REGENERATED",
+      entity: "tenant",
+      entityId: tenantId,
+      payloadChanges: { old_slug: tenant.slug, new_slug: newSlug }
+    }).catch(console.error);
+
+    return { success: true, newSlug };
+  } catch (e: any) {
+    return { error: e?.message || "Gagal memperbarui kode undangan." };
+  }
+}

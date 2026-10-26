@@ -12,7 +12,7 @@ import { invitationRepository } from "@/supabase/repositories/invitations";
 import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 import { changeMemberRoleAction, removeMemberAction, cancelInvitationAction } from "./actions";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 export interface Role {
   id: string;
@@ -79,7 +79,47 @@ export function useOrganizationMembers() {
   const [lastInviteLink, setLastInviteLink] = useState<string | null>(null);
 
   const params = useParams();
+  const router = useRouter();
   const tenantSlug = (params as any)?.tenant_slug as string | undefined;
+
+  const [isCodeRevealed, setIsCodeRevealed] = useState(false);
+  const [isRegeneratingCode, setIsRegeneratingCode] = useState(false);
+  const [showRegenerateDialog, setShowRegenerateDialog] = useState(false);
+
+  const handleRegenerateCode = async () => {
+    if (!activeOrgId) return;
+    try {
+      setIsRegeneratingCode(true);
+      const { regenerateInviteCodeAction } = await import("./actions");
+      const res = await regenerateInviteCodeAction(activeOrgId);
+      if (res.error) {
+        setAlertMessage({
+          title: "Gagal Memperbarui Kode",
+          description: res.error,
+          variant: "destructive"
+        });
+        return;
+      }
+      if (res.newSlug) {
+        setOrgSlug(res.newSlug);
+        setIsCodeRevealed(true);
+        setAlertMessage({
+          title: "Berhasil",
+          description: "Kode undangan berhasil diperbarui!"
+        });
+        router.replace(`/${res.newSlug}/organization/member`);
+      }
+    } catch (err: any) {
+      setAlertMessage({
+        title: "Kesalahan",
+        description: err?.message || "Gagal memperbarui kode undangan.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsRegeneratingCode(false);
+      setShowRegenerateDialog(false);
+    }
+  };
 
   useEffect(() => {
     async function resolveAndLoad() {
@@ -530,6 +570,12 @@ export function useOrganizationMembers() {
     handleSearchSubmit,
     handleLoadMore,
     hasMore,
-    isFetchingMore
+    isFetchingMore,
+    isCodeRevealed,
+    setIsCodeRevealed,
+    isRegeneratingCode,
+    showRegenerateDialog,
+    setShowRegenerateDialog,
+    handleRegenerateCode
   };
 }
