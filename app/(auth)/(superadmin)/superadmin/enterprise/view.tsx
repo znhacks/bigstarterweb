@@ -129,16 +129,17 @@ export function SuperadminEnterprisePage() {
 
         <Button
           variant="outline"
-          size="sm"
-          className="h-9 text-xs"
+          size="icon"
+          className="h-9 w-9"
           onClick={() => fetchInquiries(true)}
-          disabled={refreshing}>
+          disabled={refreshing}
+          title="Muat ulang"
+          aria-label="Muat ulang">
           {refreshing ? (
-            <Loader2 className="me-2 h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <RefreshCw className="me-2 h-4 w-4" />
+            <RefreshCw className="h-4 w-4" />
           )}
-          Muat ulang
         </Button>
       </div>
 
