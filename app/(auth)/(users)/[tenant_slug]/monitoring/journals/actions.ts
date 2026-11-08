@@ -253,9 +253,14 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
 
       let statusFormatted: JournalLogItem["status"] = "draf";
       const stLower = (j.status || "").toLowerCase();
-      if (stLower === "verified" || stLower === "terverifikasi") {
+      if (
+        stLower === "verified" ||
+        stLower === "terverifikasi" ||
+        stLower === "approved" ||
+        stLower === "disetujui"
+      ) {
         statusFormatted = "terverifikasi";
-      } else if (stLower === "pending") {
+      } else if (stLower === "pending" || stLower === "menunggu") {
         statusFormatted = "pending";
       } else if (stLower === "rejected" || stLower === "ditolak") {
         statusFormatted = "rejected";

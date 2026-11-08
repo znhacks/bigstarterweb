@@ -153,6 +153,25 @@ export async function createTenant(formData: FormData) {
       await syncTenantSchools(newTenant.id, schoolList);
     }
 
+    // Pastikan kode sekolah terdaftar di tabel schools agar aplikasi mobile guru langsung terhubung
+    if (finalSchoolCode) {
+      try {
+        const { jurnalMengajarSupabaseAdmin } = await import("@/lib/jurnalmengajar-supabase");
+        await jurnalMengajarSupabaseAdmin.from("schools").upsert(
+          {
+            name: name.trim(),
+            code: finalSchoolCode,
+            subscription_plan: (requestedPlan || "free").toLowerCase(),
+            status: "active",
+            max_teachers: 30
+          },
+          { onConflict: "code" }
+        );
+      } catch (schoolErr) {
+        console.warn("Notice upserting school on createTenant:", schoolErr);
+      }
+    }
+
     const { error: membershipError } = await membershipsRepo.insert({
       user_id: user.id,
       tenant_id: newTenant.id,
@@ -310,6 +329,25 @@ export async function setupRegistrationTenant(params: {
 
       if (tenantError || !newTenant) {
         return { error: tenantError?.message || "Gagal membuat organisasi baru." };
+      }
+
+      // Pastikan kode sekolah terdaftar di tabel schools agar aplikasi mobile guru langsung terhubung
+      if (finalSchoolCode) {
+        try {
+          const { jurnalMengajarSupabaseAdmin } = await import("@/lib/jurnalmengajar-supabase");
+          await jurnalMengajarSupabaseAdmin.from("schools").upsert(
+            {
+              name: name.trim(),
+              code: finalSchoolCode,
+              subscription_plan: "free",
+              status: "active",
+              max_teachers: 30
+            },
+            { onConflict: "code" }
+          );
+        } catch (schoolErr) {
+          console.warn("Notice upserting school on setupRegistrationTenant:", schoolErr);
+        }
       }
 
       const { data: ownerRole } = await getRoleByName("Owner", "id", systemSupabase);
