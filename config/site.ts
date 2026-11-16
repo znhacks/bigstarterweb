@@ -11,8 +11,7 @@ export const siteConfig = {
   ogImage: "/logo.png",
   logo: "/logo.png",
   links: {
-    twitter: "https://twitter.com/username",
-    github: "https://github.com/username"
+    portal: "https://jurnalmengajarku.web.app"
   }
 };
 

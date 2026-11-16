@@ -91,14 +91,16 @@ function UserWorkspaceDashboardView({
         </div>
         {!showGuide ? (
           <button
+            type="button"
             onClick={() => setShowGuide(true)}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors p-0 h-auto self-start sm:self-auto hover:underline underline-offset-4">
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors p-0 h-auto self-start sm:self-auto hover:underline underline-offset-4 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             Panduan?
           </button>
         ) : (
           <button
+            type="button"
             onClick={() => setShowGuide(false)}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors p-0 h-auto self-start sm:self-auto hover:underline underline-offset-4">
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors p-0 h-auto self-start sm:self-auto hover:underline underline-offset-4 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             Tutup &times;
           </button>
         )}

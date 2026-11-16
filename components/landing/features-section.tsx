@@ -17,52 +17,42 @@ export function FeaturesSection() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {/* Sinkronisasi Real-time */}
-          <div className="bg-background p-8 rounded-2xl border border-primary/30 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <div className="mb-6 bg-primary/10 w-14 h-14 rounded-xl flex items-center justify-center text-primary">
-                <Smartphone className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-semibold mb-3">
-                {t("features.items.sync.title")}
-              </h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {t("features.items.sync.description")}
-              </p>
+          <div className="bg-background p-8 rounded-2xl border border-border/80 shadow-xs hover:border-primary/40 hover:shadow-md transition-all">
+            <div className="mb-6 bg-primary/10 w-14 h-14 rounded-xl flex items-center justify-center text-primary">
+              <Smartphone className="w-7 h-7" />
             </div>
-            <div className="mt-6 pt-4 border-t border-border/50 text-xs text-primary font-medium flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Koneksi Real-time Mobile
-            </div>
+            <h3 className="text-xl font-semibold mb-3">
+              {t("features.items.sync.title")}
+            </h3>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {t("features.items.sync.description")}
+            </p>
           </div>
 
-          {/* Ekspor CSV */}
-          <div className="bg-background p-8 rounded-2xl border shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <div className="mb-6 bg-muted w-14 h-14 rounded-xl flex items-center justify-center text-foreground">
-                <FileSpreadsheet className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-semibold mb-3">
-                {t("features.items.export.title")}
-              </h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {t("features.items.export.description")}
-              </p>
+          {/* Ekspor CSV & Excel */}
+          <div className="bg-background p-8 rounded-2xl border border-border/80 shadow-xs hover:border-emerald-500/40 hover:shadow-md transition-all">
+            <div className="mb-6 bg-emerald-500/10 w-14 h-14 rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <FileSpreadsheet className="w-7 h-7" />
             </div>
+            <h3 className="text-xl font-semibold mb-3">
+              {t("features.items.export.title")}
+            </h3>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {t("features.items.export.description")}
+            </p>
           </div>
 
           {/* Kendali Multi-Sekolah */}
-          <div className="bg-background p-8 rounded-2xl border shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <div className="mb-6 bg-muted w-14 h-14 rounded-xl flex items-center justify-center text-foreground">
-                <Building2 className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-semibold mb-3">
-                {t("features.items.multischool.title")}
-              </h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {t("features.items.multischool.description")}
-              </p>
+          <div className="bg-background p-8 rounded-2xl border border-border/80 shadow-xs hover:border-blue-500/40 hover:shadow-md transition-all">
+            <div className="mb-6 bg-blue-500/10 w-14 h-14 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400">
+              <Building2 className="w-7 h-7" />
             </div>
+            <h3 className="text-xl font-semibold mb-3">
+              {t("features.items.multischool.title")}
+            </h3>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {t("features.items.multischool.description")}
+            </p>
           </div>
         </div>
       </div>

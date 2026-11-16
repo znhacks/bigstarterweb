@@ -50,11 +50,14 @@ export function IntegrationSection() {
         {/* Split layout: text left, visual right */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left: Features list */}
-          <div className="space-y-4">
+          <div className="space-y-4" role="tablist" aria-label="Pilihan Platform">
             {/* Panel Manajemen */}
-            <div
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "panel"}
               onClick={() => setActiveTab("panel")}
-              className={`flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer ${activeTab === "panel" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
+              className={`w-full text-left flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === "panel" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
                 }`}
             >
               <div className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl ${activeTab === "panel" ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
@@ -67,12 +70,15 @@ export function IntegrationSection() {
                   Kelola seluruh data guru, jurnal mengajar, serta berlangganan untuk aplikasi Jurnal Mengajarku, dengan JM-Panel.
                 </p>
               </div>
-            </div>
+            </button>
 
             {/* Aplikasi Jurnal Mengajar (Mobile) */}
-            <div
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "mobile"}
               onClick={() => setActiveTab("mobile")}
-              className={`flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer ${activeTab === "mobile" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
+              className={`w-full text-left flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === "mobile" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
                 }`}
             >
               <div className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl ${activeTab === "mobile" ? "bg-blue-500 text-white" : "bg-blue-500/10 text-blue-500"
@@ -85,12 +91,15 @@ export function IntegrationSection() {
                   Guru dapat mengisi jurnal mengajar langsung dari aplikasi mobile dengan mudah, tanpa perlu repot dengan kertas.
                 </p>
               </div>
-            </div>
+            </button>
 
             {/* Web Jurnal Mengajar */}
-            <div
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "web"}
               onClick={() => setActiveTab("web")}
-              className={`flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer ${activeTab === "web" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
+              className={`w-full text-left flex items-start gap-4 p-4 rounded-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === "web" ? "bg-background shadow-md border border-border/50" : "hover:bg-muted/50 border border-transparent"
                 }`}
             >
               <div className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl ${activeTab === "web" ? "bg-green-500 text-white" : "bg-green-500/10 text-green-500"
@@ -103,7 +112,7 @@ export function IntegrationSection() {
                   Tidak hanya mobile, kami juga menyediakan versi web nya. Lebih nyaman untuk mengisi jurnal melalui laptop anda.
                 </p>
               </div>
-            </div>
+            </button>
           </div>
 
           {/* Right: Dynamic image mockup */}

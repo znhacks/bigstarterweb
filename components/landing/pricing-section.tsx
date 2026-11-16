@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Check, Building2 } from "lucide-react";
@@ -119,16 +120,18 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
           {/* Toggle Monthly / Yearly (hanya untuk Paket reguler) */}
           {category === "standard" && (
             <div className="flex items-center justify-center gap-3 mt-8">
-              <span
-                className={`text-sm font-medium cursor-pointer transition-colors ${!isYearly ? "text-foreground" : "text-muted-foreground"
+              <button
+                type="button"
+                className={`text-sm font-medium transition-colors cursor-pointer rounded-sm px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${!isYearly ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                   }`}
                 onClick={() => setIsYearly(false)}
               >
                 Bulanan
-              </span>
+              </button>
               <button
+                type="button"
                 onClick={() => setIsYearly(!isYearly)}
-                className={`relative w-12 h-6 rounded-full transition-colors duration-300 focus:outline-none ${isYearly ? "bg-primary" : "bg-muted"
+                className={`relative w-12 h-6 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isYearly ? "bg-primary" : "bg-muted"
                   }`}
                 aria-label="Toggle billing period"
               >
@@ -137,8 +140,9 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                     }`}
                 />
               </button>
-              <span
-                className={`text-sm font-medium cursor-pointer transition-colors flex items-center gap-2 ${isYearly ? "text-foreground" : "text-muted-foreground"
+              <button
+                type="button"
+                className={`text-sm font-medium transition-colors cursor-pointer rounded-sm px-1 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isYearly ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                   }`}
                 onClick={() => setIsYearly(true)}
               >
@@ -148,7 +152,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                     Hemat {yearlyDiscount}%
                   </span>
                 )}
-              </span>
+              </button>
             </div>
           )}
         </div>
@@ -271,14 +275,14 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                       </ul>
                     </div>
 
-                    <a href="mailto:contact@jurnalmengajarku.com" className="w-full">
+                    <Link href="/contact" className="w-full">
                       <Button
                         className="w-full"
                         size="lg"
                       >
                         Hubungi Penjualan
                       </Button>
-                    </a>
+                    </Link>
                   </div>
                 );
               })
@@ -292,11 +296,11 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                 <p className="text-muted-foreground mb-6">
                   Dapatkan solusi khusus dengan integrasi mendalam, dedicated server, dan SLA prioritas untuk instansi Anda.
                 </p>
-                <a href="mailto:contact@jurnalmengajarku.com" className="w-full">
+                <Link href="/contact" className="w-full">
                   <Button className="w-full" size="lg">
                     Hubungi Penjualan
                   </Button>
-                </a>
+                </Link>
               </div>
             )}
           </div>
