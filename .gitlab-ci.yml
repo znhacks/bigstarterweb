@@ -46,8 +46,15 @@ cache:
     - .next/cache/
 
 # ─────────────────────────────────────────────
-# GENERATOR ENV (dipakai build & deploy)
-# Nama variabel wajib divalidasi, isi tidak pernah di-echo.
+# ENV PRODUCTION (dipakai build & deploy)
+#
+# Sumber tunggal: CI variable ENV_PRODUCTION bertipe FILE yang berisi seluruh
+# isi .env produksi (template: docs/env.production.template).
+# Menyimpan env sebagai satu File lebih aman & praktis daripada 60 variable
+# terpisah: tidak ada secret yang tercetak di job log, dan tidak perlu klik
+# 60 kali di Settings.
+#
+# Kalau ENV_PRODUCTION kosong, fallback ke variable individual (kompatibilitas).
 # ─────────────────────────────────────────────
 .env-generator:
   script:
@@ -55,105 +62,133 @@ cache:
       set +x
       umask 077
 
+      if [ -n "${ENV_PRODUCTION:-}" ]; then
+        if [ -f "$ENV_PRODUCTION" ]; then
+          cp "$ENV_PRODUCTION" .env.production.local
+        else
+          printf '%s\n' "$ENV_PRODUCTION" > .env.production.local
+        fi
+        # Komentar & baris kosong dibuang; CRLF dari copy-paste Windows dinormalkan.
+        sed -i -e 's/\r$//' -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' .env.production.local
+        if ! grep -qE '^NEXT_PUBLIC_APP_URL=' .env.production.local; then
+          echo "ERROR: ENV_PRODUCTION tidak terbaca sebagai dotenv (tidak ada NEXT_PUBLIC_APP_URL=)."
+          echo "Pastikan isinya KEY=VALUE per baris, bukan JSON atau format lain."
+          exit 1
+        fi
+      else
+        echo "ENV_PRODUCTION kosong, fallback ke variable individual"
+
+        missing=""
+        for v in NEXT_PUBLIC_APP_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY \
+                 SUPABASE_SERVICE_ROLE_KEY DATABASE_URL; do
+          if [ -z "${!v:-}" ]; then missing="$missing $v"; fi
+        done
+        if [ -n "$missing" ]; then
+          echo "Variabel wajib belum diisi:$missing"
+          echo "Isi ENV_PRODUCTION (File) atau variable individual di Settings -> CI/CD -> Variables."
+          exit 1
+        fi
+
+        : > .env.production.local
+        write() {
+          name="$1"
+          value="${!name:-}"
+          [ -z "$value" ] && return 0
+          printf '%s=%s\n' "$name" "$value" >> .env.production.local
+        }
+
+        write NEXT_PUBLIC_APP_URL
+        write NEXT_PUBLIC_SUPABASE_URL
+        write NEXT_PUBLIC_SUPABASE_ANON_KEY
+        write SUPABASE_SERVICE_ROLE_KEY
+        write DATABASE_URL
+        write DATABASE_PROVIDER
+        write STORAGE_PROVIDER
+        write WEBHOOK_SECRET
+        write BACKGROUND_JOBS_PROVIDER
+        write NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_URL
+        write NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_ANON_KEY
+        write JURNALMENGAJAR_SUPABASE_SERVICE_ROLE_KEY
+        write TRIGGER_PROJECT_REF
+        write TRIGGER_SECRET_KEY
+        write REDIS_URL
+        write JOBS_QUEUE_NAME
+        write CRON_SECRET
+        write JOBS_SECRET
+        write JOBS_BASE_URL
+        write MAIL_PROVIDER
+        write RESEND_API_KEY
+        write MAILERSEND_API_KEY
+        write MAILERSEND_SENDER_EMAIL
+        write NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        write VAPID_PRIVATE_KEY
+        write VAPID_SUBJECT
+        write NEXT_PUBLIC_ENABLED_NOTIFICATION_CHANNELS
+        write NEXT_PUBLIC_ENABLE_PURCHASE
+        write NEXT_PUBLIC_ENABLED_PAYMENT_PROVIDERS
+        write NEXT_PUBLIC_ACTIVE_PAYMENT_PROVIDER
+        write XENDIT_API_KEY
+        write XENDIT_CALLBACK_TOKEN
+        write MIDTRANS_SERVER_KEY
+        write MIDTRANS_CLIENT_KEY
+        write MIDTRANS_MERCHANT_ID
+        write MIDTRANS_IS_PRODUCTION
+        write STRIPE_SECRET_KEY
+        write STRIPE_WEBHOOK_SECRET
+        write PAYPAL_MODE
+        write PAYPAL_CLIENT_ID
+        write PAYPAL_CLIENT_SECRET
+        write PAYPAL_WEBHOOK_ID
+        write PADDLE_MODE
+        write PADDLE_API_KEY
+        write PADDLE_WEBHOOK_SECRET
+        write PADDLE_HOSTED_CHECKOUT_URL
+        write LEMONSQUEEZY_API_KEY
+        write LEMONSQUEEZY_WEBHOOK_SECRET
+        write LEMONSQUEEZY_STORE_ID
+        write MAYAR_API_KEY
+        write MAYAR_WEBHOOK_TOKEN
+        write BRAINTREE_MERCHANT_ID
+        write BRAINTREE_PUBLIC_KEY
+        write BRAINTREE_PRIVATE_KEY
+        write BRAINTREE_ENVIRONMENT
+        write EXCHANGERATE_API_KEY
+        write EXCHANGE_RATE_CACHE_TTL
+        write HARDCODED_USD_TO_IDR_RATE
+        write NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY
+        write CLOUDFLARE_TURNSTILE_SECRET_KEY
+        write NEXT_PUBLIC_GA_KEY
+      fi
+
+      # NODE_ENV production selalu dipaksa, apa pun isi template.
+      if grep -q '^NODE_ENV=' .env.production.local; then
+        sed -i 's/^NODE_ENV=.*/NODE_ENV=production/' .env.production.local
+      else
+        printf 'NODE_ENV=production\n' >> .env.production.local
+      fi
+
+      # Validasi isi: nama variabel wajib harus ada & tidak kosong.
       missing=""
       for v in NEXT_PUBLIC_APP_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY \
                SUPABASE_SERVICE_ROLE_KEY DATABASE_URL; do
-        if [ -z "${!v:-}" ]; then missing="$missing $v"; fi
+        if ! grep -qE "^${v}=.+" .env.production.local; then missing="$missing $v"; fi
       done
       if [ -n "$missing" ]; then
-        echo "CI/CD Variables wajib belum diisi:$missing"
+        echo "ERROR: env produksi belum lengkap, kosong:$missing"
+        echo "Perbaiki isi ENV_PRODUCTION (lihat docs/env.production.template)."
         exit 1
       fi
 
-      : > .env.production.local
+      # Sisa nilai placeholder template yang belum diganti.
+      if grep -qE '=(your_|re_your_|tr_dev_your_|xnd_development_your_)' .env.production.local; then
+        echo "PERINGATAN: masih ada nilai placeholder template:"
+        grep -nE '=(your_|re_your_|tr_dev_your_|xnd_development_your_)' .env.production.local \
+          | cut -d= -f1
+      fi
 
-      write() {
-        name="$1"
-        value="${!name:-}"
-        [ -z "$value" ] && return 0
-        printf '%s=%s\n' "$name" "$value" >> .env.production.local
-      }
+      chmod 600 .env.production.local 2>/dev/null || true
+      echo "Env produksi siap: $(wc -l < .env.production.local) baris"
 
-      # Wajib
-      write NEXT_PUBLIC_APP_URL
-      write NEXT_PUBLIC_SUPABASE_URL
-      write NEXT_PUBLIC_SUPABASE_ANON_KEY
-      write SUPABASE_SERVICE_ROLE_KEY
-      write DATABASE_URL
-
-      # Inti aplikasi
-      write DATABASE_PROVIDER
-      write STORAGE_PROVIDER
-      write WEBHOOK_SECRET
-      write BACKGROUND_JOBS_PROVIDER
-
-      # Supabase Jurnal Mengajar (client terpisah, opsional)
-      write NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_URL
-      write NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_ANON_KEY
-      write JURNALMENGAJAR_SUPABASE_SERVICE_ROLE_KEY
-
-      # Background jobs
-      write TRIGGER_PROJECT_REF
-      write TRIGGER_SECRET_KEY
-      write REDIS_URL
-      write JOBS_QUEUE_NAME
-      write CRON_SECRET
-      write JOBS_SECRET
-      write JOBS_BASE_URL
-
-      # Email & push
-      write MAIL_PROVIDER
-      write RESEND_API_KEY
-      write MAILERSEND_API_KEY
-      write MAILERSEND_SENDER_EMAIL
-      write NEXT_PUBLIC_VAPID_PUBLIC_KEY
-      write VAPID_PRIVATE_KEY
-      write VAPID_SUBJECT
-      write NEXT_PUBLIC_ENABLED_NOTIFICATION_CHANNELS
-
-      # Payment
-      write NEXT_PUBLIC_ENABLE_PURCHASE
-      write NEXT_PUBLIC_ENABLED_PAYMENT_PROVIDERS
-      write NEXT_PUBLIC_ACTIVE_PAYMENT_PROVIDER
-      write XENDIT_API_KEY
-      write XENDIT_CALLBACK_TOKEN
-      write MIDTRANS_SERVER_KEY
-      write MIDTRANS_CLIENT_KEY
-      write MIDTRANS_MERCHANT_ID
-      write MIDTRANS_IS_PRODUCTION
-      write STRIPE_SECRET_KEY
-      write STRIPE_WEBHOOK_SECRET
-      write PAYPAL_MODE
-      write PAYPAL_CLIENT_ID
-      write PAYPAL_CLIENT_SECRET
-      write PAYPAL_WEBHOOK_ID
-      write PADDLE_MODE
-      write PADDLE_API_KEY
-      write PADDLE_WEBHOOK_SECRET
-      write PADDLE_HOSTED_CHECKOUT_URL
-      write LEMONSQUEEZY_API_KEY
-      write LEMONSQUEEZY_WEBHOOK_SECRET
-      write LEMONSQUEEZY_STORE_ID
-      write MAYAR_API_KEY
-      write MAYAR_WEBHOOK_TOKEN
-      write BRAINTREE_MERCHANT_ID
-      write BRAINTREE_PUBLIC_KEY
-      write BRAINTREE_PRIVATE_KEY
-      write BRAINTREE_ENVIRONMENT
-
-      # Kurs
-      write EXCHANGERATE_API_KEY
-      write EXCHANGE_RATE_CACHE_TTL
-      write HARDCODED_USD_TO_IDR_RATE
-
-      # Security & analytics
-      write NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY
-      write CLOUDFLARE_TURNSTILE_SECRET_KEY
-      write NEXT_PUBLIC_GA_KEY
-
-      printf 'NODE_ENV=production\n' >> .env.production.local
-      chmod 600 .env.production.local
-      echo "Env produksi dibuat: $(wc -l < .env.production.local) baris"
 
 # ─────────────────────────────────────────────
 # INSTALL

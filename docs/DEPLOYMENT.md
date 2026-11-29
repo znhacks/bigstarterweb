@@ -8,34 +8,52 @@ Aplikasi berjalan di **port 3000** pada LXC tersendiri (terpisah dari LXC UmrahQ
 
 ## 1. Variabel GitLab CI/CD
 
-**Settings → CI/CD → Variables.** Centang *Protected* untuk semua, dan *Masked* untuk yang bertanda 🔒.
+**Settings → CI/CD → Variables.** Centang *Protected* untuk semua.
 
-### Wajib
+Cukup **3 variabel**. Seluruh env aplikasi masuk lewat satu File, bukan 60 variable terpisah.
 
-| Variable | Tipe | Contoh | Keterangan |
+| Variable | Tipe | Masked | Isi |
 |---|---|---|---|
-| `DEPLOY_SSH_KEY` | File | — | Private key ed25519 tanpa passphrase untuk `root@192.168.1.210` |
-| `DEPLOY_KNOWN_HOSTS` | File | — | Output `ssh-keyscan 192.168.1.210` |
-| `NEXT_PUBLIC_APP_URL` | Variable | `https://panel.domain.id` | Dipakai CSP, redirect auth, dan link email |
-| `NEXT_PUBLIC_SUPABASE_URL` | Variable | `https://xxx.supabase.co` | Juga dibaca `next.config.ts` saat build |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Variable 🔒 | — | |
-| `SUPABASE_SERVICE_ROLE_KEY` | Variable 🔒 | — | Server-side saja |
-| `DATABASE_URL` | Variable 🔒 | `postgresql://...` | |
+| `ENV_PRODUCTION` | **File** | ya | Seluruh isi env produksi. Template: [`docs/env.production.template`](env.production.template) |
+| `DEPLOY_SSH_KEY` | **File** | ya | Private key ed25519 tanpa passphrase untuk `root@192.168.1.210` |
+| `DEPLOY_KNOWN_HOSTS` | **File** | tidak | Output `ssh-keyscan -H 192.168.1.210` |
 
-`DEPLOY_HOST`, `DEPLOY_PATH`, `APP_PORT`, `NODE_BIN`, `PM2_BIN` sudah di-hardcode di `.gitlab-ci.yml`. Kalau pindah server, ubah di sana (bukan di Variables) agar satu sumber kebenaran.
+Opsional, untuk notifikasi pipeline: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 
-### Opsional
+`DEPLOY_HOST`, `DEPLOY_PATH`, `APP_PORT`, `NODE_BIN`, `PM2_BIN` di-hardcode di `.gitlab-ci.yml` — satu sumber kebenaran, ubah di sana kalau pindah server.
 
-Kosong = tidak ditulis ke `.env.production.local` dan fitur terkait nonaktif. Nama variabelnya ada di blok `.env-generator`.
+### Mengisi `ENV_PRODUCTION`
 
-- **Database/storage:** `DATABASE_PROVIDER`, `STORAGE_PROVIDER`, `WEBHOOK_SECRET`
-- **Supabase Jurnal Mengajar** (client terpisah): `NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_URL`, `NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_ANON_KEY`, `JURNALMENGAJAR_SUPABASE_SERVICE_ROLE_KEY`
-- **Background jobs:** `BACKGROUND_JOBS_PROVIDER`, `TRIGGER_PROJECT_REF`, `TRIGGER_SECRET_KEY`, `REDIS_URL`, `JOBS_QUEUE_NAME`, `CRON_SECRET`, `JOBS_SECRET`, `JOBS_BASE_URL`
-- **Email/push:** `MAIL_PROVIDER`, `RESEND_API_KEY`, `MAILERSEND_API_KEY`, `MAILERSEND_SENDER_EMAIL`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `NEXT_PUBLIC_ENABLED_NOTIFICATION_CHANNELS`
-- **Payment:** `NEXT_PUBLIC_ENABLE_PURCHASE`, `NEXT_PUBLIC_ENABLED_PAYMENT_PROVIDERS`, `NEXT_PUBLIC_ACTIVE_PAYMENT_PROVIDER`, `XENDIT_*`, `MIDTRANS_*`, `STRIPE_*`, `PAYPAL_*`, `PADDLE_*`, `LEMONSQUEEZY_*`, `MAYAR_*`, `BRAINTREE_*`
-- **Kurs:** `EXCHANGERATE_API_KEY`, `EXCHANGE_RATE_CACHE_TTL`, `HARDCODED_USD_TO_IDR_RATE`
-- **Security/analytics:** `NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`, `CLOUDFLARE_TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_GA_KEY`
-- **Notifikasi pipeline:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+```sh
+cp docs/env.production.template /tmp/prod.env
+$EDITOR /tmp/prod.env          # isi nilai WAJIB, biarkan kosong yang tak dipakai
+```
+
+Lalu di GitLab: **Add variable** → Key `ENV_PRODUCTION`, Type **File**, tempel isi `/tmp/prod.env`, centang *Protected* + *Masked*.
+
+Yang **wajib** terisi di template (pipeline gagal kalau kosong):
+
+| Key | Keterangan |
+|---|---|
+| `NEXT_PUBLIC_APP_URL` | Dipakai CSP, redirect auth, link email |
+| `NEXT_PUBLIC_SUPABASE_URL` | Juga dibaca `next.config.ts` saat build |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Kosong = middleware lolos tanpa cek auth |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side saja |
+| `DATABASE_URL` | |
+
+Sisanya boleh kosong — baris `KEY=` tidak merusak aplikasi, fitur terkait saja yang nonaktif.
+
+Pipeline memproses file itu secara defensif:
+
+- komentar `#` dan baris kosong dibuang, CRLF (copy-paste dari Windows) dinormalkan
+- `NODE_ENV` selalu dipaksa `production`
+- validasi 5 key wajib benar-benar berisi
+- nilai placeholder template (`your_*`, `re_your_*`, `tr_dev_your_*`) dilaporkan sebagai peringatan di job log, beserta nomor barisnya
+- file hasilnya `chmod 600`, tidak pernah masuk artifact CI
+
+### Fallback variable individual
+
+Kalau `ENV_PRODUCTION` kosong, pipeline otomatis memakai variable individual (`NEXT_PUBLIC_SUPABASE_URL`, dst. — 60 nama, lihat blok `.env-generator`). Berguna untuk staging atau kalau kamu lebih suka per-variable. Tidak perlu diisi kalau `ENV_PRODUCTION` sudah ada.
 
 ---
 
