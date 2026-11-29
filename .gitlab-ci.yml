@@ -1,0 +1,471 @@
+# CI/CD Panel Jurnal Mengajar (bigstarterweb)
+#
+# Pola mengikuti pipeline umrahqu-marketplace (rsync + PM2 di aaPanel), dengan
+# penyesuaian untuk repo ini:
+#   - package manager npm (package-lock.json), bukan bun
+#   - prisma generate wajib (lib/prisma-audit.ts, services/databases/prisma.ts)
+#   - .env.production.local digenerate per-job, TIDAK pernah jadi artifact
+#   - health gate memverifikasi BUILD_ID cocok dengan commit yang dideploy
+#
+# Variabel GitLab yang dibutuhkan: lihat docs/DEPLOYMENT.md
+#
+# Catatan fase 1: lint/typecheck/test non-blocking. `next lint` sudah dihapus
+# di Next.js 16 (package.json masih memakainya), dan ESLint masih config
+# legacy. Hapus allow_failure setelah migrasi ke `eslint .` + flat config.
+
+stages:
+  - install
+  - lint
+  - typecheck
+  - test
+  - build
+  - deploy
+  - notify
+
+variables:
+  DEPLOY_HOST: "192.168.1.210"
+  DEPLOY_USER: "root"
+  DEPLOY_PATH: "/www/wwwroot/Panel-Jurnal-Mengajar"
+  APP_PORT: "3000"
+  NODE_BIN: "/www/server/nvm/versions/node/v24.21.0/bin/node"
+  PM2_BIN: "/www/server/nvm/versions/node/v24.21.0/bin/pm2"
+  # Pinned image (digest sama dengan pipeline umrahqu). Bump kuartalan.
+  NODE_IMAGE: "node:24@sha256:6dac556d980b7f0e5498d08f08cee0ca67798b4ad6c23964a9214920e67758d0"
+
+default:
+  image: $NODE_IMAGE
+  tags:
+    - server5
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - node_modules/
+    - .next/cache/
+
+# ─────────────────────────────────────────────
+# GENERATOR ENV (dipakai build & deploy)
+# Nama variabel wajib divalidasi, isi tidak pernah di-echo.
+# ─────────────────────────────────────────────
+.env-generator:
+  script:
+    - |
+      set +x
+      umask 077
+
+      missing=""
+      for v in NEXT_PUBLIC_APP_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY \
+               SUPABASE_SERVICE_ROLE_KEY DATABASE_URL; do
+        if [ -z "${!v:-}" ]; then missing="$missing $v"; fi
+      done
+      if [ -n "$missing" ]; then
+        echo "CI/CD Variables wajib belum diisi:$missing"
+        exit 1
+      fi
+
+      : > .env.production.local
+
+      write() {
+        name="$1"
+        value="${!name:-}"
+        [ -z "$value" ] && return 0
+        printf '%s=%s\n' "$name" "$value" >> .env.production.local
+      }
+
+      # Wajib
+      write NEXT_PUBLIC_APP_URL
+      write NEXT_PUBLIC_SUPABASE_URL
+      write NEXT_PUBLIC_SUPABASE_ANON_KEY
+      write SUPABASE_SERVICE_ROLE_KEY
+      write DATABASE_URL
+
+      # Inti aplikasi
+      write DATABASE_PROVIDER
+      write STORAGE_PROVIDER
+      write WEBHOOK_SECRET
+      write BACKGROUND_JOBS_PROVIDER
+
+      # Supabase Jurnal Mengajar (client terpisah, opsional)
+      write NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_URL
+      write NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_ANON_KEY
+      write JURNALMENGAJAR_SUPABASE_SERVICE_ROLE_KEY
+
+      # Background jobs
+      write TRIGGER_PROJECT_REF
+      write TRIGGER_SECRET_KEY
+      write REDIS_URL
+      write JOBS_QUEUE_NAME
+      write CRON_SECRET
+      write JOBS_SECRET
+      write JOBS_BASE_URL
+
+      # Email & push
+      write MAIL_PROVIDER
+      write RESEND_API_KEY
+      write MAILERSEND_API_KEY
+      write MAILERSEND_SENDER_EMAIL
+      write NEXT_PUBLIC_VAPID_PUBLIC_KEY
+      write VAPID_PRIVATE_KEY
+      write VAPID_SUBJECT
+      write NEXT_PUBLIC_ENABLED_NOTIFICATION_CHANNELS
+
+      # Payment
+      write NEXT_PUBLIC_ENABLE_PURCHASE
+      write NEXT_PUBLIC_ENABLED_PAYMENT_PROVIDERS
+      write NEXT_PUBLIC_ACTIVE_PAYMENT_PROVIDER
+      write XENDIT_API_KEY
+      write XENDIT_CALLBACK_TOKEN
+      write MIDTRANS_SERVER_KEY
+      write MIDTRANS_CLIENT_KEY
+      write MIDTRANS_MERCHANT_ID
+      write MIDTRANS_IS_PRODUCTION
+      write STRIPE_SECRET_KEY
+      write STRIPE_WEBHOOK_SECRET
+      write PAYPAL_MODE
+      write PAYPAL_CLIENT_ID
+      write PAYPAL_CLIENT_SECRET
+      write PAYPAL_WEBHOOK_ID
+      write PADDLE_MODE
+      write PADDLE_API_KEY
+      write PADDLE_WEBHOOK_SECRET
+      write PADDLE_HOSTED_CHECKOUT_URL
+      write LEMONSQUEEZY_API_KEY
+      write LEMONSQUEEZY_WEBHOOK_SECRET
+      write LEMONSQUEEZY_STORE_ID
+      write MAYAR_API_KEY
+      write MAYAR_WEBHOOK_TOKEN
+      write BRAINTREE_MERCHANT_ID
+      write BRAINTREE_PUBLIC_KEY
+      write BRAINTREE_PRIVATE_KEY
+      write BRAINTREE_ENVIRONMENT
+
+      # Kurs
+      write EXCHANGERATE_API_KEY
+      write EXCHANGE_RATE_CACHE_TTL
+      write HARDCODED_USD_TO_IDR_RATE
+
+      # Security & analytics
+      write NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY
+      write CLOUDFLARE_TURNSTILE_SECRET_KEY
+      write NEXT_PUBLIC_GA_KEY
+
+      printf 'NODE_ENV=production\n' >> .env.production.local
+      chmod 600 .env.production.local
+      echo "Env produksi dibuat: $(wc -l < .env.production.local) baris"
+
+# ─────────────────────────────────────────────
+# INSTALL
+# ─────────────────────────────────────────────
+install:
+  stage: install
+  interruptible: true
+  script:
+    - npm ci --prefer-offline --no-audit
+    # Prisma client dibutuhkan lib/prisma-audit.ts & services/databases/prisma.ts,
+    # dan repo ini tidak punya script postinstall.
+    - npx prisma generate
+    - test -d node_modules
+    - test -f node_modules/next/dist/bin/next
+    - test -d node_modules/.prisma/client
+    - echo "Dependencies OK"
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ─────────────────────────────────────────────
+# LINT (fase 1: non-blocking)
+# ─────────────────────────────────────────────
+lint:
+  stage: lint
+  interruptible: true
+  allow_failure: true
+  needs:
+    - job: install
+      artifacts: true
+  script:
+    # `next lint` dihapus di Next 16; fallback ke eslint langsung bila ada.
+    - |
+      if npx --no-install next lint --help >/dev/null 2>&1; then
+        npm run lint
+      elif [ -f eslint.config.mjs ] || [ -f eslint.config.js ]; then
+        npx eslint .
+      else
+        echo "SKIP: belum ada flat config ESLint (migrasi next lint -> eslint . belum dilakukan)"
+      fi
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ─────────────────────────────────────────────
+# TYPECHECK (fase 1: non-blocking)
+# ─────────────────────────────────────────────
+typecheck:
+  stage: typecheck
+  interruptible: true
+  allow_failure: true
+  needs:
+    - job: install
+      artifacts: true
+  script:
+    - npm run typecheck
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ─────────────────────────────────────────────
+# TEST (fase 1: non-blocking)
+# ─────────────────────────────────────────────
+test:
+  stage: test
+  interruptible: true
+  allow_failure: true
+  needs:
+    - job: install
+      artifacts: true
+  script:
+    - npm test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ─────────────────────────────────────────────
+# BUILD
+# ─────────────────────────────────────────────
+build:
+  stage: build
+  interruptible: true
+  needs:
+    - job: install
+      artifacts: true
+  script:
+    # next.config.ts memanggil dotenv config() dan CSP membaca
+    # NEXT_PUBLIC_SUPABASE_URL, jadi build tidak bisa tanpa env.
+    - !reference [.env-generator, script]
+    - npm run build
+    - test -d .next
+    - test -f .next/BUILD_ID
+    - test -f node_modules/next/dist/bin/next
+    # Marker untuk verifikasi pasca-deploy (Next generate BUILD_ID acak).
+    - printf '%s\n' "$CI_COMMIT_SHORT_SHA" > .next/.ci-build-sha
+    - du -sh .next
+  artifacts:
+    paths:
+      - .next/
+      - node_modules/
+      - public/
+      - messages/
+      - ecosystem.config.js
+      - next.config.ts
+      - package.json
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ─────────────────────────────────────────────
+# DEPLOY
+# ─────────────────────────────────────────────
+deploy:
+  stage: deploy
+  interruptible: false
+  resource_group: panel-jurnal-mengajar-deploy
+  timeout: 30m
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - scheduler_failure
+  needs:
+    - job: build
+      artifacts: true
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends rsync openssh-client
+      && rm -rf /var/lib/apt/lists/*
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - |
+      if [ -z "${DEPLOY_SSH_KEY:-}" ]; then
+        echo "DEPLOY_SSH_KEY kosong (Settings -> CI/CD -> Variables, tipe File)."
+        exit 1
+      fi
+      if [ -f "$DEPLOY_SSH_KEY" ]; then
+        cp "$DEPLOY_SSH_KEY" ~/.ssh/deploy_key
+      else
+        printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+      fi
+      chmod 600 ~/.ssh/deploy_key
+      ssh-keygen -l -f ~/.ssh/deploy_key || { echo "DEPLOY_SSH_KEY bukan private key valid."; exit 1; }
+    - |
+      if [ -n "${DEPLOY_KNOWN_HOSTS:-}" ]; then
+        if [ -f "$DEPLOY_KNOWN_HOSTS" ]; then
+          cp "$DEPLOY_KNOWN_HOSTS" ~/.ssh/known_hosts
+        else
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        fi
+      else
+        ssh-keyscan -H "$DEPLOY_HOST" > ~/.ssh/known_hosts 2>/dev/null
+      fi
+      chmod 644 ~/.ssh/known_hosts
+  script:
+    - !reference [.env-generator, script]
+
+    - echo "=== Validasi artifact ==="
+    - test -d .next
+    - test -f .next/BUILD_ID
+    - test -f .next/.ci-build-sha
+    - test -d node_modules/next
+    - test -f node_modules/next/dist/bin/next
+    - test -d public
+    - test -d messages
+    - test -f ecosystem.config.js
+    - test -f next.config.ts
+    - test -f package.json
+    - echo "Artifact OK"
+
+    # Staging dir: satu sumber + trailing slash, supaya .next & node_modules
+    # mendarat sebagai subdirektori utuh (bukan isinya terhampar di root).
+    - rm -rf deploy && mkdir -p deploy
+    - cp -a .next node_modules public messages ecosystem.config.js next.config.ts package.json deploy/
+    - du -sh deploy/.next deploy/node_modules
+
+    - ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "echo 'SSH connection OK'"
+
+    - |
+      rsync -az --delete \
+        --exclude='.next/cache' \
+        --exclude='.env.production.local' \
+        -e "ssh -i ~/.ssh/deploy_key" \
+        deploy/ "$DEPLOY_USER@$DEPLOY_HOST:${DEPLOY_PATH}/"
+
+    - |
+      rsync -az --chmod=600 \
+        -e "ssh -i ~/.ssh/deploy_key" \
+        .env.production.local "$DEPLOY_USER@$DEPLOY_HOST:${DEPLOY_PATH}/"
+
+    - |
+      ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
+        DEPLOY_PATH="$DEPLOY_PATH" \
+        APP_PORT="$APP_PORT" \
+        NODE_BIN="$NODE_BIN" \
+        PM2_BIN="$PM2_BIN" \
+        EXPECTED_SHA="$CI_COMMIT_SHORT_SHA" \
+        bash -s <<'ENDSSH'
+      set -eu
+
+      echo "=== Cek file hasil deploy ==="
+      test -d "$DEPLOY_PATH/node_modules/next" || { echo "ERROR: node_modules/next tidak ada"; exit 1; }
+      test -f "$DEPLOY_PATH/node_modules/next/dist/bin/next" || { echo "ERROR: executable next tidak ada"; exit 1; }
+      test -f "$DEPLOY_PATH/.next/BUILD_ID" || { echo "ERROR: .next/BUILD_ID tidak ada (build tidak utuh)"; exit 1; }
+      test -d "$DEPLOY_PATH/public" || { echo "ERROR: public/ tidak ada"; exit 1; }
+      test -d "$DEPLOY_PATH/messages" || { echo "ERROR: messages/ tidak ada"; exit 1; }
+      test -f "$DEPLOY_PATH/ecosystem.config.js" || { echo "ERROR: ecosystem.config.js tidak ada"; exit 1; }
+
+      echo "=== Verifikasi build ==="
+      DEPLOYED_SHA="$(cat "$DEPLOY_PATH/.next/.ci-build-sha" 2>/dev/null || echo "")"
+      if [ "$DEPLOYED_SHA" != "$EXPECTED_SHA" ]; then
+        echo "ERROR: build di server ($DEPLOYED_SHA) != commit yang dideploy ($EXPECTED_SHA)"
+        exit 1
+      fi
+      echo "BUILD_ID: $(cat "$DEPLOY_PATH/.next/BUILD_ID") (commit $DEPLOYED_SHA)"
+
+      echo "=== Permission ==="
+      chown -R www:www "$DEPLOY_PATH"
+      chmod 600 "$DEPLOY_PATH/.env.production.local"
+
+      echo "=== Port guard ==="
+      # Cegah health check lolos karena proses LAIN menjawab di port ini.
+      if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | grep -q ":$APP_PORT "; then
+        if ! sudo -u www "$PM2_BIN" list 2>/dev/null | grep -q "Panel-Jurnal-Mengajar"; then
+          echo "ERROR: port $APP_PORT sudah dipakai proses lain, bukan app ini"
+          ss -ltnp 2>/dev/null | grep ":$APP_PORT " || true
+          exit 1
+        fi
+      fi
+
+      echo "=== PM2 ==="
+      if sudo -u www "$PM2_BIN" list 2>/dev/null | grep -q "Panel-Jurnal-Mengajar"; then
+        echo "Reload..."
+        sudo -u www "$PM2_BIN" reload "$DEPLOY_PATH/ecosystem.config.js" --update-env
+      else
+        echo "Start..."
+        sudo -u www "$PM2_BIN" start "$DEPLOY_PATH/ecosystem.config.js"
+      fi
+
+      echo "=== Health check ==="
+      HEALTH_OK=0
+      for i in $(seq 1 12); do
+        if sudo -u www "$NODE_BIN" -e "fetch('http://127.0.0.1:$APP_PORT/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
+          HEALTH_OK=1
+          break
+        fi
+        echo "Menunggu app... ($i/12)"
+        sleep 5
+      done
+      if [ "$HEALTH_OK" != "1" ]; then
+        echo "ERROR: app tidak sehat di :$APP_PORT setelah reload"
+        sudo -u www "$PM2_BIN" status
+        sudo -u www "$PM2_BIN" logs Panel-Jurnal-Mengajar --lines 40 --nostream || true
+        exit 1
+      fi
+      echo "Health OK"
+
+      # Guard aset statis: homepage bisa 200 walau public/ tidak tersaji.
+      if ! sudo -u www "$NODE_BIN" -e "fetch('http://127.0.0.1:$APP_PORT/logo.png').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
+        echo "ERROR: aset statis /logo.png tidak tersaji (public/ hilang?)"
+        exit 1
+      fi
+      echo "Static assets OK"
+
+      sudo -u www "$PM2_BIN" save
+      sudo -u www "$PM2_BIN" status
+      echo "DEPLOY SELESAI"
+      ENDSSH
+
+  environment:
+    name: production
+    url: $NEXT_PUBLIC_APP_URL
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ─────────────────────────────────────────────
+# NOTIFY (Telegram, graceful skip bila variabel kosong)
+# ─────────────────────────────────────────────
+.notify-base:
+  stage: notify
+  interruptible: true
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends curl
+      && rm -rf /var/lib/apt/lists/*
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+notify-failure:
+  extends: .notify-base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_failure
+  script:
+    - |
+      if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+        echo "Telegram vars unset, skip notifikasi"
+        exit 0
+      fi
+      curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+        --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+        --data-urlencode "text=DEPLOY GAGAL: ${CI_PROJECT_NAME} [${CI_COMMIT_BRANCH}] ${CI_COMMIT_SHORT_SHA} - ${CI_COMMIT_TITLE} | ${CI_PIPELINE_URL}" > /dev/null
+
+notify-success:
+  extends: .notify-base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+  script:
+    - |
+      if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+        echo "Telegram vars unset, skip notifikasi"
+        exit 0
+      fi
+      curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+        --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+        --data-urlencode "text=DEPLOY OK: ${CI_PROJECT_NAME} [${CI_COMMIT_BRANCH}] ${CI_COMMIT_SHORT_SHA} - ${CI_COMMIT_TITLE} | ${CI_PIPELINE_URL}" > /dev/null
