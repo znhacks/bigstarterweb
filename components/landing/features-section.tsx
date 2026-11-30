@@ -16,7 +16,7 @@ export function FeaturesSection() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {/* Sinkronisasi Real-time */}
+          {/* Sinkronisasi langsung */}
           <div className="bg-background p-8 rounded-2xl border border-border/80 shadow-xs hover:border-primary/40 hover:shadow-md transition-all">
             <div className="mb-6 bg-primary/10 w-14 h-14 rounded-xl flex items-center justify-center text-primary">
               <Smartphone className="w-7 h-7" />

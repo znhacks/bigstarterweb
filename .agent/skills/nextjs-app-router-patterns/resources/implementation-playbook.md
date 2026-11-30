@@ -24,7 +24,7 @@ Comprehensive patterns for Next.js 14+ App Router architecture, Server Component
 | **Server Components** | Server only | Data fetching, heavy computation, secrets |
 | **Client Components** | Browser | Interactivity, hooks, browser APIs |
 | **Static** | Build time | Content that rarely changes |
-| **Dynamic** | Request time | Personalized or real-time data |
+| **Dynamic** | Request time | Personalized or langsung data |
 | **Streaming** | Progressive | Large pages, slow data sources |
 
 ### 2. File Conventions

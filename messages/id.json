@@ -1498,7 +1498,7 @@
       "items": {
         "sync": {
           "title": "Sinkronisasi Otomatis",
-          "description": "Terhubung langsung dengan aplikasi mobile Jurnal Mengajarku milik guru secara real-time."
+          "description": "Terhubung langsung dengan aplikasi mobile Jurnal Mengajarku milik guru secara langsung."
         },
         "export": {
           "title": "Rekapitulasi & Ekspor CSV",

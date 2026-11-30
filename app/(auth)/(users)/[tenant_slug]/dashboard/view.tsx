@@ -159,7 +159,7 @@ function UserWorkspaceDashboardView({
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <span className="font-mono text-[11px] text-muted-foreground font-bold">03.</span>
-                  Pantau Rekap Real-time
+                  Pantau Rekap langsung
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Data jam mengajar, materi, dan riwayat jurnal guru yang terhubung akan otomatis tampil di panel ini.
@@ -240,10 +240,10 @@ function UserWorkspaceDashboardView({
                             <td className="py-3">
                               <Badge
                                 className={`rounded-full text-[10px] font-bold uppercase ${isSuccess
-                                    ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
-                                    : isPending
-                                      ? "bg-amber-500/15 text-amber-600 hover:bg-amber-500/15"
-                                      : "bg-red-500/15 text-red-600 hover:bg-red-500/15"
+                                  ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15"
+                                  : isPending
+                                    ? "bg-amber-500/15 text-amber-600 hover:bg-amber-500/15"
+                                    : "bg-red-500/15 text-red-600 hover:bg-red-500/15"
                                   }`}>
                                 {isSuccess ? "Lunas" : isPending ? "Belum Dibayar" : tx.status}
                               </Badge>

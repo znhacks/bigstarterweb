@@ -7,7 +7,7 @@ import { LandingFooter } from "@/components/landing/footer";
 export default async function AboutPage() {
   const session = await getServerSession();
   let dashboardUrl = "/create-tenant";
-  
+
   if (session) {
     if (session.user.isSuperadmin) {
       dashboardUrl = "/superadmin/dashboard";
@@ -31,7 +31,7 @@ export default async function AboutPage() {
           <div className="space-y-4">
             <h2 className="text-2xl font-bold">Misi Kami</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Misi kami adalah mendigitalisasi administrasi sekolah, khususnya jurnal mengajar, agar menjadi lebih efisien, transparan, dan mudah diakses dari mana saja. Dengan JM Panel, kepala sekolah dan staf administrasi juga dapat dengan mudah memantau kehadiran dan aktivitas mengajar secara real-time.
+              Misi kami adalah mendigitalisasi administrasi sekolah, khususnya jurnal mengajar, agar menjadi lebih efisien, transparan, dan mudah diakses dari mana saja. Dengan JM Panel, kepala sekolah dan staf administrasi juga dapat dengan mudah memantau kehadiran dan aktivitas mengajar secara langsung.
             </p>
           </div>
           <div className="space-y-4">

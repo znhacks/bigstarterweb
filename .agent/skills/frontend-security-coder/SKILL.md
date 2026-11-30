@@ -58,7 +58,7 @@ Expert frontend security developer with comprehensive knowledge of client-side s
 - **Regular expression security**: Safe regex patterns, ReDoS prevention, input format validation
 - **File upload security**: File type validation, size restrictions, virus scanning integration
 - **URL validation**: Link validation, protocol restrictions, malicious URL detection
-- **Real-time validation**: Secure AJAX validation, rate limiting for validation requests
+- **langsung validation**: Secure AJAX validation, rate limiting for validation requests
 
 ### CSS Handling Security
 - **Dynamic style sanitization**: CSS property validation, style injection prevention, safe CSS generation

@@ -67,7 +67,7 @@ export function I18nCultureView({ locale }: I18nCultureViewProps) {
   // States: Phone Number Input
   const [phoneNumber, setPhoneNumber] = useState<string>("");
 
-  // Jalankan konversi mata uang server-side secara real-time
+  // Jalankan konversi mata uang server-side secara langsung
   useEffect(() => {
     const performConversion = async () => {
       try {
@@ -298,10 +298,10 @@ export function I18nCultureView({ locale }: I18nCultureViewProps) {
                     <span className="font-semibold">
                       {meta.measurementSystem === "imperial"
                         ? formatMeasurement(
-                            CONVERSIONS.length.metricToImperial(metricLength),
-                            "length",
-                            locale
-                          )
+                          CONVERSIONS.length.metricToImperial(metricLength),
+                          "length",
+                          locale
+                        )
                         : formatMeasurement(metricLength, "length", locale)}
                     </span>
                   </div>
@@ -321,10 +321,10 @@ export function I18nCultureView({ locale }: I18nCultureViewProps) {
                     <span className="font-semibold">
                       {meta.measurementSystem === "imperial"
                         ? formatMeasurement(
-                            CONVERSIONS.mass.metricToImperial(metricMass),
-                            "mass",
-                            locale
-                          )
+                          CONVERSIONS.mass.metricToImperial(metricMass),
+                          "mass",
+                          locale
+                        )
                         : formatMeasurement(metricMass, "mass", locale)}
                     </span>
                   </div>
@@ -344,10 +344,10 @@ export function I18nCultureView({ locale }: I18nCultureViewProps) {
                     <span className="font-semibold">
                       {meta.measurementSystem === "imperial"
                         ? formatMeasurement(
-                            CONVERSIONS.temperature.metricToImperial(metricTemp),
-                            "temperature",
-                            locale
-                          )
+                          CONVERSIONS.temperature.metricToImperial(metricTemp),
+                          "temperature",
+                          locale
+                        )
                         : formatMeasurement(metricTemp, "temperature", locale)}
                     </span>
                   </div>
