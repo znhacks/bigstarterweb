@@ -189,11 +189,46 @@ deploy:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
 
-    - printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
-    - printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-    - chmod 600 ~/.ssh/deploy_key
-    - chmod 644 ~/.ssh/known_hosts
+    - |
+      if [ -z "${DEPLOY_SSH_KEY:-}" ]; then
+        echo "ERROR: DEPLOY_SSH_KEY kosong."
+        exit 1
+      fi
+      if [ -f "$DEPLOY_SSH_KEY" ]; then
+        cp "$DEPLOY_SSH_KEY" ~/.ssh/deploy_key
+      else
+        printf '%s' "$DEPLOY_SSH_KEY" | sed 's/\\n/\n/g' > ~/.ssh/deploy_key
+        if grep -qE '^[A-Za-z0-9+/=]{40,}$' ~/.ssh/deploy_key && ! grep -q '^-----BEGIN' ~/.ssh/deploy_key; then
+          base64 -d ~/.ssh/deploy_key > ~/.ssh/deploy_key.decoded 2>/dev/null || true
+          if [ -s ~/.ssh/deploy_key.decoded ]; then
+            mv ~/.ssh/deploy_key.decoded ~/.ssh/deploy_key
+          fi
+        fi
+      fi
+      sed -i 's/\r$//' ~/.ssh/deploy_key
+      if [ -n "$(tail -c 1 ~/.ssh/deploy_key 2>/dev/null || true)" ]; then
+        printf '\n' >> ~/.ssh/deploy_key
+      fi
+      chmod 600 ~/.ssh/deploy_key
+      if ! ssh-keygen -y -f ~/.ssh/deploy_key -P '' >/dev/null 2>&1; then
+        echo "ERROR: DEPLOY_SSH_KEY bukan private key OpenSSH yang valid/tidak terenkripsi."
+        echo "Bytes: $(wc -c < ~/.ssh/deploy_key)"
+        echo "First line: $(head -n 1 ~/.ssh/deploy_key)"
+        echo "Last line: $(tail -n 1 ~/.ssh/deploy_key)"
+        echo "Isi variabel File dengan konten mentah ~/.ssh/id_ed25519 (termasuk baris BEGIN/END dan newline akhir)."
+        exit 1
+      fi
+    - |
+      if [ -n "${DEPLOY_KNOWN_HOSTS:-}" ]; then
+        if [ -f "$DEPLOY_KNOWN_HOSTS" ]; then
+          cp "$DEPLOY_KNOWN_HOSTS" ~/.ssh/known_hosts
+        else
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        fi
+      fi
+      rm -f ~/.ssh/known_hosts.old
+      ssh-keyscan -H "$LXC_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+      chmod 644 ~/.ssh/known_hosts 2>/dev/null || true
 
   script:
     - |
