@@ -15,6 +15,16 @@ export function LandingFooter() {
             <ul className="space-y-2 text-muted-foreground">
               <li><Link href="/#features" className="hover:text-foreground">{t("nav.features")}</Link></li>
               <li><Link href="/#pricing" className="hover:text-foreground">{t("nav.pricing")}</Link></li>
+              <li>
+                <a
+                  href="https://jurnal-mengajar-ebcc6.web.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground inline-flex items-center gap-1"
+                >
+                  Aplikasi Guru ↗
+                </a>
+              </li>
             </ul>
           </div>
           <div>

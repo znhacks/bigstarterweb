@@ -34,12 +34,12 @@ export function IntegrationSection() {
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
             Hubungkan dengan{" "}
             <a
-              href="https://jurnalmengajarku.web.app"
+              href="https://jurnal-mengajar-ebcc6.web.app/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline underline-offset-4 decoration-primary/50 transition-all"
             >
-              Jurnal Mengajarku
+              Jurnal Mengajar
             </a>
           </h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">

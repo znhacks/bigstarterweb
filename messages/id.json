@@ -1488,7 +1488,8 @@
     "hero": {
       "title": "Kelola Jurnal Mengajar kini lebih mudah",
       "subtitle": "Platform digital untuk mengelola aplikasi jurnal mengajar lebih mendalam.",
-      "ctaPrimary": "Buka",
+      "ctaPrimary": "Masuk",
+      "ctaApp": "Aplikasi",
       "ctaSecondary": "Lihat Fitur"
     },
     "features": {

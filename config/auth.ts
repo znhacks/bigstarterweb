@@ -2,7 +2,7 @@ export const AUTH_FEATURES = {
   enablePassword: true,
   enablePasswordlessOtp: true,
   enableMagicLink: true,
-  enableGoogle: true,
+  enableGoogle: false,
   enableGithub: false,
   enablePasskey: false,
   enablePasswordReset: true,

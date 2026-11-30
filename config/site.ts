@@ -11,7 +11,7 @@ export const siteConfig = {
   ogImage: "/logo.png",
   logo: "/logo.png",
   links: {
-    portal: "https://jurnalmengajarku.web.app"
+    portal: "https://jurnal-mengajar-ebcc6.web.app/"
   }
 };
 

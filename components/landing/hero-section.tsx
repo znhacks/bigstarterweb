@@ -17,17 +17,30 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
         <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl">
           {t("hero.subtitle")}
         </p>
-        <div className="flex flex-col sm:flex-row items-center gap-4">
-          <Link href={isAuthenticated ? (dashboardUrl || "/create-tenant") : "/register"}>
-            <Button size="lg" className="w-full sm:w-auto h-12 px-8 text-base shadow-lg hover:shadow-primary/25 transition-all">
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <Link href={isAuthenticated ? (dashboardUrl || "/create-tenant") : "/login"} className="w-full sm:w-auto">
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full sm:w-auto h-11 px-7 text-sm font-medium border-border/80 bg-background text-foreground hover:bg-muted shadow-none transition-all"
+            >
               {isAuthenticated ? t("nav.dashboard") : t("hero.ctaPrimary")}
             </Button>
           </Link>
-          <Link href="#features">
-            <Button size="lg" variant="outline" className="w-full sm:w-auto h-12 px-8 text-base">
-              {t("hero.ctaSecondary")}
+          <a
+            href="https://jurnal-mengajar-ebcc6.web.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto"
+          >
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full sm:w-auto h-11 px-7 text-sm font-medium border-border/80 bg-background text-foreground hover:bg-muted shadow-none transition-all"
+            >
+              {t("hero.ctaApp")}
             </Button>
-          </Link>
+          </a>
         </div>
       </div>
     </section>

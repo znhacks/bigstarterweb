@@ -15,7 +15,7 @@ import { useTranslations } from "next-intl";
 import { LOCALE_COOKIE } from "@/i18n/routing";
 
 import { countryRepository } from "@/supabase/repositories/countries";
-import { AUTH_FEATURES } from "@/config/auth";
+import { AUTH_FEATURES, hasSocialAuth } from "@/config/auth";
 import { profileRepository } from "@/supabase/repositories/profiles";
 import { setupRegistrationTenant } from "@/app/actions/tenant";
 
@@ -329,15 +329,18 @@ export function RegisterForm() {
         </Button>
       </form>
 
-      <div className="my-2">
-        <div className="flex items-center gap-3">
-          <div className="w-full border-t" />
-          <span className="text-muted-foreground shrink-0 text-sm">{t("orContinueWith")}</span>
-          <div className="w-full border-t" />
+      {hasSocialAuth && (
+        <div className="my-2">
+          <div className="flex items-center gap-3">
+            <div className="w-full border-t" />
+            <span className="text-muted-foreground shrink-0 text-sm">{t("orContinueWith")}</span>
+            <div className="w-full border-t" />
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="grid grid-cols-1 gap-3">
+      {hasSocialAuth && (
+        <div className="grid grid-cols-1 gap-3">
         {/* Tombol Registrasi Google */}
         {AUTH_FEATURES.enableGoogle && (
           <Button
@@ -379,6 +382,7 @@ export function RegisterForm() {
           </Button>
         )}
       </div>
+      )}
     </div>
   );
 }

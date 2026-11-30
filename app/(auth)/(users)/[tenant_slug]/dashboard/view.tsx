@@ -143,12 +143,12 @@ function UserWorkspaceDashboardView({
                   Admin Sekolah Masukkan Kode
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Buka portal <strong>jurnalmengajarku.web.app</strong> lalu masukkan kode aktivasi tersebut untuk menautkan sekolah.
+                  Buka portal <strong>jurnal-mengajar-ebcc6.web.app</strong> lalu masukkan kode aktivasi tersebut untuk menautkan sekolah.
                 </p>
               </div>
               <div>
                 <Button asChild size="sm" variant="outline" className="h-7 text-xs font-medium">
-                  <a href="https://jurnalmengajarku.web.app" target="_blank" rel="noopener noreferrer">
+                  <a href="https://jurnal-mengajar-ebcc6.web.app/" target="_blank" rel="noopener noreferrer">
                     Buka
                   </a>
                 </Button>

@@ -482,12 +482,12 @@ export function ActivationView({
           <CardDescription className="text-xs leading-relaxed text-muted-foreground">
             Kode pengaktifan ini digunakan pada aplikasi{" "}
             <a
-              href="https://jurnalmengajarku.web.app"
+              href="https://jurnal-mengajar-ebcc6.web.app/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary font-medium hover:underline inline-flex items-center gap-0.5"
             >
-              jurnalmengajarku.web.app
+              jurnal-mengajar-ebcc6.web.app
               <ExternalLink className="h-3 w-3 inline" />
             </a>{" "}
             untuk menghubungkan sekolah dan menyinkronkan data presensi serta jurnal pembelajaran guru secara otomatis.
