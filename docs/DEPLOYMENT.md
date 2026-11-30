@@ -55,6 +55,8 @@ Isi yang wajib ada (kalau kosong, aplikasi tetap ter-build tapi rusak saat runti
 
 Sisanya boleh kosong — fitur terkait saja yang nonaktif.
 
+Pipeline melakukan `cp "$ENV_PRODUCTION" .env.production.local` **apa adanya**, tanpa normalisasi atau validasi. Jadi isi variabel GitLab harus sudah final: `NODE_ENV=production`, tanpa komentar `#`, dan tanpa placeholder `your_*`. Template di atas hanya dokumentasi — salin, isi, lalu hapus baris komentar sebelum ditempel ke GitLab.
+
 > **Catatan keamanan.** Seperti umrahqu, `.env.production.local` ikut masuk `artifacts:` job `build`. Artinya siapa pun yang bisa mengunduh artifact bisa membaca `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, dan seluruh key payment. Kalau itu tidak diinginkan, hapus baris `.env.production.local` dari daftar `artifacts:` dan tambahkan blok `cp "$ENV_PRODUCTION" .env.production.local` di awal job `deploy`.
 
 ---
