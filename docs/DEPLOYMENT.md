@@ -19,8 +19,8 @@ Cukup **5 variabel wajib** (+2 opsional Telegram). Seluruh env aplikasi masuk le
 | `LXC_HOST` | Variable | Protected | IP/hostname LXC tujuan deploy, mis. `192.168.1.210` |
 | `DEPLOY_PATH` | Variable | Protected | Path app di server, mis. `/www/wwwroot/Landing-Jurnal-Mengajar` |
 | `PM2_APP_NAME` | Variable | Protected | Opsional; default `Panel-Jurnal-Mengajar` |
-| `PM2_BIN` | Variable | Protected | Opsional; default `/www/server/nvm/versions/node/v24.21.0/bin/pm2` |
-| `NODE_BIN` | Variable | Protected | Opsional; default `/www/server/nvm/versions/node/v24.21.0/bin/node` |
+| `PM2_BIN` | Variable | Protected | Opsional; default `/www/server/nvm/versions/node/v24.22.3/bin/pm2` |
+| `NODE_BIN` | Variable | Protected | Opsional; default `/www/server/nvm/versions/node/v24.22.3/bin/node` |
 | `DEPLOY_KNOWN_HOSTS` | **File** | Protected | Output `ssh-keyscan -H <LXC_HOST>` |
 | `TELEGRAM_BOT_TOKEN` | Variable | Protected + Masked | Opsional, notifikasi pipeline |
 | `TELEGRAM_CHAT_ID` | Variable | Protected | Opsional, notifikasi pipeline |
@@ -74,8 +74,8 @@ mkdir -p /www/wwwroot/Panel-Jurnal-Mengajar
 chown www:www /www/wwwroot/Panel-Jurnal-Mengajar
 
 # 2. Node + PM2 harus tersedia untuk user www
-sudo -u www /www/server/nvm/versions/node/v24.21.0/bin/node -v
-sudo -u www /www/server/nvm/versions/node/v24.21.0/bin/pm2 list
+sudo -u www /www/server/nvm/versions/node/v24.22.3/bin/node -v
+sudo -u www /www/server/nvm/versions/node/v24.22.3/bin/pm2 list
 
 # 3. Kunci publik CI untuk SSH
 #    (public key pasangan dari DEPLOY_SSH_KEY)
@@ -169,7 +169,7 @@ Pipeline menyimpan artifact `.next` + `node_modules` per pipeline (`expire_in: 1
 
 ```sh
 cd /www/wwwroot/Panel-Jurnal-Mengajar
-sudo -u www /www/server/nvm/versions/node/v24.21.0/bin/pm2 logs Panel-Jurnal-Mengajar --lines 100
+sudo -u www /www/server/nvm/versions/node/v24.22.3/bin/pm2 logs Panel-Jurnal-Mengajar --lines 100
 # perbaiki di branch main lalu jalankan ulang pipeline
 ```
 
