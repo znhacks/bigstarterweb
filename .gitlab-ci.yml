@@ -317,6 +317,7 @@ deploy:
     - |
       ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$LXC_USER@$LXC_HOST" \
         DEPLOY_PATH="$DEPLOY_PATH" \
+        PM2_APP_NAME="${PM2_APP_NAME:-Panel-Jurnal-Mengajar}" \
         PM2_BIN="${PM2_BIN:-/www/server/nvm/versions/node/v24.21.0/bin/pm2}" \
         NODE_BIN="${NODE_BIN:-/www/server/nvm/versions/node/v24.21.0/bin/node}" \
         'bash -s' <<'ENDSSH'
@@ -452,7 +453,10 @@ deploy:
         fi
         echo "PM2: $PM2_BIN"
 
-        if sudo -u www "$PM2_BIN" list | grep -q "Panel-Jurnal-Mengajar"; then
+        PM2_APP_NAME="${PM2_APP_NAME:-Panel-Jurnal-Mengajar}"
+        export DEPLOY_PATH PM2_APP_NAME NODE_BIN
+
+        if sudo -u www "$PM2_BIN" list | grep -q "$PM2_APP_NAME"; then
 
           echo "Application already exists."
           echo "Reloading..."

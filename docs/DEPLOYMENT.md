@@ -17,7 +17,10 @@ Cukup **5 variabel wajib** (+2 opsional Telegram). Seluruh env aplikasi masuk le
 | `ENV_PRODUCTION` | **File** | Protected + Masked | Seluruh isi env produksi. Template: [`docs/env.production.template`](env.production.template) |
 | `DEPLOY_SSH_KEY` | **File** | Protected + Masked | Private key ed25519 tanpa passphrase untuk `root@LXC_HOST` |
 | `LXC_HOST` | Variable | Protected | IP/hostname LXC tujuan deploy, mis. `192.168.1.210` |
-| `DEPLOY_PATH` | Variable | Protected | Path app di server, mis. `/www/wwwroot/Panel-Jurnal-Mengajar` |
+| `DEPLOY_PATH` | Variable | Protected | Path app di server, mis. `/www/wwwroot/Landing-Jurnal-Mengajar` |
+| `PM2_APP_NAME` | Variable | Protected | Opsional; default `Panel-Jurnal-Mengajar` |
+| `PM2_BIN` | Variable | Protected | Opsional; default `/www/server/nvm/versions/node/v24.21.0/bin/pm2` |
+| `NODE_BIN` | Variable | Protected | Opsional; default `/www/server/nvm/versions/node/v24.21.0/bin/node` |
 | `DEPLOY_KNOWN_HOSTS` | **File** | Protected | Output `ssh-keyscan -H <LXC_HOST>` |
 | `TELEGRAM_BOT_TOKEN` | Variable | Protected + Masked | Opsional, notifikasi pipeline |
 | `TELEGRAM_CHAT_ID` | Variable | Protected | Opsional, notifikasi pipeline |

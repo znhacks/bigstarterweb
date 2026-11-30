@@ -1,12 +1,15 @@
-const DEPLOY_PATH = "/www/wwwroot/Panel-Jurnal-Mengajar";
-const NODE_BIN = "/www/server/nvm/versions/node/v24.21.0/bin/node";
+const path = require("path");
+
+const DEPLOY_PATH = process.env.DEPLOY_PATH || __dirname;
+const NODE_BIN = process.env.NODE_BIN || "/www/server/nvm/versions/node/v24.21.0/bin/node";
+const APP_NAME = process.env.PM2_APP_NAME || "Panel-Jurnal-Mengajar";
 
 module.exports = {
   apps: [
     {
-      name: "Panel-Jurnal-Mengajar",
+      name: APP_NAME,
       cwd: DEPLOY_PATH,
-      script: DEPLOY_PATH + "/node_modules/next/dist/bin/next",
+      script: path.join(DEPLOY_PATH, "node_modules/next/dist/bin/next"),
       args: "start -p 3000",
       interpreter: NODE_BIN,
       instances: 2,
@@ -16,8 +19,8 @@ module.exports = {
       max_memory_restart: "1G",
       merge_logs: true,
       log_date_format: "YYYY-MM-DD HH:mm:ss Z",
-      error_file: "/www/wwwlogs/Panel-Jurnal-Mengajar-error.log",
-      out_file: "/www/wwwlogs/Panel-Jurnal-Mengajar-out.log",
+      error_file: `/www/wwwlogs/${APP_NAME}-error.log`,
+      out_file: `/www/wwwlogs/${APP_NAME}-out.log`,
       env: {
         NODE_ENV: "production",
         PORT: 3000
