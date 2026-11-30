@@ -1,7 +1,9 @@
 const path = require("path");
 
 const DEPLOY_PATH = process.env.DEPLOY_PATH || __dirname;
-const NODE_BIN = process.env.NODE_BIN || "/www/server/nvm/versions/node/v24.22.3/bin/node";
+const fs = require("fs");
+const requestedNodeBin = process.env.NODE_BIN || "/www/server/nvm/versions/node/v24.22.3/bin/node";
+const NODE_BIN = fs.existsSync(requestedNodeBin) ? requestedNodeBin : process.execPath;
 const APP_NAME = process.env.PM2_APP_NAME || "Panel-Jurnal-Mengajar";
 
 module.exports = {

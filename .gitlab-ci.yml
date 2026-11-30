@@ -451,7 +451,15 @@ deploy:
           echo "ERROR: pm2 tidak ditemukan. Set CI variable PM2_BIN atau pastikan pm2 ada di PATH."
           exit 1
         fi
+        if [ ! -x "$NODE_BIN" ]; then
+          NODE_BIN="$(command -v node || true)"
+        fi
+        if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
+          echo "ERROR: node tidak ditemukan. Set CI variable NODE_BIN atau pastikan node ada di PATH."
+          exit 1
+        fi
         echo "PM2: $PM2_BIN"
+        echo "Node: $NODE_BIN"
 
         PM2_APP_NAME="${PM2_APP_NAME:-Panel-Jurnal-Mengajar}"
         export DEPLOY_PATH PM2_APP_NAME NODE_BIN
