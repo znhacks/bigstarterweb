@@ -315,7 +315,11 @@ deploy:
     # ─────────────────────────────────────────
 
     - |
-      ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$LXC_USER@$LXC_HOST" DEPLOY_PATH="$DEPLOY_PATH" 'bash -s' <<'ENDSSH'
+      ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$LXC_USER@$LXC_HOST" \
+        DEPLOY_PATH="$DEPLOY_PATH" \
+        PM2_BIN="${PM2_BIN:-/www/server/nvm/versions/node/v24.21.0/bin/pm2}" \
+        NODE_BIN="${NODE_BIN:-/www/server/nvm/versions/node/v24.21.0/bin/node}" \
+        'bash -s' <<'ENDSSH'
 
         set -e
 
@@ -437,13 +441,23 @@ deploy:
         echo " PM2"
         echo "========================================"
 
+        PM2_BIN="${PM2_BIN:-/www/server/nvm/versions/node/v24.21.0/bin/pm2}"
+        NODE_BIN="${NODE_BIN:-/www/server/nvm/versions/node/v24.21.0/bin/node}"
+        if [ ! -x "$PM2_BIN" ]; then
+          PM2_BIN="$(command -v pm2 || true)"
+        fi
+        if [ -z "$PM2_BIN" ] || [ ! -x "$PM2_BIN" ]; then
+          echo "ERROR: pm2 tidak ditemukan. Set CI variable PM2_BIN atau pastikan pm2 ada di PATH."
+          exit 1
+        fi
+        echo "PM2: $PM2_BIN"
 
-        if sudo -u www pm2 list | grep -q "Panel-Jurnal-Mengajar"; then
+        if sudo -u www "$PM2_BIN" list | grep -q "Panel-Jurnal-Mengajar"; then
 
           echo "Application already exists."
           echo "Reloading..."
 
-          sudo -u www pm2 reload \
+          sudo -u www "$PM2_BIN" reload \
             "$DEPLOY_PATH/ecosystem.config.js" \
             --env production
 
@@ -452,7 +466,7 @@ deploy:
           echo "Application not found."
           echo "Starting..."
 
-          sudo -u www pm2 start \
+          sudo -u www "$PM2_BIN" start \
             "$DEPLOY_PATH/ecosystem.config.js" \
             --env production
 
@@ -471,7 +485,7 @@ deploy:
         # Uses the server Node (global fetch) so no curl dependency.
         HEALTH_OK=0
         for i in $(seq 1 12); do
-          if sudo -u www node -e "fetch('http://localhost:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
+          if sudo -u www "$NODE_BIN" -e "fetch('http://localhost:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
             HEALTH_OK=1
             break
           fi
@@ -481,7 +495,7 @@ deploy:
 
         if [ "$HEALTH_OK" != "1" ]; then
           echo "ERROR: app did not become healthy on :3000 after reload"
-          sudo -u www pm2 status
+          sudo -u www "$PM2_BIN" status
           exit 1
         fi
 
@@ -489,14 +503,14 @@ deploy:
 
         # Static-asset guard: public/ must actually be served (regression trip
         # for the missing-public incident — homepage can return 200 with broken images).
-        if ! sudo -u www node -e "fetch('http://localhost:3000/favicon.png').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
+        if ! sudo -u www "$NODE_BIN" -e "fetch('http://localhost:3000/favicon.png').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
           echo "ERROR: static asset /favicon.png not served (public/ missing?)"
           exit 1
         fi
 
         echo "Static assets OK"
 
-        sudo -u www pm2 save
+        sudo -u www "$PM2_BIN" save
 
 
         echo ""
@@ -504,7 +518,7 @@ deploy:
         echo " PM2 STATUS"
         echo "========================================"
 
-        sudo -u www pm2 status
+        sudo -u www "$PM2_BIN" status
 
 
         echo ""
