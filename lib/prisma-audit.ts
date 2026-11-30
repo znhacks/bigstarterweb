@@ -1,19 +1,29 @@
-import { PrismaClient } from "@prisma/client";
 import { recordAuditLog } from "@/lib/audit";
 
 /**
  * Membungkus instance PrismaClient dengan extension auditing otomatis.
  * Setiap mutasi data (create, update, delete) akan tercatat ke tabel audit_logs.
  */
-export function withAuditLogging<T extends PrismaClient>(
-  prisma: T,
-  tenantId?: string | null
-) {
+type PrismaLike = {
+  $extends: (extension: any) => any;
+};
+
+export function withAuditLogging<T extends PrismaLike>(prisma: T, tenantId?: string | null) {
   return prisma.$extends({
     name: "auditLoggingExtension",
     query: {
       $allModels: {
-        async $allOperations({ model, operation, args, query }) {
+        async $allOperations({
+          model,
+          operation,
+          args,
+          query
+        }: {
+          model: string;
+          operation: string;
+          args: any;
+          query: (args: any) => Promise<any>;
+        }) {
           const isMutation = [
             "create",
             "update",
