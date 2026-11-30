@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint . --max-warnings 0",
     "db:sync-rbac": "tsx --env-file=.env scripts/sync-rbac.ts",
     "create:user": "tsx --env-file=.env scripts/create-user.ts",
     "worker": "tsx --env-file=.env worker.ts",
@@ -15,8 +15,17 @@
     "jobs:register-schedules": "tsx --env-file=.env scripts/register-schedules.ts",
     "audit:analyze": "tsx --env-file=.env scripts/audit-analyzer.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test \"lib/**/*.test.ts\""
+    "test": "tsx --test \"lib/**/*.test.ts\"",
+    "lint:fix": "eslint . --fix"
   },
+  "trustedDependencies": [
+    "@prisma/client",
+    "@prisma/engines",
+    "prisma",
+    "@swc/core",
+    "unrs-resolver",
+    "@parcel/watcher"
+  ],
   "dependencies": {
     "@base-ui/react": "^1.2.0",
     "@fingerprintjs/fingerprintjs": "^5.2.0",
@@ -137,7 +146,7 @@
     "@types/web-push": "^3.6.4",
     "baseline-browser-mapping": "^2.10.40",
     "eslint": "^9.39.2",
-    "eslint-config-next": "^15.5.9",
+    "eslint-config-next": "^16.3.5",
     "eslint-plugin-better-tailwindcss": "^3.8.0",
     "prettier": "^3.7.4",
     "prettier-plugin-tailwindcss": "^0.6.14",

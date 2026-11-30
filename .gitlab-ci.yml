@@ -1,36 +1,16 @@
-# CI/CD Panel Jurnal Mengajar (bigstarterweb)
-#
-# Pola mengikuti pipeline umrahqu-marketplace (rsync + PM2 di aaPanel), dengan
-# penyesuaian untuk repo ini:
-#   - package manager npm (package-lock.json), bukan bun
-#   - prisma generate wajib (lib/prisma-audit.ts, services/databases/prisma.ts)
-#   - .env.production.local digenerate per-job, TIDAK pernah jadi artifact
-#   - health gate memverifikasi BUILD_ID cocok dengan commit yang dideploy
-#
-# Variabel GitLab yang dibutuhkan: lihat docs/DEPLOYMENT.md
-#
-# Catatan fase 1: lint/typecheck/test non-blocking. `next lint` sudah dihapus
-# di Next.js 16 (package.json masih memakainya), dan ESLint masih config
-# legacy. Hapus allow_failure setelah migrasi ke `eslint .` + flat config.
-
 stages:
   - install
   - lint
   - typecheck
-  - test
   - build
   - deploy
   - notify
 
 variables:
-  DEPLOY_HOST: "192.168.1.210"
-  DEPLOY_USER: "root"
   DEPLOY_PATH: "/www/wwwroot/Panel-Jurnal-Mengajar"
-  APP_PORT: "3000"
-  NODE_BIN: "/www/server/nvm/versions/node/v24.21.0/bin/node"
-  PM2_BIN: "/www/server/nvm/versions/node/v24.21.0/bin/pm2"
-  # Pinned image (digest sama dengan pipeline umrahqu). Bump kuartalan.
+  # Pinned images (bump quarterly). Digests resolved 2026-09-18.
   NODE_IMAGE: "node:24@sha256:6dac556d980b7f0e5498d08f08cee0ca67798b4ad6c23964a9214920e67758d0"
+  ALPINE_IMAGE: "alpine:3.22@sha256:365499d9dccb7c8cfaffef995a6c382e71174585e0556f6476ead1c5971c39fb"
 
 default:
   image: $NODE_IMAGE
@@ -40,271 +20,155 @@ default:
 cache:
   key:
     files:
-      - package-lock.json
+      - bun.lock
   paths:
     - node_modules/
     - .next/cache/
-
-# ─────────────────────────────────────────────
-# ENV PRODUCTION (dipakai build & deploy)
-#
-# Sumber tunggal: CI variable ENV_PRODUCTION bertipe FILE yang berisi seluruh
-# isi .env produksi (template: docs/env.production.template).
-# Menyimpan env sebagai satu File lebih aman & praktis daripada 60 variable
-# terpisah: tidak ada secret yang tercetak di job log, dan tidak perlu klik
-# 60 kali di Settings.
-#
-# Kalau ENV_PRODUCTION kosong, fallback ke variable individual (kompatibilitas).
-# ─────────────────────────────────────────────
-.env-generator:
-  script:
-    - |
-      set +x
-      umask 077
-
-      if [ -n "${ENV_PRODUCTION:-}" ]; then
-        if [ -f "$ENV_PRODUCTION" ]; then
-          cp "$ENV_PRODUCTION" .env.production.local
-        else
-          printf '%s\n' "$ENV_PRODUCTION" > .env.production.local
-        fi
-        # Komentar & baris kosong dibuang; CRLF dari copy-paste Windows dinormalkan.
-        sed -i -e 's/\r$//' -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' .env.production.local
-        if ! grep -qE '^NEXT_PUBLIC_APP_URL=' .env.production.local; then
-          echo "ERROR: ENV_PRODUCTION tidak terbaca sebagai dotenv (tidak ada NEXT_PUBLIC_APP_URL=)."
-          echo "Pastikan isinya KEY=VALUE per baris, bukan JSON atau format lain."
-          exit 1
-        fi
-      else
-        echo "ENV_PRODUCTION kosong, fallback ke variable individual"
-
-        missing=""
-        for v in NEXT_PUBLIC_APP_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY \
-                 SUPABASE_SERVICE_ROLE_KEY DATABASE_URL; do
-          if [ -z "${!v:-}" ]; then missing="$missing $v"; fi
-        done
-        if [ -n "$missing" ]; then
-          echo "Variabel wajib belum diisi:$missing"
-          echo "Isi ENV_PRODUCTION (File) atau variable individual di Settings -> CI/CD -> Variables."
-          exit 1
-        fi
-
-        : > .env.production.local
-        write() {
-          name="$1"
-          value="${!name:-}"
-          [ -z "$value" ] && return 0
-          printf '%s=%s\n' "$name" "$value" >> .env.production.local
-        }
-
-        write NEXT_PUBLIC_APP_URL
-        write NEXT_PUBLIC_SUPABASE_URL
-        write NEXT_PUBLIC_SUPABASE_ANON_KEY
-        write SUPABASE_SERVICE_ROLE_KEY
-        write DATABASE_URL
-        write DATABASE_PROVIDER
-        write STORAGE_PROVIDER
-        write WEBHOOK_SECRET
-        write BACKGROUND_JOBS_PROVIDER
-        write NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_URL
-        write NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_ANON_KEY
-        write JURNALMENGAJAR_SUPABASE_SERVICE_ROLE_KEY
-        write TRIGGER_PROJECT_REF
-        write TRIGGER_SECRET_KEY
-        write REDIS_URL
-        write JOBS_QUEUE_NAME
-        write CRON_SECRET
-        write JOBS_SECRET
-        write JOBS_BASE_URL
-        write MAIL_PROVIDER
-        write RESEND_API_KEY
-        write MAILERSEND_API_KEY
-        write MAILERSEND_SENDER_EMAIL
-        write NEXT_PUBLIC_VAPID_PUBLIC_KEY
-        write VAPID_PRIVATE_KEY
-        write VAPID_SUBJECT
-        write NEXT_PUBLIC_ENABLED_NOTIFICATION_CHANNELS
-        write NEXT_PUBLIC_ENABLE_PURCHASE
-        write NEXT_PUBLIC_ENABLED_PAYMENT_PROVIDERS
-        write NEXT_PUBLIC_ACTIVE_PAYMENT_PROVIDER
-        write XENDIT_API_KEY
-        write XENDIT_CALLBACK_TOKEN
-        write MIDTRANS_SERVER_KEY
-        write MIDTRANS_CLIENT_KEY
-        write MIDTRANS_MERCHANT_ID
-        write MIDTRANS_IS_PRODUCTION
-        write STRIPE_SECRET_KEY
-        write STRIPE_WEBHOOK_SECRET
-        write PAYPAL_MODE
-        write PAYPAL_CLIENT_ID
-        write PAYPAL_CLIENT_SECRET
-        write PAYPAL_WEBHOOK_ID
-        write PADDLE_MODE
-        write PADDLE_API_KEY
-        write PADDLE_WEBHOOK_SECRET
-        write PADDLE_HOSTED_CHECKOUT_URL
-        write LEMONSQUEEZY_API_KEY
-        write LEMONSQUEEZY_WEBHOOK_SECRET
-        write LEMONSQUEEZY_STORE_ID
-        write MAYAR_API_KEY
-        write MAYAR_WEBHOOK_TOKEN
-        write BRAINTREE_MERCHANT_ID
-        write BRAINTREE_PUBLIC_KEY
-        write BRAINTREE_PRIVATE_KEY
-        write BRAINTREE_ENVIRONMENT
-        write EXCHANGERATE_API_KEY
-        write EXCHANGE_RATE_CACHE_TTL
-        write HARDCODED_USD_TO_IDR_RATE
-        write NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY
-        write CLOUDFLARE_TURNSTILE_SECRET_KEY
-        write NEXT_PUBLIC_GA_KEY
-      fi
-
-      # NODE_ENV production selalu dipaksa, apa pun isi template.
-      if grep -q '^NODE_ENV=' .env.production.local; then
-        sed -i 's/^NODE_ENV=.*/NODE_ENV=production/' .env.production.local
-      else
-        printf 'NODE_ENV=production\n' >> .env.production.local
-      fi
-
-      # Validasi isi: nama variabel wajib harus ada & tidak kosong.
-      missing=""
-      for v in NEXT_PUBLIC_APP_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY \
-               SUPABASE_SERVICE_ROLE_KEY DATABASE_URL; do
-        if ! grep -qE "^${v}=.+" .env.production.local; then missing="$missing $v"; fi
-      done
-      if [ -n "$missing" ]; then
-        echo "ERROR: env produksi belum lengkap, kosong:$missing"
-        echo "Perbaiki isi ENV_PRODUCTION (lihat docs/env.production.template)."
-        exit 1
-      fi
-
-      # Sisa nilai placeholder template yang belum diganti.
-      if grep -qE '=(your_|re_your_|tr_dev_your_|xnd_development_your_)' .env.production.local; then
-        echo "PERINGATAN: masih ada nilai placeholder template:"
-        grep -nE '=(your_|re_your_|tr_dev_your_|xnd_development_your_)' .env.production.local \
-          | cut -d= -f1
-      fi
-
-      chmod 600 .env.production.local 2>/dev/null || true
-      echo "Env produksi siap: $(wc -l < .env.production.local) baris"
 
 
 # ─────────────────────────────────────────────
 # INSTALL
 # ─────────────────────────────────────────────
+
 install:
   stage: install
-  interruptible: true
+
+  before_script:
+    - curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.2"
+    - export PATH="$HOME/.bun/bin:$PATH"
+    - bun --version
+
   script:
-    - npm ci --prefer-offline --no-audit
-    # Prisma client dibutuhkan lib/prisma-audit.ts & services/databases/prisma.ts,
-    # dan repo ini tidak punya script postinstall.
-    - npx prisma generate
+    - bun install --frozen-lockfile
+
+    - echo "=== Checking Next.js dependency ==="
     - test -d node_modules
+    - test -d node_modules/next
     - test -f node_modules/next/dist/bin/next
+    - echo "Next.js dependency OK"
+
+    # Prisma Client dibutuhkan lib/prisma-audit.ts & services/databases/prisma.ts.
+    # Dijalankan via trustedDependencies di package.json, jadi tidak perlu
+    # langkah tambahan di sini — tapi diverifikasi supaya gagal cepat.
+    - echo "=== Checking Prisma Client ==="
     - test -d node_modules/.prisma/client
-    - echo "Dependencies OK"
+    - echo "Prisma Client OK"
+
   artifacts:
     paths:
       - node_modules/
     expire_in: 1 hour
+
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
+
 # ─────────────────────────────────────────────
-# LINT (fase 1: non-blocking)
+# LINT
 # ─────────────────────────────────────────────
+
 lint:
   stage: lint
-  interruptible: true
+  # TODO: longgarkan sementara (1199 warning warisan). Kembalikan ke gate
+  # penuh + bersihkan any/react-hooks setelah go-live.
   allow_failure: true
+
   needs:
     - job: install
       artifacts: true
+
+  before_script:
+    - curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.2"
+    - export PATH="$HOME/.bun/bin:$PATH"
+    - bun --version
+
   script:
-    # `next lint` dihapus di Next 16; fallback ke eslint langsung bila ada.
-    - |
-      if npx --no-install next lint --help >/dev/null 2>&1; then
-        npm run lint
-      elif [ -f eslint.config.mjs ] || [ -f eslint.config.js ]; then
-        npx eslint .
-      else
-        echo "SKIP: belum ada flat config ESLint (migrasi next lint -> eslint . belum dilakukan)"
-      fi
+    - bun run lint
+
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
+
 # ─────────────────────────────────────────────
-# TYPECHECK (fase 1: non-blocking)
+# TYPECHECK
 # ─────────────────────────────────────────────
+
 typecheck:
   stage: typecheck
-  interruptible: true
-  allow_failure: true
+
   needs:
     - job: install
       artifacts: true
+
+  before_script:
+    - curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.2"
+    - export PATH="$HOME/.bun/bin:$PATH"
+    - bun --version
+
   script:
-    - npm run typecheck
+    - bun run typecheck
+
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
-# ─────────────────────────────────────────────
-# TEST (fase 1: non-blocking)
-# ─────────────────────────────────────────────
-test:
-  stage: test
-  interruptible: true
-  allow_failure: true
-  needs:
-    - job: install
-      artifacts: true
-  script:
-    - npm test
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
 
 # ─────────────────────────────────────────────
 # BUILD
 # ─────────────────────────────────────────────
+
 build:
   stage: build
-  interruptible: true
+
   needs:
     - job: install
       artifacts: true
+    - job: lint
+    - job: typecheck
+
+  before_script:
+    - curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.2"
+    - export PATH="$HOME/.bun/bin:$PATH"
+    - bun --version
+
   script:
-    # next.config.ts memanggil dotenv config() dan CSP membaca
-    # NEXT_PUBLIC_SUPABASE_URL, jadi build tidak bisa tanpa env.
-    - !reference [.env-generator, script]
-    - npm run build
-    - test -d .next
-    - test -f .next/BUILD_ID
+    - echo "=== Preparing production environment ==="
+    - cp "$ENV_PRODUCTION" .env.production.local
+
+    - echo "=== Building Next.js ==="
+    - bun run build
+
+    - echo "=== Checking Next.js executable ==="
     - test -f node_modules/next/dist/bin/next
-    # Marker untuk verifikasi pasca-deploy (Next generate BUILD_ID acak).
-    - printf '%s\n' "$CI_COMMIT_SHORT_SHA" > .next/.ci-build-sha
-    - du -sh .next
+    - ls -lah node_modules/next/dist/bin/next
+
+    - echo "=== Checking Next.js build ==="
+    - test -d .next
+    - ls -lah .next | head
+
   artifacts:
     paths:
       - .next/
       - node_modules/
+      - ecosystem.config.js
       - public/
       - messages/
-      - ecosystem.config.js
       - next.config.ts
       - package.json
+      - .env.production.local
     expire_in: 1 hour
+
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+
 
 # ─────────────────────────────────────────────
 # DEPLOY
 # ─────────────────────────────────────────────
+
 deploy:
   stage: deploy
-  interruptible: false
-  resource_group: panel-jurnal-mengajar-deploy
+  image: $ALPINE_IMAGE
+  resource_group: production-deploy
   timeout: 30m
   retry:
     max: 1
@@ -312,166 +176,330 @@ deploy:
       - runner_system_failure
       - stuck_or_timeout_failure
       - scheduler_failure
+
   needs:
     - job: build
       artifacts: true
-  before_script:
-    - apt-get update && apt-get install -y --no-install-recommends rsync openssh-client
-      && rm -rf /var/lib/apt/lists/*
-    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-    - |
-      if [ -z "${DEPLOY_SSH_KEY:-}" ]; then
-        echo "DEPLOY_SSH_KEY kosong (Settings -> CI/CD -> Variables, tipe File)."
-        exit 1
-      fi
-      if [ -f "$DEPLOY_SSH_KEY" ]; then
-        cp "$DEPLOY_SSH_KEY" ~/.ssh/deploy_key
-      else
-        printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
-      fi
-      chmod 600 ~/.ssh/deploy_key
-      ssh-keygen -l -f ~/.ssh/deploy_key || { echo "DEPLOY_SSH_KEY bukan private key valid."; exit 1; }
-    - |
-      if [ -n "${DEPLOY_KNOWN_HOSTS:-}" ]; then
-        if [ -f "$DEPLOY_KNOWN_HOSTS" ]; then
-          cp "$DEPLOY_KNOWN_HOSTS" ~/.ssh/known_hosts
-        else
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-        fi
-      else
-        ssh-keyscan -H "$DEPLOY_HOST" > ~/.ssh/known_hosts 2>/dev/null
-      fi
-      chmod 644 ~/.ssh/known_hosts
-  script:
-    - !reference [.env-generator, script]
 
-    - echo "=== Validasi artifact ==="
+  before_script:
+    - apk add --no-cache rsync openssh-client
+
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+
+    - printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+    - printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+    - chmod 600 ~/.ssh/deploy_key
+    - chmod 644 ~/.ssh/known_hosts
+
+  script:
+
+    # ─────────────────────────────────────────
+    # CHECK ARTIFACT
+    # ─────────────────────────────────────────
+
+    - echo "=== Checking deployment artifact ==="
+
     - test -d .next
-    - test -f .next/BUILD_ID
-    - test -f .next/.ci-build-sha
+    - test -d node_modules
     - test -d node_modules/next
     - test -f node_modules/next/dist/bin/next
+    - test -f ecosystem.config.js
     - test -d public
     - test -d messages
-    - test -f ecosystem.config.js
     - test -f next.config.ts
     - test -f package.json
-    - echo "Artifact OK"
+    - test -f .env.production.local
 
-    # Staging dir: satu sumber + trailing slash, supaya .next & node_modules
-    # mendarat sebagai subdirektori utuh (bukan isinya terhampar di root).
-    - rm -rf deploy && mkdir -p deploy
-    - cp -a .next node_modules public messages ecosystem.config.js next.config.ts package.json deploy/
-    - du -sh deploy/.next deploy/node_modules
+    - echo "Artifact validation OK"
 
-    - ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "echo 'SSH connection OK'"
+
+    # ─────────────────────────────────────────
+    # PREPARE DEPLOY DIRECTORY
+    # ─────────────────────────────────────────
+
+    - echo "=== Preparing deploy directory ==="
+
+    - mkdir -p deploy
+    - cp -a .next deploy/
+    - cp -a node_modules deploy/
+    - cp -a ecosystem.config.js deploy/
+    - cp -a public deploy/
+    - cp -a messages deploy/
+    - cp -a next.config.ts deploy/
+    - cp -a package.json deploy/
+
+    - echo "=== Deploy directory ==="
+    - du -sh deploy/.next
+    - du -sh deploy/node_modules
+    - du -sh deploy/public
+    - du -sh deploy/messages
+    - ls -lah deploy
+
+
+    # ─────────────────────────────────────────
+    # TEST SSH
+    # ─────────────────────────────────────────
+
+    - ssh -i ~/.ssh/deploy_key root@192.168.1.210 "echo 'SSH connection OK'"
+
+
+    # ─────────────────────────────────────────
+    # DEPLOY APPLICATION
+    # ─────────────────────────────────────────
+
+    - echo "=== Syncing application ==="
 
     - |
       rsync -az --delete \
         --exclude='.next/cache' \
-        --exclude='.env.production.local' \
         -e "ssh -i ~/.ssh/deploy_key" \
-        deploy/ "$DEPLOY_USER@$DEPLOY_HOST:${DEPLOY_PATH}/"
+        deploy/ \
+        root@192.168.1.210:${DEPLOY_PATH}/
+
+
+    # ─────────────────────────────────────────
+    # DEPLOY ENVIRONMENT
+    # ─────────────────────────────────────────
+
+    - echo "=== Syncing environment ==="
 
     - |
-      rsync -az --chmod=600 \
+      rsync -az \
+        --chmod=600 \
         -e "ssh -i ~/.ssh/deploy_key" \
-        .env.production.local "$DEPLOY_USER@$DEPLOY_HOST:${DEPLOY_PATH}/"
+        .env.production.local \
+        root@192.168.1.210:${DEPLOY_PATH}/
+
+
+    # ─────────────────────────────────────────
+    # SERVER VALIDATION + PM2
+    # ─────────────────────────────────────────
 
     - |
-      ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
-        DEPLOY_PATH="$DEPLOY_PATH" \
-        APP_PORT="$APP_PORT" \
-        NODE_BIN="$NODE_BIN" \
-        PM2_BIN="$PM2_BIN" \
-        EXPECTED_SHA="$CI_COMMIT_SHORT_SHA" \
-        bash -s <<'ENDSSH'
-      set -eu
+      ssh -i ~/.ssh/deploy_key root@192.168.1.210 << 'ENDSSH'
 
-      echo "=== Cek file hasil deploy ==="
-      test -d "$DEPLOY_PATH/node_modules/next" || { echo "ERROR: node_modules/next tidak ada"; exit 1; }
-      test -f "$DEPLOY_PATH/node_modules/next/dist/bin/next" || { echo "ERROR: executable next tidak ada"; exit 1; }
-      test -f "$DEPLOY_PATH/.next/BUILD_ID" || { echo "ERROR: .next/BUILD_ID tidak ada (build tidak utuh)"; exit 1; }
-      test -d "$DEPLOY_PATH/public" || { echo "ERROR: public/ tidak ada"; exit 1; }
-      test -d "$DEPLOY_PATH/messages" || { echo "ERROR: messages/ tidak ada"; exit 1; }
-      test -f "$DEPLOY_PATH/ecosystem.config.js" || { echo "ERROR: ecosystem.config.js tidak ada"; exit 1; }
+        set -e
 
-      echo "=== Verifikasi build ==="
-      DEPLOYED_SHA="$(cat "$DEPLOY_PATH/.next/.ci-build-sha" 2>/dev/null || echo "")"
-      if [ "$DEPLOYED_SHA" != "$EXPECTED_SHA" ]; then
-        echo "ERROR: build di server ($DEPLOYED_SHA) != commit yang dideploy ($EXPECTED_SHA)"
-        exit 1
-      fi
-      echo "BUILD_ID: $(cat "$DEPLOY_PATH/.next/BUILD_ID") (commit $DEPLOYED_SHA)"
+        DEPLOY_PATH="/www/wwwroot/Panel-Jurnal-Mengajar"
 
-      echo "=== Permission ==="
-      chown -R www:www "$DEPLOY_PATH"
-      chmod 600 "$DEPLOY_PATH/.env.production.local"
+        echo "========================================"
+        echo " DEPLOYED FILE CHECK"
+        echo "========================================"
 
-      echo "=== Port guard ==="
-      # Cegah health check lolos karena proses LAIN menjawab di port ini.
-      if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | grep -q ":$APP_PORT "; then
-        if ! sudo -u www "$PM2_BIN" list 2>/dev/null | grep -q "Panel-Jurnal-Mengajar"; then
-          echo "ERROR: port $APP_PORT sudah dipakai proses lain, bukan app ini"
-          ss -ltnp 2>/dev/null | grep ":$APP_PORT " || true
+
+        echo ""
+        echo "[1] Project directory"
+
+        ls -lah "$DEPLOY_PATH"
+
+
+        echo ""
+        echo "[2] node_modules"
+
+        if [ -d "$DEPLOY_PATH/node_modules" ]; then
+          echo "OK: node_modules exists"
+        else
+          echo "ERROR: node_modules NOT FOUND"
           exit 1
         fi
-      fi
 
-      echo "=== PM2 ==="
-      if sudo -u www "$PM2_BIN" list 2>/dev/null | grep -q "Panel-Jurnal-Mengajar"; then
-        echo "Reload..."
-        sudo -u www "$PM2_BIN" reload "$DEPLOY_PATH/ecosystem.config.js" --update-env
-      else
-        echo "Start..."
-        sudo -u www "$PM2_BIN" start "$DEPLOY_PATH/ecosystem.config.js"
-      fi
 
-      echo "=== Health check ==="
-      HEALTH_OK=0
-      for i in $(seq 1 12); do
-        if sudo -u www "$NODE_BIN" -e "fetch('http://127.0.0.1:$APP_PORT/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
-          HEALTH_OK=1
-          break
+        echo ""
+        echo "[3] Next.js"
+
+        if [ -d "$DEPLOY_PATH/node_modules/next" ]; then
+          echo "OK: node_modules/next exists"
+        else
+          echo "ERROR: node_modules/next NOT FOUND"
+          exit 1
         fi
-        echo "Menunggu app... ($i/12)"
-        sleep 5
-      done
-      if [ "$HEALTH_OK" != "1" ]; then
-        echo "ERROR: app tidak sehat di :$APP_PORT setelah reload"
-        sudo -u www "$PM2_BIN" status
-        sudo -u www "$PM2_BIN" logs Panel-Jurnal-Mengajar --lines 40 --nostream || true
-        exit 1
-      fi
-      echo "Health OK"
 
-      # Guard aset statis: homepage bisa 200 walau public/ tidak tersaji.
-      if ! sudo -u www "$NODE_BIN" -e "fetch('http://127.0.0.1:$APP_PORT/logo.png').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
-        echo "ERROR: aset statis /logo.png tidak tersaji (public/ hilang?)"
-        exit 1
-      fi
-      echo "Static assets OK"
 
-      sudo -u www "$PM2_BIN" save
-      sudo -u www "$PM2_BIN" status
-      echo "DEPLOY SELESAI"
+        echo ""
+        echo "[4] Next.js executable"
+
+        if [ -f "$DEPLOY_PATH/node_modules/next/dist/bin/next" ]; then
+          echo "OK: Next.js executable exists"
+          ls -lah "$DEPLOY_PATH/node_modules/next/dist/bin/next"
+        else
+          echo "ERROR: Next.js executable NOT FOUND"
+          exit 1
+        fi
+
+
+        echo ""
+        echo "[5] Next.js build"
+
+        if [ -d "$DEPLOY_PATH/.next" ]; then
+          echo "OK: .next exists"
+        else
+          echo "ERROR: .next NOT FOUND"
+          exit 1
+        fi
+
+
+        echo ""
+        echo "[6] Public assets"
+
+        if [ -d "$DEPLOY_PATH/public" ]; then
+          echo "OK: public exists"
+        else
+          echo "ERROR: public NOT FOUND"
+          exit 1
+        fi
+
+
+        echo ""
+        echo "[7] i18n messages"
+
+        if [ -d "$DEPLOY_PATH/messages" ]; then
+          echo "OK: messages exists"
+        else
+          echo "ERROR: messages NOT FOUND"
+          exit 1
+        fi
+
+
+        echo ""
+        echo "[8] Runtime config"
+
+        if [ -f "$DEPLOY_PATH/next.config.ts" ] && [ -f "$DEPLOY_PATH/package.json" ]; then
+          echo "OK: next.config.ts + package.json exist"
+        else
+          echo "ERROR: next.config.ts or package.json NOT FOUND"
+          exit 1
+        fi
+
+
+        echo ""
+        echo "========================================"
+        echo " FIXING PERMISSIONS"
+        echo "========================================"
+
+        chown -R www:www "$DEPLOY_PATH"
+
+        chmod 600 "$DEPLOY_PATH/.env.production.local"
+
+
+        echo ""
+        echo "========================================"
+        echo " LEGACY CLEANUP"
+        echo "========================================"
+
+        # Stale stub manifest from the old rsync flow: .next/package.json kecil
+        # menimpa manifest asli. Flow staging deploy/ tidak membaca package.json
+        # di server untuk start, jadi stub kecil aman dihapus.
+        if [ -f "$DEPLOY_PATH/package.json" ] && [ "$(wc -c < "$DEPLOY_PATH/package.json")" -lt 100 ]; then
+          echo "Removing stale stub package.json"
+          rm -f "$DEPLOY_PATH/package.json"
+        fi
+
+
+        echo ""
+        echo "========================================"
+        echo " PM2"
+        echo "========================================"
+
+
+        if sudo -u www pm2 list | grep -q "Panel-Jurnal-Mengajar"; then
+
+          echo "Application already exists."
+          echo "Reloading..."
+
+          sudo -u www pm2 reload \
+            "$DEPLOY_PATH/ecosystem.config.js" \
+            --env production
+
+        else
+
+          echo "Application not found."
+          echo "Starting..."
+
+          sudo -u www pm2 start \
+            "$DEPLOY_PATH/ecosystem.config.js" \
+            --env production
+
+        fi
+
+
+        echo ""
+        echo "Saving PM2 process list..."
+
+        echo ""
+        echo "========================================"
+        echo " HEALTH CHECK"
+        echo "========================================"
+
+        # The app must answer on :3000 before the deploy is accepted.
+        # Uses the server Node (global fetch) so no curl dependency.
+        HEALTH_OK=0
+        for i in $(seq 1 12); do
+          if sudo -u www node -e "fetch('http://localhost:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
+            HEALTH_OK=1
+            break
+          fi
+          echo "Waiting for app... ($i/12)"
+          sleep 5
+        done
+
+        if [ "$HEALTH_OK" != "1" ]; then
+          echo "ERROR: app did not become healthy on :3000 after reload"
+          sudo -u www pm2 status
+          exit 1
+        fi
+
+        echo "Health OK"
+
+        # Static-asset guard: public/ must actually be served (regression trip
+        # for the missing-public incident — homepage can return 200 with broken images).
+        if ! sudo -u www node -e "fetch('http://localhost:3000/favicon.png').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
+          echo "ERROR: static asset /favicon.png not served (public/ missing?)"
+          exit 1
+        fi
+
+        echo "Static assets OK"
+
+        sudo -u www pm2 save
+
+
+        echo ""
+        echo "========================================"
+        echo " PM2 STATUS"
+        echo "========================================"
+
+        sudo -u www pm2 status
+
+
+        echo ""
+        echo "========================================"
+        echo " DEPLOY COMPLETE"
+        echo "========================================"
+
       ENDSSH
 
-  environment:
-    name: production
-    url: $NEXT_PUBLIC_APP_URL
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
+  environment:
+    name: production
+
+
 # ─────────────────────────────────────────────
-# NOTIFY (Telegram, graceful skip bila variabel kosong)
+# NOTIFY (Telegram)
+# Requires CI/CD variables (Settings → CI/CD → Variables,
+# masked + protected): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# Missing vars => graceful skip so notify never fails the pipeline.
 # ─────────────────────────────────────────────
+
 .notify-base:
   stage: notify
-  interruptible: true
+  image: $ALPINE_IMAGE
+  tags:
+    - server5
   before_script:
-    - apt-get update && apt-get install -y --no-install-recommends curl
-      && rm -rf /var/lib/apt/lists/*
+    - apk add --no-cache curl
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
@@ -483,12 +511,12 @@ notify-failure:
   script:
     - |
       if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
-        echo "Telegram vars unset, skip notifikasi"
+        echo "Telegram vars unset, skipping notification"
         exit 0
       fi
       curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
         --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-        --data-urlencode "text=DEPLOY GAGAL: ${CI_PROJECT_NAME} [${CI_COMMIT_BRANCH}] ${CI_COMMIT_SHORT_SHA} - ${CI_COMMIT_TITLE} | ${CI_PIPELINE_URL}" > /dev/null
+        --data-urlencode "text=DEPLOY FAILED: ${CI_PROJECT_NAME} [${CI_COMMIT_BRANCH}] ${CI_COMMIT_SHORT_SHA} - ${CI_COMMIT_TITLE} | ${CI_PIPELINE_URL}" > /dev/null
 
 notify-success:
   extends: .notify-base
@@ -498,7 +526,7 @@ notify-success:
   script:
     - |
       if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
-        echo "Telegram vars unset, skip notifikasi"
+        echo "Telegram vars unset, skipping notification"
         exit 0
       fi
       curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \

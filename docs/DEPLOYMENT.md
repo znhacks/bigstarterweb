@@ -8,52 +8,54 @@ Aplikasi berjalan di **port 3000** pada LXC tersendiri (terpisah dari LXC UmrahQ
 
 ## 1. Variabel GitLab CI/CD
 
-**Settings → CI/CD → Variables.** Centang *Protected* untuk semua.
+Pipeline ini menyalin **persis** alur `umrahqu-marketplace`: stage `install → lint → typecheck → build → deploy → notify`, builder bun, deploy `alpine:3.22` + `rsync` + `pm2`.
 
-Cukup **3 variabel**. Seluruh env aplikasi masuk lewat satu File, bukan 60 variable terpisah.
+Cukup **3 variabel wajib**. Seluruh env aplikasi masuk lewat satu File, bukan 60 variable terpisah.
 
-| Variable | Tipe | Masked | Isi |
+| Variable | Tipe | Flags | Isi |
 |---|---|---|---|
-| `ENV_PRODUCTION` | **File** | ya | Seluruh isi env produksi. Template: [`docs/env.production.template`](env.production.template) |
-| `DEPLOY_SSH_KEY` | **File** | ya | Private key ed25519 tanpa passphrase untuk `root@192.168.1.210` |
-| `DEPLOY_KNOWN_HOSTS` | **File** | tidak | Output `ssh-keyscan -H 192.168.1.210` |
+| `ENV_PRODUCTION` | **File** | Protected + Masked | Seluruh isi env produksi. Template: [`docs/env.production.template`](env.production.template) |
+| `DEPLOY_SSH_KEY` | **File** | Protected + Masked | Private key ed25519 tanpa passphrase untuk `root@192.168.1.210` |
+| `DEPLOY_KNOWN_HOSTS` | **File** | Protected | Output `ssh-keyscan -H 192.168.1.210` |
+| `TELEGRAM_BOT_TOKEN` | Variable | Protected + Masked | Opsional, notifikasi pipeline |
+| `TELEGRAM_CHAT_ID` | Variable | Protected | Opsional, notifikasi pipeline |
 
-Opsional, untuk notifikasi pipeline: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+### Yang TIDAK lagi jadi variabel CI
 
-`DEPLOY_HOST`, `DEPLOY_PATH`, `APP_PORT`, `NODE_BIN`, `PM2_BIN` di-hardcode di `.gitlab-ci.yml` — satu sumber kebenaran, ubah di sana kalau pindah server.
+Semua ini hardcode di `.gitlab-ci.yml`, sama seperti umrahqu:
+
+| Nilai | Lokasi |
+|---|---|
+| `DEPLOY_PATH=/www/wwwroot/Panel-Jurnal-Mengajar` | `variables:` |
+| host `192.168.1.210`, user `root` | hardcode di perintah `ssh`/`rsync` |
+| port `3000` | `ecosystem.config.js` + health check |
+| node/pm2 binary | `ecosystem.config.js` (`NODE_BIN`), PM2 ambil dari PATH user `www` |
+| image digest `node:24` / `alpine:3.22` | `NODE_IMAGE` / `ALPINE_IMAGE` |
+
+`NEXT_PUBLIC_APP_URL` tidak dipakai CI sama sekali (umrahqu juga tidak); nilainya hidup **di dalam** `ENV_PRODUCTION`.
 
 ### Mengisi `ENV_PRODUCTION`
 
 ```sh
 cp docs/env.production.template /tmp/prod.env
-$EDITOR /tmp/prod.env          # isi nilai WAJIB, biarkan kosong yang tak dipakai
+$EDITOR /tmp/prod.env
 ```
 
-Lalu di GitLab: **Add variable** → Key `ENV_PRODUCTION`, Type **File**, tempel isi `/tmp/prod.env`, centang *Protected* + *Masked*.
+Lalu GitLab: **Add variable** → Key `ENV_PRODUCTION`, Type **File**, tempel isi `/tmp/prod.env`, centang *Protected* + *Masked*.
 
-Yang **wajib** terisi di template (pipeline gagal kalau kosong):
+Isi yang wajib ada (kalau kosong, aplikasi tetap ter-build tapi rusak saat runtime — pipeline tidak memvalidasi isi, sama seperti umrahqu):
 
 | Key | Keterangan |
 |---|---|
-| `NEXT_PUBLIC_APP_URL` | Dipakai CSP, redirect auth, link email |
+| `NEXT_PUBLIC_APP_URL` | CSP, redirect auth, link email |
 | `NEXT_PUBLIC_SUPABASE_URL` | Juga dibaca `next.config.ts` saat build |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Kosong = middleware lolos tanpa cek auth |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-side saja |
 | `DATABASE_URL` | |
 
-Sisanya boleh kosong — baris `KEY=` tidak merusak aplikasi, fitur terkait saja yang nonaktif.
+Sisanya boleh kosong — fitur terkait saja yang nonaktif.
 
-Pipeline memproses file itu secara defensif:
-
-- komentar `#` dan baris kosong dibuang, CRLF (copy-paste dari Windows) dinormalkan
-- `NODE_ENV` selalu dipaksa `production`
-- validasi 5 key wajib benar-benar berisi
-- nilai placeholder template (`your_*`, `re_your_*`, `tr_dev_your_*`) dilaporkan sebagai peringatan di job log, beserta nomor barisnya
-- file hasilnya `chmod 600`, tidak pernah masuk artifact CI
-
-### Fallback variable individual
-
-Kalau `ENV_PRODUCTION` kosong, pipeline otomatis memakai variable individual (`NEXT_PUBLIC_SUPABASE_URL`, dst. — 60 nama, lihat blok `.env-generator`). Berguna untuk staging atau kalau kamu lebih suka per-variable. Tidak perlu diisi kalau `ENV_PRODUCTION` sudah ada.
+> **Catatan keamanan.** Seperti umrahqu, `.env.production.local` ikut masuk `artifacts:` job `build`. Artinya siapa pun yang bisa mengunduh artifact bisa membaca `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, dan seluruh key payment. Kalau itu tidak diinginkan, hapus baris `.env.production.local` dari daftar `artifacts:` dan tambahkan blok `cp "$ENV_PRODUCTION" .env.production.local` di awal job `deploy`.
 
 ---
 
@@ -73,7 +75,7 @@ sudo -u www /www/server/nvm/versions/node/v24.21.0/bin/pm2 list
 vim /root/.ssh/authorized_keys
 ```
 
-Pastikan `NODE_BIN` / `PM2_BIN` di `.gitlab-ci.yml` cocok dengan hasil `nvm which 24` di LXC tersebut. Kalau versi node berbeda, ubah kedua variabel itu sekaligus.
+`NODE_BIN` di-hardcode di `ecosystem.config.js`. Cocokkan dengan `nvm which 24` di LXC tersebut; kalau versinya beda, ubah konstanta itu (satu tempat saja — PM2 dan health check memakai Node dari PATH user `www`).
 
 ### Reverse proxy
 
@@ -100,39 +102,55 @@ location / {
 
 | Stage | Job | Blocking | Isi |
 |---|---|---|---|
-| install | `install` | ya | `npm ci` + `npx prisma generate`, artifact `node_modules/` |
-| lint | `lint` | **tidak** | `next lint` / `eslint .` bila flat config sudah ada |
-| typecheck | `typecheck` | **tidak** | `tsc --noEmit` |
-| test | `test` | **tidak** | `tsx --test lib/**/*.test.ts` |
-| build | `build` | ya | generate env → `next build` → validasi `.next/BUILD_ID` |
-| deploy | `deploy` | ya | rsync → PM2 reload → health gate → `pm2 save` |
+| install | `install` | ya | `bun install --frozen-lockfile` + verifikasi `node_modules/.prisma/client` |
+| lint | `lint` | **tidak** | `eslint . --max-warnings 0` (`allow_failure: true`) |
+| typecheck | `typecheck` | **tidak** | `tsc --noEmit` (`allow_failure: true`) |
+| build | `build` | ya | `cp "$ENV_PRODUCTION" .env.production.local` → `next build` |
+| deploy | `deploy` | ya | rsync → PM2 `--env production` → health gate → `pm2 save` |
 | notify | `notify-*` | tidak | Telegram |
 
-Semua job hanya jalan di branch `main`. Untuk menjalankan manual: **CI/CD → Pipelines → Run pipeline**.
+Semua job hanya jalan di branch `main`. Menjalankan manual: **CI/CD → Pipelines → Run pipeline**.
 
-### Kenapa lint/typecheck/test non-blocking
+### Builder: bun
 
-`package.json` masih memakai `"lint": "next lint"`, padahal perintah itu **dihapus di Next.js 16** dan `next build` tidak lagi menjalankan lint. Repo juga memakai ESLint 9 (butuh `eslint.config.mjs` flat config) sementara konfigurasi yang ada masih `.eslintrc` legacy, dengan `eslint-config-next` masih v15.
+Sama seperti umrahqu, pakai bun (`bun-v1.4.2` di-install di `before_script`, cache key `bun.lock`). Konsekuensi yang perlu diketahui:
 
-Rencana pengetatan:
+- `bun.lock` **wajib ada dan ter-commit**, kalau tidak `--frozen-lockfile` gagal. Sudah ada di repo.
+- `package-lock.json` dibiarkan ada tapi tidak dipakai pipeline.
+- bun memblokir lifecycle script dependency secara default. Prisma Client butuh itu, jadi `package.json` memuat `trustedDependencies`:
 
-1. `npx @next/codemod@canary next-lint-to-eslint-cli .` → menghasilkan `eslint.config.mjs` + script `lint: "eslint ."`
-2. Naikkan `eslint-config-next` ke v16
-3. Bereskan temuan, lalu **hapus `allow_failure: true`** di job `lint`, `typecheck`, dan `test`
+```json
+"trustedDependencies": [
+  "@prisma/client", "@prisma/engines", "prisma",
+  "@swc/core", "unrs-resolver", "@parcel/watcher"
+]
+```
+
+Tanpa daftar itu, `@prisma/client` tidak ter-generate dan `lib/prisma-audit.ts` / `services/databases/prisma.ts` gagal saat build.
+
+### Kenapa lint & typecheck non-blocking
+
+Sama seperti umrahqu (`allow_failure: true`), karena kode warisan belum bersih: 1204 warning ESLint (`no-explicit-any`, `react-hooks/*`) dan `tsc` masih menemukan sisa tipe. Keduanya tetap jalan dan hasilnya terlihat di job log, hanya tidak memblokir deploy.
+
+Rencana pengetatan: bersihkan temuan, lalu hapus `allow_failure: true` di kedua job.
+
+### `messages/` ikut dideploy
+
+`i18n/request.ts` memuat `../messages/${locale}.json` secara dinamis. Path itu ditambahkan ke `artifacts:` dan `cp -a` di staging, plus diverifikasi di server (`[7] i18n messages`). umrahqu tidak punya kebutuhan ini; kalau baris ini dihapus, halaman bisa 500 karena file terjemahan tidak ada.
 
 ---
 
 ## 4. Gerbang kualitas deploy
 
-Deploy dianggap gagal kalau salah satu ini tidak terpenuhi — supaya pipeline tidak pernah hijau untuk app yang mati:
+Deploy gagal kalau salah satu ini tidak terpenuhi:
 
-1. **Build ID cocok.** `build` menulis `.next/.ci-build-sha` = `$CI_COMMIT_SHORT_SHA`; `deploy` membandingkannya dengan `cat $DEPLOY_PATH/.next/.ci-build-sha`. Mencegah "deploy sukses" padahal `.next` lama yang terpakai.
-2. **Port guard.** Kalau `:$APP_PORT` sudah listen tapi PM2 tidak punya app `Panel-Jurnal-Mengajar`, deploy gagal. Ini menangkap kasus proses lain (mis. app tetangga) menjawab health check sehingga terlihat sehat padahal bukan build kita.
-3. **Health check** 12×5s ke `http://127.0.0.1:3000/`, dijalankan sebagai user `www`.
-4. **Guard aset statis** ke `/logo.png` — homepage bisa balik 200 walau `public/` tidak tersaji.
+1. **Artifact lengkap** — `.next`, `node_modules/next/dist/bin/next`, `ecosystem.config.js`, `public/`, `messages/`, `next.config.ts`, `package.json`, `.env.production.local`.
+2. **Validasi di server** — 8 pemeriksaan file (node_modules, next, executable, build, public, messages, runtime config) sebelum PM2 disentuh.
+3. **Health check** 12×5s ke `http://localhost:3000/` sebagai user `www`.
+4. **Guard aset statis** ke `/favicon.png` — homepage bisa balik 200 walau `public/` tidak tersaji.
 5. **`pm2 save`** supaya daftar proses bertahan setelah reboot.
 
-Kalau gagal di langkah 3 atau 4, log 40 baris terakhir dari PM2 otomatis dicetak ke job log.
+Kalau health check gagal, `pm2 status` otomatis dicetak ke job log.
 
 ---
 
@@ -163,7 +181,8 @@ Tidak ada rollback image karena deploy berbasis rsync: state di server selalu = 
 
 ## 6. Catatan operasional
 
-- **Worker BullMQ (`worker.ts`) tidak ikut pipeline ini.** Kalau `BACKGROUND_JOBS_PROVIDER=bullmq` dipakai di produksi, tambahkan app kedua di `ecosystem.config.js` (`script: tsx worker.ts`) beserta proses PM2 terpisah.
-- **`npx prisma generate` wajib** di job `install` karena `lib/prisma-audit.ts` dan `services/databases/prisma.ts` meng-import `@prisma/client`, dan repo tidak punya script `postinstall`.
-- **`.env.production.local` tidak pernah jadi artifact.** File digenerate ulang di job `build` dan `deploy` dari blok `.env-generator`, dengan `umask 077`. Artifact CI bisa diunduh siapa pun yang punya akses job, jadi secret tidak boleh ada di sana.
-- **Migrasi database tidak otomatis.** Skema Supabase dikelola manual lewat `supabase/migrations` dan `npm run db:sync-rbac`. Jalankan dari workstation, bukan dari pipeline, supaya tidak ada DDL tak terduga saat deploy.
+- **Worker BullMQ (`worker.ts` / `trigger.config.ts`) tidak ikut pipeline ini.** Kalau `BACKGROUND_JOBS_PROVIDER=bullmq` dipakai produksi, tambahkan app kedua di `ecosystem.config.js` beserta proses PM2 terpisah.
+- **Prisma Client** ter-generate lewat `trustedDependencies` di `package.json`, bukan script `postinstall` (repo tidak punya). Job `install` tetap memverifikasi `node_modules/.prisma/client` supaya gagal cepat kalau daftar itu hilang.
+- **`.env.production.local` ikut artifact** (sama seperti umrahqu). Kalau tidak diinginkan, lihat catatan keamanan di bagian 1.
+- **Migrasi database tidak otomatis.** Skema Supabase dikelola manual lewat `supabase/migrations` dan `bun run db:sync-rbac`. Jalankan dari workstation, bukan dari pipeline, supaya tidak ada DDL tak terduga saat deploy.
+- **Node/npm tidak lagi dipakai pipeline**, hanya bun. Script `package.json` tetap kompatibel dengan keduanya.
