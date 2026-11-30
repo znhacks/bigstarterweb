@@ -7,7 +7,9 @@ stages:
   - notify
 
 variables:
-  DEPLOY_PATH: "/www/wwwroot/Panel-Jurnal-Mengajar"
+  LXC_USER: "root"
+  # DEPLOY_PATH dan LXC_HOST diisi lewat CI/CD Variables (per environment/server).
+  # Contoh: LXC_HOST=192.168.1.210, DEPLOY_PATH=/www/wwwroot/Panel-Jurnal-Mengajar
   # Pinned images (bump quarterly). Digests resolved 2026-09-18.
   NODE_IMAGE: "node:24@sha256:6dac556d980b7f0e5498d08f08cee0ca67798b4ad6c23964a9214920e67758d0"
   ALPINE_IMAGE: "alpine:3.22@sha256:365499d9dccb7c8cfaffef995a6c382e71174585e0556f6476ead1c5971c39fb"
@@ -194,6 +196,14 @@ deploy:
     - chmod 644 ~/.ssh/known_hosts
 
   script:
+    - |
+      missing=""
+      [ -z "${LXC_HOST:-}" ] && missing="$missing LXC_HOST"
+      [ -z "${DEPLOY_PATH:-}" ] && missing="$missing DEPLOY_PATH"
+      if [ -n "$missing" ]; then
+        echo "ERROR: CI/CD variable belum diisi:$missing"
+        exit 1
+      fi
 
     # ─────────────────────────────────────────
     # CHECK ARTIFACT
@@ -242,7 +252,7 @@ deploy:
     # TEST SSH
     # ─────────────────────────────────────────
 
-    - ssh -i ~/.ssh/deploy_key root@192.168.1.210 "echo 'SSH connection OK'"
+    - ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$LXC_USER@$LXC_HOST" "echo 'SSH connection OK'"
 
 
     # ─────────────────────────────────────────
@@ -254,9 +264,9 @@ deploy:
     - |
       rsync -az --delete \
         --exclude='.next/cache' \
-        -e "ssh -i ~/.ssh/deploy_key" \
+        -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
         deploy/ \
-        root@192.168.1.210:${DEPLOY_PATH}/
+        "$LXC_USER@$LXC_HOST:${DEPLOY_PATH}/"
 
 
     # ─────────────────────────────────────────
@@ -268,9 +278,9 @@ deploy:
     - |
       rsync -az \
         --chmod=600 \
-        -e "ssh -i ~/.ssh/deploy_key" \
+        -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
         .env.production.local \
-        root@192.168.1.210:${DEPLOY_PATH}/
+        "$LXC_USER@$LXC_HOST:${DEPLOY_PATH}/"
 
 
     # ─────────────────────────────────────────
@@ -278,11 +288,9 @@ deploy:
     # ─────────────────────────────────────────
 
     - |
-      ssh -i ~/.ssh/deploy_key root@192.168.1.210 << 'ENDSSH'
+      ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$LXC_USER@$LXC_HOST" DEPLOY_PATH="$DEPLOY_PATH" 'bash -s' <<'ENDSSH'
 
         set -e
-
-        DEPLOY_PATH="/www/wwwroot/Panel-Jurnal-Mengajar"
 
         echo "========================================"
         echo " DEPLOYED FILE CHECK"
