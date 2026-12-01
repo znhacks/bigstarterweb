@@ -26,7 +26,7 @@ try {
   }
 } catch (e) {}
 
-const STUDIO_HOST = "supabase-jurnal.ubigdev.com";
+const STUDIO_HOST = "db.jurnalmengajar.com";
 const STUDIO_AUTH = Buffer.from("jurnal:2ddfDl4N5YJ7yrozPLZv").toString("base64");
 const SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
