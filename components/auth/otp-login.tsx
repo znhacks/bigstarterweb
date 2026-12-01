@@ -10,6 +10,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useTranslations } from "next-intl";
 import { completeOtpLogin } from "@/lib/otp/client";
+import { formatAuthErrorMessage } from "@/lib/auth-error";
 
 export function OtpLoginForm() {
   const t = useTranslations("otp");
@@ -36,7 +37,7 @@ export function OtpLoginForm() {
       if (!res.ok || !data.ok) throw new Error(data.error || t("sendError"));
       setSent(true);
     } catch (e: any) {
-      setError(e.message || t("sendError"));
+      setError(formatAuthErrorMessage(e, t("sendError")));
     } finally {
       setBusy(false);
     }
@@ -64,7 +65,7 @@ export function OtpLoginForm() {
         window.location.reload();
       }
     } catch (e: any) {
-      setError(e.message || t("verifyError"));
+      setError(formatAuthErrorMessage(e, t("verifyError")));
     } finally {
       setBusy(false);
     }

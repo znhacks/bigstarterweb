@@ -2,43 +2,64 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import ThemeSwitch from "@/components/layout/header/theme-switch";
+import logoJurnalImg from "@/assets/logo-jurnal-mengajar.png";
 
 export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticated: boolean, dashboardUrl?: string }) {
   const t = useTranslations("landing");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="fixed top-0 w-full z-50 border-b bg-background/95 backdrop-blur-md">
+    <header className="fixed top-0 w-full z-50 border-b border-border/80 bg-background/85 backdrop-blur-md">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between relative">
-        <div className="flex items-center gap-2">
-          <Link href="/" className="font-bold text-xl tracking-tight">
-            JM-Panel
+        <div className="flex items-center">
+          <Link
+            href="/"
+            className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-white/95 dark:px-2.5 dark:py-1"
+            aria-label="Jurnal Mengajar"
+          >
+            <Image
+              src={logoJurnalImg}
+              alt="Jurnal Mengajar"
+              className="h-8 w-auto object-contain"
+              priority
+            />
           </Link>
         </div>
         
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 text-sm font-medium">
-          <Link href="/#features" className="hover:text-primary transition-colors">
+        <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-7 text-sm font-medium text-muted-foreground">
+          <Link href="/#features" className="hover:text-foreground transition-colors">
             {t("nav.features")}
           </Link>
-          <Link href="/#pricing" className="hover:text-primary transition-colors">
+          <Link href="/#pricing" className="hover:text-foreground transition-colors">
             {t("nav.pricing")}
           </Link>
-          <Link href="/about" className="hover:text-primary transition-colors">
+          <Link href="/about" className="hover:text-foreground transition-colors">
             {t("nav.about")}
           </Link>
-          <Link href="/contact" className="hover:text-primary transition-colors">
+          <Link href="/contact" className="hover:text-foreground transition-colors">
             Kontak
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-4">
-          {!isAuthenticated && (
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeSwitch />
+          {!isAuthenticated ? (
             <Link href="/login" className="hidden sm:inline-flex">
-              <Button variant="ghost" size="sm">{t("nav.login")}</Button>
+              <Button variant="ghost" size="sm" className="text-foreground hover:bg-muted">
+                {t("nav.login")}
+              </Button>
+            </Link>
+          ) : (
+            <Link href={dashboardUrl || "/create-tenant"} className="hidden sm:inline-flex">
+              <Button variant="outline" size="sm" className="border-border bg-card hover:bg-muted shadow-none">
+                {t("nav.dashboard")}
+              </Button>
             </Link>
           )}
 

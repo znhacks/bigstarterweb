@@ -255,4 +255,45 @@ html[lang="ar"] {
     background-color: rgb(0 0 0 / 0.2) !important;
     backdrop-filter: blur(4px);
   }
-}
+}
+
+/* Scoped Craft Tactile Paper + Deep Navy Blue theme for Landing Page only */
+.landing-editorial {
+  --background: #F6F8FC;
+  --foreground: #0F172A;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+  --primary: #1E3A8A;
+  --primary-foreground: #F8FAFC;
+  --secondary: #2563EB;
+  --secondary-foreground: #FFFFFF;
+  --muted: #EBF0F8;
+  --muted-foreground: #475569;
+  --accent: #E2E8F0;
+  --accent-foreground: #0F172A;
+  --border: #DCE3F0;
+  --input: #CBD5E1;
+  --ring: #1E3A8A;
+}
+
+.dark .landing-editorial {
+  --background: #0B1120;
+  --foreground: #F1F5F9;
+  --card: #111A2E;
+  --card-foreground: #F1F5F9;
+  --popover: #111A2E;
+  --popover-foreground: #F1F5F9;
+  --primary: #60A5FA;
+  --primary-foreground: #0B1120;
+  --secondary: #3B82F6;
+  --secondary-foreground: #FFFFFF;
+  --muted: #152038;
+  --muted-foreground: #94A3B8;
+  --accent: #1E293B;
+  --accent-foreground: #F1F5F9;
+  --border: #1E2D4A;
+  --input: #2A3B5C;
+  --ring: #60A5FA;
+}

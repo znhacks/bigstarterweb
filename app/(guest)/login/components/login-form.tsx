@@ -27,6 +27,7 @@ import { OtpLoginForm } from "@/components/auth/otp-login";
 
 import { profileRepository } from "@/supabase/repositories/profiles";
 import { AUTH_FEATURES, hasSocialAuth } from "@/config/auth";
+import { formatAuthErrorMessage } from "@/lib/auth-error";
 
 export function LoginForm() {
   const router = useRouter();
@@ -141,7 +142,7 @@ export function LoginForm() {
         }, 500);
       }
     } catch (err: any) {
-      setErrorMsg(err.message || t("wronginput"));
+      setErrorMsg(formatAuthErrorMessage(err, t("wronginput")));
     } finally {
       setIsLoading(false);
     }
@@ -172,7 +173,7 @@ export function LoginForm() {
       setSuccessMsg(t("sendmailsuccess"));
       setEmail("");
     } catch (err: any) {
-      setErrorMsg(err.message || t("sendmailfailed"));
+      setErrorMsg(formatAuthErrorMessage(err, t("sendmailfailed")));
     } finally {
       setIsLoading(false);
     }

@@ -76,29 +76,34 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
       : (dashboardUrl || "/login");
 
   return (
-    <section id="pricing" className="py-24">
+    <section id="pricing" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-4">{t("pricing.title")}</h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary mb-3">
+            Paket Langganan
+          </p>
+          <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-4">
+            {t("pricing.title")}
+          </h2>
+          <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto">
             {t("pricing.subtitle")}
           </p>
 
           {!isPurchaseEnabled() && (
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
-              <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary">
+              <span className="inline-block h-2 w-2 rounded-full bg-primary" />
               Mode Demo: Transaksi & Pembelian Dinonaktifkan
             </div>
           )}
 
           {/* Segmented Tab: Paket vs Enterprise */}
           <div className="flex justify-center mt-8">
-            <div className="inline-flex items-center p-1.5 rounded-full bg-muted/80 border border-border/50">
+            <div className="inline-flex items-center p-1.5 rounded-full bg-muted border border-border">
               <button
                 type="button"
                 onClick={() => setCategory("standard")}
-                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${category === "standard"
-                  ? "bg-background text-foreground shadow-sm"
+                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${category === "standard"
+                  ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
                   }`}
               >
@@ -107,8 +112,8 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
               <button
                 type="button"
                 onClick={() => setCategory("enterprise")}
-                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${category === "enterprise"
-                  ? "bg-background text-foreground shadow-sm"
+                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${category === "enterprise"
+                  ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
                   }`}
               >
@@ -184,29 +189,29 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
               return (
                 <div
                   key={plan.id}
-                  className={`relative bg-background rounded-2xl border p-6 flex flex-col w-full transition-all duration-200 ${isPopular
-                    ? "border-primary shadow-lg ring-1 ring-primary/20"
-                    : "shadow-sm hover:shadow-md"
+                  className={`relative bg-card rounded-2xl border p-7 flex flex-col w-full transition-all duration-200 ${isPopular
+                    ? "border-primary/60 shadow-[0_18px_40px_-18px_rgba(30,58,138,0.20)] ring-1 ring-primary/15"
+                    : "border-border shadow-xs hover:border-border/80 hover:shadow-sm"
                     }`}
                 >
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-2xl font-semibold">{planName}</h3>
+                    <h3 className="font-display text-2xl font-bold text-foreground">{planName}</h3>
                     {isPopular && (
-                      <span className="bg-primary/10 text-primary border border-primary/20 text-xs font-semibold px-2.5 py-1 rounded-full">
+                      <span className="bg-primary/12 text-primary border border-primary/25 text-xs font-semibold px-2.5 py-1 rounded-full">
                         Disarankan
                       </span>
                     )}
                   </div>
                   <div className="mb-6 flex items-baseline gap-1.5 flex-wrap">
-                    <span className="text-4xl sm:text-5xl font-extrabold transition-all duration-300 whitespace-nowrap">
+                    <span className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground transition-all duration-300 whitespace-nowrap">
                       {priceLabel}
                     </span>
                     <span className="text-muted-foreground whitespace-nowrap">{periodLabel}</span>
                   </div>
-                  <ul className="space-y-4 mb-8 flex-1">
+                  <ul className="space-y-3.5 mb-8 flex-1 text-sm text-foreground/90">
                     {features.map((feature, j) => (
-                      <li key={j} className="flex items-center gap-3">
-                        <Check className="w-5 h-5 text-primary" />
+                      <li key={j} className="flex items-start gap-3">
+                        <Check className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -215,7 +220,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                   <a href={targetUrl} className="w-full">
                     <Button
                       variant={isPopular ? "default" : "outline"}
-                      className="w-full"
+                      className="w-full shadow-none"
                       size="lg"
                     >
                       {isPopular ? "Pilih Paket Rekomendasi" : "Pilih Paket"}
@@ -242,7 +247,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                 return (
                   <div
                     key={plan.id}
-                    className="relative bg-background rounded-2xl border border-primary/40 shadow-xl p-8 sm:p-10 flex flex-col w-full max-w-2xl mx-auto"
+                    className="relative bg-card rounded-2xl border border-primary/40 shadow-lg p-8 sm:p-10 flex flex-col w-full max-w-2xl mx-auto"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
                       <div>

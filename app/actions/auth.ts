@@ -7,6 +7,7 @@ import { recordAuditLog } from "@/lib/audit";
 import { checkRateLimitPersistent, clearRateLimitPersistent, getClientIp } from "@/lib/rate-limit";
 import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from "@/lib/validations/auth";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
+import { formatAuthErrorMessage } from "@/lib/auth-error";
 
 /**
  * Deterministic Login Action
@@ -82,6 +83,10 @@ export async function loginAction(input: LoginInput) {
     });
 
     if (error) {
+      const formattedError = formatAuthErrorMessage(
+        error,
+        "Gagal masuk. Server sedang down atau tidak dapat dijangkau."
+      );
       // Catat Kegagalan Login Deterministik
       await recordAuditLog({
         action: "LOGIN_FAILED",
@@ -89,11 +94,11 @@ export async function loginAction(input: LoginInput) {
         status: "FAILED",
         payloadDiff: {
           email,
-          reason: error.message
+          reason: formattedError
         }
       });
 
-      return { error: error.message };
+      return { error: formattedError };
     }
 
     // Reset rate limiter setelah berhasil
@@ -147,7 +152,9 @@ export async function loginAction(input: LoginInput) {
     return { success: true, redirectUrl, user: data.user };
   } catch (err: any) {
     console.error("[LoginAction] Unexpected error:", err);
-    return { error: err?.message || "Gagal terhubung ke server autentikasi." };
+    return {
+      error: formatAuthErrorMessage(err, "Server sedang down atau gagal terhubung ke autentikasi.")
+    };
   }
 }
 

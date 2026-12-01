@@ -7,43 +7,90 @@ export function LandingFooter() {
   const t = useTranslations("landing");
 
   return (
-    <footer className="bg-muted py-12 border-t">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-12 max-w-3xl mx-auto text-center">
-          <div>
-            <h3 className="font-semibold mb-4 text-lg">Product</h3>
-            <ul className="space-y-2 text-muted-foreground">
-              <li><Link href="/#features" className="hover:text-foreground">{t("nav.features")}</Link></li>
-              <li><Link href="/#pricing" className="hover:text-foreground">{t("nav.pricing")}</Link></li>
-              <li>
-                <a
-                  href="https://jurnal-mengajar-ebcc6.web.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-foreground inline-flex items-center gap-1"
-                >
-                  Aplikasi Guru ↗
-                </a>
-              </li>
-            </ul>
+    <footer className="bg-muted/85 border-t border-border py-14">
+      <div className="container mx-auto px-4 max-w-6xl">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-12">
+          {/* Editorial Brand Note */}
+          <div className="md:col-span-5 space-y-3">
+            <Link href="/" className="font-display text-2xl font-bold tracking-tight text-foreground inline-block">
+              JM-Panel
+            </Link>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+              Platform pengelolaan, rekapitulasi, dan pemantauan jurnal mengajar guru untuk sekolah modern di Indonesia.
+            </p>
           </div>
-          <div>
-            <h3 className="font-semibold mb-4 text-lg">Company</h3>
-            <ul className="space-y-2 text-muted-foreground">
-              <li><Link href="/about" className="hover:text-foreground">{t("nav.about")}</Link></li>
-              <li><Link href="/contact" className="hover:text-foreground">Kontak</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold mb-4 text-lg">Legal</h3>
-            <ul className="space-y-2 text-muted-foreground">
-              <li><Link href="/privacy-policy" className="hover:text-foreground">Privacy Policy</Link></li>
-              <li><Link href="/terms-of-service" className="hover:text-foreground">Terms of Service</Link></li>
-            </ul>
+
+          {/* Link Columns */}
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground mb-4">
+                Produk
+              </h3>
+              <ul className="space-y-2.5 text-sm text-muted-foreground">
+                <li>
+                  <Link href="/#features" className="hover:text-foreground transition-colors">
+                    {t("nav.features")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#pricing" className="hover:text-foreground transition-colors">
+                    {t("nav.pricing")}
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href="https://aplikasi.jurnalmengajar.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-foreground transition-colors inline-flex items-center gap-1"
+                  >
+                    Aplikasi Guru ↗
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground mb-4">
+                Perusahaan
+              </h3>
+              <ul className="space-y-2.5 text-sm text-muted-foreground">
+                <li>
+                  <Link href="/about" className="hover:text-foreground transition-colors">
+                    {t("nav.about")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="hover:text-foreground transition-colors">
+                    Kontak
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground mb-4">
+                Legal
+              </h3>
+              <ul className="space-y-2.5 text-sm text-muted-foreground">
+                <li>
+                  <Link href="/privacy-policy" className="hover:text-foreground transition-colors">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms-of-service" className="hover:text-foreground transition-colors">
+                    Terms of Service
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
-        <div className="pt-8 border-t text-center text-muted-foreground text-sm">
-          &copy; {new Date().getFullYear()} Jurnal Mengajar. All rights reserved.
+
+        <div className="pt-8 border-t border-border/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-muted-foreground text-xs">
+          <span>&copy; {new Date().getFullYear()} Jurnal Mengajar. All rights reserved.</span>
+          <span>Dikelola oleh Tim JM-Panel</span>
         </div>
       </div>
     </footer>

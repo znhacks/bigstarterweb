@@ -35,7 +35,7 @@ export default async function LandingPage() {
     .select("plan_id, interval, amount, currency");
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col">
+    <main className="landing-editorial min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/15 selection:text-primary">
       <LandingHeader isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
       <div className="flex-1">
         <HeroSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
