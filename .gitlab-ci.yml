@@ -7,7 +7,9 @@ stages:
   - notify
 
 variables:
-  DEPLOY_PATH: "/www/wwwroot/Panel-Jurnal-Mengajar"
+  LXC_USER: "root"
+  # DEPLOY_PATH dan LXC_HOST diisi lewat CI/CD Variables (per environment/server).
+  # Contoh: LXC_HOST=192.168.1.210, DEPLOY_PATH=/www/wwwroot/Panel-Jurnal-Mengajar
   # Pinned images (bump quarterly). Digests resolved 2026-09-18.
   NODE_IMAGE: "node:24@sha256:6dac556d980b7f0e5498d08f08cee0ca67798b4ad6c23964a9214920e67758d0"
   ALPINE_IMAGE: "alpine:3.22@sha256:365499d9dccb7c8cfaffef995a6c382e71174585e0556f6476ead1c5971c39fb"
@@ -187,13 +189,48 @@ deploy:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
 
-    - printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
-    - printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-    - chmod 600 ~/.ssh/deploy_key
-    - chmod 644 ~/.ssh/known_hosts
+    - |
+      if [ -z "${DEPLOY_SSH_KEY:-}" ]; then
+        echo "ERROR: DEPLOY_SSH_KEY kosong."
+        exit 1
+      fi
+      if [ -f "$DEPLOY_SSH_KEY" ]; then
+        cp "$DEPLOY_SSH_KEY" ~/.ssh/deploy_key
+      else
+        printf '%s' "$DEPLOY_SSH_KEY" | sed 's/\\n/\n/g' > ~/.ssh/deploy_key
+        if grep -qE '^[A-Za-z0-9+/=]{40,}$' ~/.ssh/deploy_key && ! grep -q '^-----BEGIN' ~/.ssh/deploy_key; then
+          base64 -d ~/.ssh/deploy_key > ~/.ssh/deploy_key.decoded 2>/dev/null || true
+          if [ -s ~/.ssh/deploy_key.decoded ]; then
+            mv ~/.ssh/deploy_key.decoded ~/.ssh/deploy_key
+          fi
+        fi
+      fi
+      sed -i 's/\r$//' ~/.ssh/deploy_key
+      if [ -n "$(tail -c 1 ~/.ssh/deploy_key 2>/dev/null || true)" ]; then
+        printf '\n' >> ~/.ssh/deploy_key
+      fi
+      chmod 600 ~/.ssh/deploy_key
+      if ! ssh-keygen -y -f ~/.ssh/deploy_key -P '' >/dev/null 2>&1; then
+        echo "ERROR: DEPLOY_SSH_KEY bukan private key OpenSSH yang valid/tidak terenkripsi."
+        echo "Bytes: $(wc -c < ~/.ssh/deploy_key)"
+        echo "First line: $(head -n 1 ~/.ssh/deploy_key)"
+        echo "Last line: $(tail -n 1 ~/.ssh/deploy_key)"
+        echo "Isi variabel File dengan konten mentah ~/.ssh/id_ed25519 (termasuk baris BEGIN/END dan newline akhir)."
+        exit 1
+      fi
+    - rm -f ~/.ssh/known_hosts
+    - ssh-keyscan -H "$LXC_HOST" > ~/.ssh/known_hosts 2>/dev/null || true
+    - chmod 644 ~/.ssh/known_hosts 2>/dev/null || true
 
   script:
+    - |
+      missing=""
+      [ -z "${LXC_HOST:-}" ] && missing="$missing LXC_HOST"
+      [ -z "${DEPLOY_PATH:-}" ] && missing="$missing DEPLOY_PATH"
+      if [ -n "$missing" ]; then
+        echo "ERROR: CI/CD variable belum diisi:$missing"
+        exit 1
+      fi
 
     # ─────────────────────────────────────────
     # CHECK ARTIFACT
@@ -242,7 +279,7 @@ deploy:
     # TEST SSH
     # ─────────────────────────────────────────
 
-    - ssh -i ~/.ssh/deploy_key root@192.168.1.210 "echo 'SSH connection OK'"
+    - ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$LXC_USER@$LXC_HOST" "echo 'SSH connection OK'"
 
 
     # ─────────────────────────────────────────
@@ -254,9 +291,9 @@ deploy:
     - |
       rsync -az --delete \
         --exclude='.next/cache' \
-        -e "ssh -i ~/.ssh/deploy_key" \
+        -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
         deploy/ \
-        root@192.168.1.210:${DEPLOY_PATH}/
+        "$LXC_USER@$LXC_HOST:${DEPLOY_PATH}/"
 
 
     # ─────────────────────────────────────────
@@ -268,9 +305,9 @@ deploy:
     - |
       rsync -az \
         --chmod=600 \
-        -e "ssh -i ~/.ssh/deploy_key" \
+        -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
         .env.production.local \
-        root@192.168.1.210:${DEPLOY_PATH}/
+        "$LXC_USER@$LXC_HOST:${DEPLOY_PATH}/"
 
 
     # ─────────────────────────────────────────
@@ -278,11 +315,14 @@ deploy:
     # ─────────────────────────────────────────
 
     - |
-      ssh -i ~/.ssh/deploy_key root@192.168.1.210 << 'ENDSSH'
+      ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$LXC_USER@$LXC_HOST" \
+        DEPLOY_PATH="$DEPLOY_PATH" \
+        PM2_APP_NAME="${PM2_APP_NAME:-Panel-Jurnal-Mengajar}" \
+        PM2_BIN="${PM2_BIN:-/www/server/nvm/versions/node/v24.22.3/bin/pm2}" \
+        NODE_BIN="${NODE_BIN:-/www/server/nvm/versions/node/v24.22.3/bin/node}" \
+        'bash -s' <<'ENDSSH'
 
         set -e
-
-        DEPLOY_PATH="/www/wwwroot/Panel-Jurnal-Mengajar"
 
         echo "========================================"
         echo " DEPLOYED FILE CHECK"
@@ -402,13 +442,34 @@ deploy:
         echo " PM2"
         echo "========================================"
 
+        PM2_BIN="${PM2_BIN:-/www/server/nvm/versions/node/v24.22.3/bin/pm2}"
+        NODE_BIN="${NODE_BIN:-/www/server/nvm/versions/node/v24.22.3/bin/node}"
+        if [ ! -x "$PM2_BIN" ]; then
+          PM2_BIN="$(command -v pm2 || true)"
+        fi
+        if [ -z "$PM2_BIN" ] || [ ! -x "$PM2_BIN" ]; then
+          echo "ERROR: pm2 tidak ditemukan. Set CI variable PM2_BIN atau pastikan pm2 ada di PATH."
+          exit 1
+        fi
+        if [ ! -x "$NODE_BIN" ]; then
+          NODE_BIN="$(command -v node || true)"
+        fi
+        if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
+          echo "ERROR: node tidak ditemukan. Set CI variable NODE_BIN atau pastikan node ada di PATH."
+          exit 1
+        fi
+        echo "PM2: $PM2_BIN"
+        echo "Node: $NODE_BIN"
 
-        if sudo -u www pm2 list | grep -q "Panel-Jurnal-Mengajar"; then
+        PM2_APP_NAME="${PM2_APP_NAME:-Panel-Jurnal-Mengajar}"
+        export DEPLOY_PATH PM2_APP_NAME NODE_BIN
+
+        if sudo -u www "$PM2_BIN" list | grep -q "$PM2_APP_NAME"; then
 
           echo "Application already exists."
           echo "Reloading..."
 
-          sudo -u www pm2 reload \
+          sudo -u www "$PM2_BIN" reload \
             "$DEPLOY_PATH/ecosystem.config.js" \
             --env production
 
@@ -417,7 +478,7 @@ deploy:
           echo "Application not found."
           echo "Starting..."
 
-          sudo -u www pm2 start \
+          sudo -u www "$PM2_BIN" start \
             "$DEPLOY_PATH/ecosystem.config.js" \
             --env production
 
@@ -436,7 +497,7 @@ deploy:
         # Uses the server Node (global fetch) so no curl dependency.
         HEALTH_OK=0
         for i in $(seq 1 12); do
-          if sudo -u www node -e "fetch('http://localhost:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
+          if sudo -u www "$NODE_BIN" -e "fetch('http://localhost:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
             HEALTH_OK=1
             break
           fi
@@ -446,7 +507,7 @@ deploy:
 
         if [ "$HEALTH_OK" != "1" ]; then
           echo "ERROR: app did not become healthy on :3000 after reload"
-          sudo -u www pm2 status
+          sudo -u www "$PM2_BIN" status
           exit 1
         fi
 
@@ -454,14 +515,14 @@ deploy:
 
         # Static-asset guard: public/ must actually be served (regression trip
         # for the missing-public incident — homepage can return 200 with broken images).
-        if ! sudo -u www node -e "fetch('http://localhost:3000/favicon.png').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
+        if ! sudo -u www "$NODE_BIN" -e "fetch('http://localhost:3000/favicon.png').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then
           echo "ERROR: static asset /favicon.png not served (public/ missing?)"
           exit 1
         fi
 
         echo "Static assets OK"
 
-        sudo -u www pm2 save
+        sudo -u www "$PM2_BIN" save
 
 
         echo ""
@@ -469,7 +530,7 @@ deploy:
         echo " PM2 STATUS"
         echo "========================================"
 
-        sudo -u www pm2 status
+        sudo -u www "$PM2_BIN" status
 
 
         echo ""

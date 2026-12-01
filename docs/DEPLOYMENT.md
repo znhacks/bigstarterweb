@@ -1,6 +1,6 @@
 # Deployment — Panel Jurnal Mengajar
 
-Pipeline: GitLab CI (runner tag `server5`) → build di container → rsync artifact → PM2 reload di LXC `192.168.1.210`.
+Pipeline: GitLab CI (runner tag `server5`) → build di container → rsync artifact → PM2 reload ke LXC target (`LXC_HOST`).
 
 Aplikasi berjalan di **port 3000** pada LXC tersendiri (terpisah dari LXC UmrahQu), sebagai user `www` di bawah PM2 cluster mode.
 
@@ -10,13 +10,18 @@ Aplikasi berjalan di **port 3000** pada LXC tersendiri (terpisah dari LXC UmrahQ
 
 Pipeline ini menyalin **persis** alur `umrahqu-marketplace`: stage `install → lint → typecheck → build → deploy → notify`, builder bun, deploy `alpine:3.22` + `rsync` + `pm2`.
 
-Cukup **3 variabel wajib**. Seluruh env aplikasi masuk lewat satu File, bukan 60 variable terpisah.
+Cukup **5 variabel wajib** (+2 opsional Telegram). Seluruh env aplikasi masuk lewat satu File, bukan 60 variable terpisah.
 
 | Variable | Tipe | Flags | Isi |
 |---|---|---|---|
 | `ENV_PRODUCTION` | **File** | Protected + Masked | Seluruh isi env produksi. Template: [`docs/env.production.template`](env.production.template) |
-| `DEPLOY_SSH_KEY` | **File** | Protected + Masked | Private key ed25519 tanpa passphrase untuk `root@192.168.1.210` |
-| `DEPLOY_KNOWN_HOSTS` | **File** | Protected | Output `ssh-keyscan -H 192.168.1.210` |
+| `DEPLOY_SSH_KEY` | **File** | Protected + Masked | Private key ed25519 tanpa passphrase untuk `root@LXC_HOST` |
+| `LXC_HOST` | Variable | Protected | IP/hostname LXC tujuan deploy, mis. `192.168.1.210` |
+| `DEPLOY_PATH` | Variable | Protected | Path app di server, mis. `/www/wwwroot/Landing-Jurnal-Mengajar` |
+| `PM2_APP_NAME` | Variable | Protected | Opsional; default `Panel-Jurnal-Mengajar` |
+| `PM2_BIN` | Variable | Protected | Opsional; default `/www/server/nvm/versions/node/v24.22.3/bin/pm2` |
+| `NODE_BIN` | Variable | Protected | Opsional; default `/www/server/nvm/versions/node/v24.22.3/bin/node` |
+| `DEPLOY_KNOWN_HOSTS` | **File** | Protected | Output `ssh-keyscan -H <LXC_HOST>` |
 | `TELEGRAM_BOT_TOKEN` | Variable | Protected + Masked | Opsional, notifikasi pipeline |
 | `TELEGRAM_CHAT_ID` | Variable | Protected | Opsional, notifikasi pipeline |
 
@@ -26,8 +31,8 @@ Semua ini hardcode di `.gitlab-ci.yml`, sama seperti umrahqu:
 
 | Nilai | Lokasi |
 |---|---|
-| `DEPLOY_PATH=/www/wwwroot/Panel-Jurnal-Mengajar` | `variables:` |
-| host `192.168.1.210`, user `root` | hardcode di perintah `ssh`/`rsync` |
+| `LXC_USER=root` | `variables:` (default) |
+| host/path deploy | CI/CD Variables `LXC_HOST`, `DEPLOY_PATH` |
 | port `3000` | `ecosystem.config.js` + health check |
 | node/pm2 binary | `ecosystem.config.js` (`NODE_BIN`), PM2 ambil dari PATH user `www` |
 | image digest `node:24` / `alpine:3.22` | `NODE_IMAGE` / `ALPINE_IMAGE` |
@@ -55,6 +60,8 @@ Isi yang wajib ada (kalau kosong, aplikasi tetap ter-build tapi rusak saat runti
 
 Sisanya boleh kosong — fitur terkait saja yang nonaktif.
 
+Pipeline melakukan `cp "$ENV_PRODUCTION" .env.production.local` **apa adanya**, tanpa normalisasi atau validasi. Jadi isi variabel GitLab harus sudah final: `NODE_ENV=production`, tanpa komentar `#`, dan tanpa placeholder `your_*`. Template di atas hanya dokumentasi — salin, isi, lalu hapus baris komentar sebelum ditempel ke GitLab.
+
 > **Catatan keamanan.** Seperti umrahqu, `.env.production.local` ikut masuk `artifacts:` job `build`. Artinya siapa pun yang bisa mengunduh artifact bisa membaca `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, dan seluruh key payment. Kalau itu tidak diinginkan, hapus baris `.env.production.local` dari daftar `artifacts:` dan tambahkan blok `cp "$ENV_PRODUCTION" .env.production.local` di awal job `deploy`.
 
 ---
@@ -67,8 +74,8 @@ mkdir -p /www/wwwroot/Panel-Jurnal-Mengajar
 chown www:www /www/wwwroot/Panel-Jurnal-Mengajar
 
 # 2. Node + PM2 harus tersedia untuk user www
-sudo -u www /www/server/nvm/versions/node/v24.21.0/bin/node -v
-sudo -u www /www/server/nvm/versions/node/v24.21.0/bin/pm2 list
+sudo -u www /www/server/nvm/versions/node/v24.22.3/bin/node -v
+sudo -u www /www/server/nvm/versions/node/v24.22.3/bin/pm2 list
 
 # 3. Kunci publik CI untuk SSH
 #    (public key pasangan dari DEPLOY_SSH_KEY)
@@ -162,7 +169,7 @@ Pipeline menyimpan artifact `.next` + `node_modules` per pipeline (`expire_in: 1
 
 ```sh
 cd /www/wwwroot/Panel-Jurnal-Mengajar
-sudo -u www /www/server/nvm/versions/node/v24.21.0/bin/pm2 logs Panel-Jurnal-Mengajar --lines 100
+sudo -u www /www/server/nvm/versions/node/v24.22.3/bin/pm2 logs Panel-Jurnal-Mengajar --lines 100
 # perbaiki di branch main lalu jalankan ulang pipeline
 ```
 
