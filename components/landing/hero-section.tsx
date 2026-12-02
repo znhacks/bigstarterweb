@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Settings, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StoreButtons } from "@/components/landing/store-buttons";
 import { PhoneFrame } from "@/components/landing/phone-frame";
@@ -69,8 +70,9 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
               <Link href={isAuthenticated ? (dashboardUrl || "/create-tenant") : "/login"}>
                 <Button
                   variant="outline"
-                  className="h-11 w-[142px] px-4 text-sm font-semibold rounded-lg border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors"
+                  className="h-11 w-[142px] px-4 text-sm font-semibold rounded-lg border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors gap-2"
                 >
+                  <Settings className="h-4 w-4" />
                   Panel
                 </Button>
               </Link>
@@ -80,8 +82,9 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                 rel="noopener noreferrer"
               >
                 <Button
-                  className="h-11 w-[142px] px-4 text-sm font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all"
+                  className="h-11 w-[142px] px-4 text-sm font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all gap-2"
                 >
+                  <Globe className="h-4 w-4" />
                   Aplikasi
                 </Button>
               </a>

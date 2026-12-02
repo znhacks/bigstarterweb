@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Settings } from "lucide-react";
 import ThemeSwitch from "@/components/layout/header/theme-switch";
 import logoJurnalImg from "@/assets/logo-jurnal-mengajar.png";
 
@@ -62,7 +62,8 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
           <ThemeSwitch />
           {!isAuthenticated ? (
             <Link href="/login" className="hidden sm:inline-flex">
-              <Button variant="outline" size="sm" className="px-4 font-semibold border-border bg-card text-foreground hover:bg-muted shadow-none">
+              <Button variant="outline" size="sm" className="px-4 font-semibold border-border bg-card text-foreground hover:bg-muted shadow-none gap-1.5">
+                <Settings className="h-3.5 w-3.5" />
                 Panel
               </Button>
             </Link>
