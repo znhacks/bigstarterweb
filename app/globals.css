@@ -257,43 +257,43 @@ html[lang="ar"] {
   }
 }
 
-/* Scoped Craft Tactile Paper + Deep Navy Blue theme for Landing Page only */
+/* Scoped Notion + Jurnale Commercial Navy Theme for Landing Page only */
 .landing-editorial {
-  --background: #F6F8FC;
+  --background: #FFFFFF;
   --foreground: #0F172A;
   --card: #FFFFFF;
   --card-foreground: #0F172A;
   --popover: #FFFFFF;
   --popover-foreground: #0F172A;
-  --primary: #1E3A8A;
-  --primary-foreground: #F8FAFC;
+  --primary: #1D4ED8;
+  --primary-foreground: #FFFFFF;
   --secondary: #2563EB;
   --secondary-foreground: #FFFFFF;
-  --muted: #EBF0F8;
+  --muted: #F4F7FB;
   --muted-foreground: #475569;
-  --accent: #E2E8F0;
-  --accent-foreground: #0F172A;
-  --border: #DCE3F0;
+  --accent: #EFF6FF;
+  --accent-foreground: #1E3A8A;
+  --border: #E2E8F0;
   --input: #CBD5E1;
-  --ring: #1E3A8A;
+  --ring: #1D4ED8;
 }
 
 .dark .landing-editorial {
   --background: #0B1120;
-  --foreground: #F1F5F9;
+  --foreground: #F8FAFC;
   --card: #111A2E;
-  --card-foreground: #F1F5F9;
+  --card-foreground: #F8FAFC;
   --popover: #111A2E;
-  --popover-foreground: #F1F5F9;
-  --primary: #60A5FA;
-  --primary-foreground: #0B1120;
-  --secondary: #3B82F6;
-  --secondary-foreground: #FFFFFF;
-  --muted: #152038;
+  --popover-foreground: #F8FAFC;
+  --primary: #3B82F6;
+  --primary-foreground: #FFFFFF;
+  --secondary: #60A5FA;
+  --secondary-foreground: #0B1120;
+  --muted: #131D33;
   --muted-foreground: #94A3B8;
   --accent: #1E293B;
-  --accent-foreground: #F1F5F9;
-  --border: #1E2D4A;
-  --input: #2A3B5C;
-  --ring: #60A5FA;
+  --accent-foreground: #F8FAFC;
+  --border: #1E293B;
+  --input: #334155;
+  --ring: #3B82F6;
 }

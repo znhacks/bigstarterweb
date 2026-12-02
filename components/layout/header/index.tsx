@@ -1,7 +1,8 @@
 "use client";
 
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Home } from "lucide-react";
 import React from "react";
+import Link from "next/link";
 
 import { Separator } from "@/components/ui/separator";
 import Notifications from "@/components/layout/header/notifications";
@@ -24,6 +25,12 @@ export function SiteHeader() {
         <Search />
 
         <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
+          <Button asChild size="icon-sm" variant="ghost" title="Beranda">
+            <Link href="/" aria-label="Beranda">
+              <Home className="h-4 w-4" />
+              <span className="sr-only">Beranda</span>
+            </Link>
+          </Button>
           <Notifications />
           <ThemeSwitch />
         </div>

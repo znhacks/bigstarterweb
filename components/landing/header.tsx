@@ -14,8 +14,8 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="fixed top-0 w-full z-50 border-b border-border/80 bg-background/85 backdrop-blur-md">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between relative">
+    <header className="fixed top-0 w-full z-50 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <div className="container mx-auto px-4 max-w-6xl h-16 flex items-center justify-between relative">
         <div className="flex items-center">
           <Link
             href="/"
@@ -30,9 +30,12 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             />
           </Link>
         </div>
-        
+
         {/* Desktop Navigation */}
         <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-7 text-sm font-medium text-muted-foreground">
+          <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
+            Ekosistem
+          </Link>
           <Link href="/#features" className="hover:text-foreground transition-colors">
             {t("nav.features")}
           </Link>
@@ -51,13 +54,13 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
           <ThemeSwitch />
           {!isAuthenticated ? (
             <Link href="/login" className="hidden sm:inline-flex">
-              <Button variant="ghost" size="sm" className="text-foreground hover:bg-muted">
+              <Button size="sm" className="px-4 font-medium shadow-none">
                 {t("nav.login")}
               </Button>
             </Link>
           ) : (
             <Link href={dashboardUrl || "/create-tenant"} className="hidden sm:inline-flex">
-              <Button variant="outline" size="sm" className="border-border bg-card hover:bg-muted shadow-none">
+              <Button size="sm" className="px-4 font-medium shadow-none">
                 {t("nav.dashboard")}
               </Button>
             </Link>
@@ -77,8 +80,15 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
 
       {/* Mobile Navigation Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b bg-background px-4 py-4 space-y-3 shadow-lg">
-          <div className="flex flex-col space-y-2 text-sm font-medium">
+        <div className="md:hidden border-b border-border bg-background px-4 py-4 space-y-3 shadow-lg">
+          <div className="flex flex-col space-y-1.5 text-sm font-medium">
+            <Link
+              href="/#ecosystem"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            >
+              Ekosistem
+            </Link>
             <Link
               href="/#features"
               onClick={() => setMobileMenuOpen(false)}
@@ -107,13 +117,21 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             >
               Kontak
             </Link>
-            {!isAuthenticated && (
+            {!isAuthenticated ? (
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-md text-primary font-semibold hover:bg-primary/10 transition-colors"
+                className="py-2.5 px-3 rounded-md bg-primary text-primary-foreground text-center font-semibold mt-2"
               >
                 {t("nav.login")}
+              </Link>
+            ) : (
+              <Link
+                href={dashboardUrl || "/create-tenant"}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2.5 px-3 rounded-md bg-primary text-primary-foreground text-center font-semibold mt-2"
+              >
+                {t("nav.dashboard")}
               </Link>
             )}
           </div>

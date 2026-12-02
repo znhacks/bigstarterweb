@@ -1,19 +1,25 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
+import logoJurnalImg from "@/assets/logo-jurnal-mengajar.png";
 
 export function LandingFooter() {
   const t = useTranslations("landing");
 
   return (
-    <footer className="bg-muted/85 border-t border-border py-14">
+    <footer className="bg-muted border-t border-border py-14">
       <div className="container mx-auto px-4 max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-12">
-          {/* Editorial Brand Note */}
+          {/* Brand Note */}
           <div className="md:col-span-5 space-y-3">
-            <Link href="/" className="font-display text-2xl font-bold tracking-tight text-foreground inline-block">
-              JM-Panel
+            <Link href="/" className="inline-flex items-center">
+              <Image
+                src={logoJurnalImg}
+                alt="Jurnal Mengajar"
+                className="h-8 w-auto object-contain"
+              />
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
               Platform pengelolaan, rekapitulasi, dan pemantauan jurnal mengajar guru untuk sekolah modern di Indonesia.
@@ -27,6 +33,11 @@ export function LandingFooter() {
                 Produk
               </h3>
               <ul className="space-y-2.5 text-sm text-muted-foreground">
+                <li>
+                  <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
+                    Ekosistem
+                  </Link>
+                </li>
                 <li>
                   <Link href="/#features" className="hover:text-foreground transition-colors">
                     {t("nav.features")}
@@ -90,7 +101,7 @@ export function LandingFooter() {
 
         <div className="pt-8 border-t border-border/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-muted-foreground text-xs">
           <span>&copy; {new Date().getFullYear()} Jurnal Mengajar. All rights reserved.</span>
-          <span>Dikelola oleh Tim JM-Panel</span>
+          <span>Panel Manajemen Jurnal Mengajar</span>
         </div>
       </div>
     </footer>

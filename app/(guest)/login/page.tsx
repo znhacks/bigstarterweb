@@ -24,7 +24,6 @@ export default function Page() {
       <Card className="mx-auto w-96">
         <CardHeader>
           <CardTitle className="text-2xl">{tlogin("title")}</CardTitle>
-          <CardDescription>{tlogin("desc")}</CardDescription>
         </CardHeader>
         <CardContent>
           {/* Form Login Client Component */}

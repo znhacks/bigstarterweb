@@ -5,8 +5,8 @@ const formattedUrl =
     : `https://${rawUrl}`;
 
 export const siteConfig = {
-  name: "JM-Panel",
-  description: "Platform Pengelolaan & Monitoring Jurnal Mengajar Sekolah.",
+  name: "Jurnal Mengajar",
+  description: "Panel Manajemen & Monitoring Jurnal Mengajar Sekolah.",
   url: formattedUrl,
   ogImage: "/logo.png",
   logo: "/logo.png",

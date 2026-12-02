@@ -275,11 +275,9 @@ export async function regenerateInviteCodeAction(
 
     if (!tenant) return { error: "Organisasi tidak ditemukan." };
 
-    // Buat slug baru dengan akhiran acak yang unik (6 karakter alphanumeric)
-    const baseSlug = (tenant.name || "sekolah")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)+/g, "");
+    // Buat kode undangan / slug acak yang kuat namun ringkas (8 karakter aman tanpa karakter membingungkan)
+    const { randomBytes } = await import("crypto");
+    const alphabet = "23456789abcdefghjkmnpqrstuvwxyz";
 
     let newSlug = "";
     let isUnique = false;
@@ -287,8 +285,8 @@ export async function regenerateInviteCodeAction(
 
     while (!isUnique && attempts < 10) {
       attempts++;
-      const randomSuffix = Math.random().toString(36).substring(2, 8);
-      newSlug = `${baseSlug}-${randomSuffix}`;
+      const bytes = randomBytes(8);
+      newSlug = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
 
       const { data: existing } = await tenantRepo
         .query()

@@ -382,7 +382,7 @@ export async function updateJournalAction(
       hasPermission(authority.permissions, PERMISSIONS.organizationUpdate);
 
     if (!canManage) {
-      return { error: "Akses ditolak: Hanya Pengurus Sekolah (Admin/Owner) yang dapat mengubah data atau status jurnal." };
+      return { error: "Akses ditolak: Hanya Admin Sekolah (Admin/Owner) yang dapat mengubah data atau status jurnal." };
     }
 
     const statusDb =
@@ -461,7 +461,7 @@ export async function deleteJournalAction(
       hasPermission(authority.permissions, PERMISSIONS.organizationUpdate);
 
     if (!canManage) {
-      return { error: "Akses ditolak: Hanya Pengurus Sekolah (Admin/Owner) yang dapat menghapus data jurnal." };
+      return { error: "Akses ditolak: Hanya Admin Sekolah (Admin/Owner) yang dapat menghapus data jurnal." };
     }
 
     const { error: delErr } = await jurnalMengajarSupabaseAdmin

@@ -319,7 +319,7 @@ export function ManageUsersView({
                     </SelectContent>
                   </Select>
                   <p className="text-[11px] text-muted-foreground">
-                    Hanya menampilkan sekolah yang telah terhubung dengan kode aktivasi JM Panel.
+                    Hanya menampilkan sekolah yang telah terhubung dengan kode aktivasi Jurnal Mengajar.
                   </p>
                 </div>
               )}
@@ -432,7 +432,7 @@ export function ManageUsersView({
                     </SelectContent>
                   </Select>
                   <p className="text-[11px] text-muted-foreground">
-                    Hanya menampilkan sekolah yang telah terhubung dengan kode aktivasi JM Panel.
+                    Hanya menampilkan sekolah yang telah terhubung dengan kode aktivasi Jurnal Mengajar.
                   </p>
                 </div>
               )}

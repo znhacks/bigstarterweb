@@ -6,22 +6,31 @@ config();
 
 const isProduction = process.env.NODE_ENV === "production";
 
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? (() => {
-      try {
-        return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname;
-      } catch {
-        return null;
-      }
-    })()
-  : null;
+const getHostname = (url?: string) => {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+};
+
+const supabaseHost = getHostname(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const jmSupabaseHost = getHostname(process.env.NEXT_PUBLIC_JURNALMENGAJAR_SUPABASE_URL);
+const extraSupabaseHosts = Array.from(
+  new Set([supabaseHost, jmSupabaseHost].filter((h): h is string => Boolean(h)))
+);
+const extraSupabaseHttps = extraSupabaseHosts.map((h) => `https://${h}`).join(" ");
+const extraSupabaseConnect = extraSupabaseHosts
+  .map((h) => `https://${h} wss://${h}`)
+  .join(" ");
 
 const cspDirectives = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${!isProduction ? "'unsafe-eval'" : ""} https://*.supabase.co https://api.stripe.com https://app.midtrans.com https://api.xendit.co https://api-m.paypal.com`,
+  `script-src 'self' 'unsafe-inline' ${!isProduction ? "'unsafe-eval'" : ""} ${extraSupabaseHttps} https://*.supabase.co https://api.stripe.com https://app.midtrans.com https://api.xendit.co https://api-m.paypal.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://*.supabase.co https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://images.unsplash.com https://*.public.blob.vercel-storage.com",
-  `connect-src 'self' ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : "https://*.supabase.co wss://*.supabase.co"} ${!isProduction ? "ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*" : ""} https://api.stripe.com https://app.midtrans.com https://api.xendit.co https://api-m.paypal.com`,
+  `img-src 'self' data: blob: ${extraSupabaseHttps} https://*.supabase.co https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://images.unsplash.com https://*.public.blob.vercel-storage.com`,
+  `connect-src 'self' ${extraSupabaseConnect || "https://*.supabase.co wss://*.supabase.co"} ${!isProduction ? "ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*" : ""} https://api.stripe.com https://app.midtrans.com https://api.xendit.co https://api-m.paypal.com`,
   "font-src 'self' data: https://fonts.gstatic.com",
   "frame-src 'self' https://*.midtrans.com https://checkout.stripe.com https://www.paypal.com",
   "frame-ancestors 'self'",
@@ -97,14 +106,10 @@ const nextConfig: NextConfig = {
         protocol: "http",
         hostname: "localhost"
       },
-      ...(supabaseHost
-        ? [
-            {
-              protocol: "https" as const,
-              hostname: supabaseHost
-            }
-          ]
-        : []),
+      ...extraSupabaseHosts.map((hostname) => ({
+        protocol: "https" as const,
+        hostname
+      })),
       {
         protocol: "https",
         hostname: "*.supabase.co"

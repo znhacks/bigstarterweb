@@ -37,8 +37,8 @@
           "description": "Kelola pengaturan umum sekolah Anda."
         },
         "member": {
-          "title": "Kelola Pengurus Sekolah",
-          "description": "Lihat dan kelola pengurus, peran, serta undangan tertunda."
+          "title": "Kelola Admin Sekolah",
+          "description": "Lihat dan kelola Admin, peran, serta undangan tertunda."
         },
         "billing": {
           "title": "Kelola Paket Sekolah",
@@ -95,12 +95,12 @@
         "description": "Lacak pendapatan, langganan, dan aktivitas tim dengan antarmuka modern."
       },
       "users": {
-        "title": "Pengguna JM-Panel",
+        "title": "Pengguna Jurnal Mengajar",
         "description": "Kelola, lihat, dan awasi semua profil pengguna terdaftar dan keanggotaan sekolah."
       },
       "organizations": {
         "title": "Sekolah Superadmin",
-        "description": "Kelola dan awasi semua sekolah yang terdaftar, paket yang aktif, jumlah pengurus, serta metadata."
+        "description": "Kelola dan awasi semua sekolah yang terdaftar, paket yang aktif, jumlah Admin, serta metadata."
       },
       "billing": {
         "title": "Keuangan Superadmin",
@@ -291,7 +291,7 @@
       "accept": "Terima",
       "loading": "Sedang Bergabung...",
       "org-notfound": "Sekolah {{orgname}} tidak ditemukan.",
-      "alreadyjoin": "Anda sudah terdaftar sebagai pengurus di sekolah {{orgname}}.",
+      "alreadyjoin": "Anda sudah terdaftar sebagai Admin di sekolah {{orgname}}.",
       "invalidinvite": "Undangan tidak valid atau role belum ditetapkan.",
       "failedprocess": "Gagal memproses pendaftaran bergabung.",
       "failedreject": "Gagal menolak undangan",
@@ -438,7 +438,9 @@
       "tasks": "Tugas",
       "settings": "Pengaturan",
       "account": "Akun",
+      "members": "Anggota",
       "organization": "Sekolah",
+      "appearance": "Tampilan",
       "billing": "Berlangganan",
       "pricing": "Paket Langganan",
       "manageBilling": "Kelola Langganan",
@@ -490,7 +492,7 @@
     "classic": "Dashboard Klasik",
     "organization": "Sekolah",
     "general": "Umum",
-    "member": "Pengurus",
+    "member": "Admin",
     "billing": "Berlangganan",
     "newOrg": "Sekolah Baru",
     "noOrg": "Tidak ada sekolah",
@@ -506,17 +508,17 @@
   },
   "organization": {
     "title": "Pengaturan Sekolah",
-    "subtitle": "Kelola sekolah, pengurus, dan paket langganan sekolah Anda",
+    "subtitle": "Kelola sekolah, Admin, dan paket langganan sekolah Anda",
     "menu": {
       "general": "Umum",
-      "member": "Pengurus",
+      "member": "Anggota",
       "billing": "Berlangganan",
       "history-billing": "Riwayat Pembayaran",
       "appearance": "Tampilan"
     },
     "organization-general": {
       "readOnlyTitle": "Mode Baca Saja",
-      "readOnlyDesc": "Anda masuk sebagai pengurus (**Member**). Anda hanya diizinkan untuk melihat pengaturan sekolah dan tidak memiliki hak akses untuk memodifikasinya.",
+      "readOnlyDesc": "Anda masuk sebagai Admin (**Member**). Anda hanya diizinkan untuk melihat pengaturan sekolah dan tidak memiliki hak akses untuk memodifikasinya.",
       "logo": {
         "title": "Logo Sekolah",
         "desc": "Unggah logo untuk sekolah Anda."
@@ -557,24 +559,24 @@
       "currencyLabel": "Mata Uang"
     },
     "organization-member": {
-      "title": "Kelola Pengurus",
-      "subTitle": "Lihat dan kelola pengurus, peran, serta undangan tertunda.",
-      "limit": "Limit: {count} / {max} Pengurus",
+      "title": "Kelola Admin",
+      "subTitle": "Lihat dan kelola Admin, peran, serta undangan tertunda.",
+      "limit": "Limit: {count} / {max} Admin",
       "tabs": {
-        "active": "Pengurus aktif",
+        "active": "Admin aktif",
         "pending": "Undangan tertunda"
       },
       "placeholders": {
-        "noActive": "Tidak ada pengurus aktif ditemukan.",
+        "noActive": "Tidak ada Admin aktif ditemukan.",
         "noPending": "Tidak ada undangan tertunda ditemukan.",
         "invitedTo": "Diundang sebagai",
         "statusPending": "Tertunda"
       },
       "inviteCard": {
-        "title": "Undang pengurus",
-        "desc": "Tambahkan pengurus ke sekolah Anda dengan mengirimkan email undangan dan menetapkan peran mereka.",
-        "limitAlertTitle": "Batas Kuota Pengurus Tercapai",
-        "limitAlertDesc": "Batas maksimal {max} pengurus telah tercapai. Silakan upgrade paket Anda di menu Berlangganan untuk menambah kuota.",
+        "title": "Undang Admin",
+        "desc": "Tambahkan Admin ke sekolah Anda dengan mengirimkan email undangan dan menetapkan peran mereka.",
+        "limitAlertTitle": "Batas Kuota Admin Tercapai",
+        "limitAlertDesc": "Batas maksimal {max} Admin telah tercapai. Silakan upgrade paket Anda di menu Berlangganan untuk menambah kuota.",
         "email": "Email",
         "role": "Peran",
         "selectRole": "Pilih Peran",
@@ -588,8 +590,8 @@
         "btnRemove": "Hapus"
       },
       "alerts": {
-        "roleUpdated": "Role pengurus berhasil diperbarui.",
-        "memberRemoved": "Pengurus berhasil dihapus dari sekolah.",
+        "roleUpdated": "Role Admin berhasil diperbarui.",
+        "memberRemoved": "Admin berhasil dihapus dari sekolah.",
         "inviteCancelled": "Undangan berhasil ditarik kembali.",
         "inviteSent": "Undangan telah sukses dikirim ke {email}.",
         "errorInvite": "Gagal mengirim email undangan. Silakan periksa kredensial MailerSend Anda."
@@ -767,8 +769,8 @@
       "userDesc": "Preferensi tema pribadi Anda. Ini menimpa tema sekolah.",
       "userHelp": "Tema Anda disimpan di profil dan mengikuti Anda di semua sekolah.",
       "tenantTitle": "Tema Sekolah",
-      "tenantDesc": "Atur tema default untuk semua pengurus sekolah ini. Pengurus yang mengatur tema sendiri akan menggunakan temanya.",
-      "tenantHelp": "Tema ini berlaku untuk pengurus yang belum menyesuaikan tampilannya sendiri.",
+      "tenantDesc": "Atur tema default untuk semua Admin sekolah ini. Admin yang mengatur tema sendiri akan menggunakan temanya.",
+      "tenantHelp": "Tema ini berlaku untuk Admin yang belum menyesuaikan tampilannya sendiri.",
       "sourceUser": "Tema kustom Anda",
       "sourceTenant": "Dari sekolah",
       "sourceDefault": "Default aplikasi",
@@ -782,7 +784,7 @@
   },
   "superadmin": {
     "users": {
-      "title": "Pengguna JM-Panel",
+      "title": "Pengguna Jurnal Mengajar",
       "desc": "Kelola, lihat, dan awasi semua profil pengguna terdaftar dan keanggotaan sekolah.",
       "roles": {
         "superadmin": "Superadmin",
@@ -862,13 +864,13 @@
     },
     "organizations": {
       "title": "Sekolah",
-      "detail": "Kelola dan awasi semua sekolah yang terdaftar, paket yang aktif, jumlah pengurus, serta metadata.",
+      "detail": "Kelola dan awasi semua sekolah yang terdaftar, paket yang aktif, jumlah Admin, serta metadata.",
       "detailSubtitle": "Informasi lengkap mengenai profil dan konfigurasi sekolah.",
       "selected": "dipilih",
       "column": "Kolom",
       "table": {
         "name": "Nama",
-        "members": "Pengurus",
+        "members": "Admin",
         "createdOn": "Dibuat pada",
         "plan": "Paket",
         "status": "Status",
@@ -879,12 +881,12 @@
       "kpis": {
         "total": "Total Sekolah",
         "premium": "Langganan Premium",
-        "members": "Total Seluruh Pengurus"
+        "members": "Total Seluruh Admin"
       },
       "searchPlaceholder": "Cari sekolah berdasarkan nama...",
       "placeholders": {
         "noOrgs": "Sekolah tidak ditemukan.",
-        "members": "pengurus",
+        "members": "Admin",
         "createdOn": "Dibuat pada tanggal",
         "freeAccess": "Akses Gratis",
         "plan": "PAKET"
@@ -897,7 +899,7 @@
       },
       "dialogDelete": {
         "title": "Apakah Anda benar-benar yakin?",
-        "desc": "Tindakan ini akan menghapus sekolah {orgName} beserta seluruh data relasi langganan, transaksi, dan keanggotaan pengurusnya secara permanen dari database. Tindakan ini tidak dapat dibatalkan."
+        "desc": "Tindakan ini akan menghapus sekolah {orgName} beserta seluruh data relasi langganan, transaksi, dan keanggotaan adminnya secara permanen dari database. Tindakan ini tidak dapat dibatalkan."
       },
       "alerts": {
         "deletedTitle": "Sekolah Dihapus",
@@ -1493,7 +1495,7 @@
       "ctaSecondary": "Lihat Fitur"
     },
     "features": {
-      "title": "Fitur Utama JM-Panel",
+      "title": "Fitur Utama Jurnal Mengajar",
       "subtitle": "Dirancang khusus untuk monitoring jurnal mengajar, rekapitulasi jam guru, dan manajemen multi-sekolah.",
       "items": {
         "sync": {
@@ -1511,7 +1513,7 @@
       }
     },
     "pricing": {
-      "title": "Tertarik Menggunakan JM-Panel?",
+      "title": "Tertarik Menggunakan Jurnal Mengajar?",
       "subtitle": "Mulai sekarang juga sesuai kebutuhan anda",
       "monthly": "Bulanan",
       "yearly": "Tahunan"

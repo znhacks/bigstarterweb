@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 export async function generateMetadata() {
   return generateMeta({
     title: "404 - Halaman Tidak Ditemukan",
-    description: "Halaman yang Anda tuju tidak ditemukan di portal JM-Panel.",
+    description: "Halaman yang Anda tuju tidak ditemukan di portal Jurnal Mengajar.",
     canonical: "/pages/error/404"
   });
 }

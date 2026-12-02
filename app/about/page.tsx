@@ -24,14 +24,14 @@ export default async function AboutPage() {
       <LandingHeader isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
       <div className="flex-1 container mx-auto px-4 py-20">
         <div className="max-w-3xl mx-auto space-y-8">
-          <h1 className="text-4xl font-extrabold tracking-tight">Tentang Jurnal Mengajarku</h1>
+          <h1 className="text-4xl font-extrabold tracking-tight">Tentang Jurnal Mengajar</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Jurnal Mengajarku mempermudah para guru dan pihak sekolah mencatat, memantau, dan melaporkan aktivitas belajar mengajar di kelas. Kami membangun platform ini untuk meringankan beban administratif harian, sehingga guru dapat sepenuhnya berfokus pada pendampingan siswa.
+            Jurnal Mengajar mempermudah para guru dan pihak sekolah mencatat, memantau, dan melaporkan aktivitas belajar mengajar di kelas. Kami membangun platform ini untuk meringankan beban administratif harian, sehingga guru dapat sepenuhnya berfokus pada pendampingan siswa.
           </p>
           <div className="space-y-4">
             <h2 className="text-2xl font-bold">Misi Kami</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Misi kami adalah mendigitalisasi administrasi sekolah, khususnya jurnal mengajar, agar menjadi lebih efisien, transparan, dan mudah diakses dari mana saja. Dengan JM Panel, kepala sekolah dan staf administrasi juga dapat dengan mudah memantau kehadiran dan aktivitas mengajar secara langsung.
+              Misi kami adalah mendigitalisasi administrasi sekolah, khususnya jurnal mengajar, agar menjadi lebih efisien, transparan, dan mudah diakses dari mana saja. Dengan Panel Jurnal Mengajar, kepala sekolah dan staf administrasi juga dapat dengan mudah memantau kehadiran dan aktivitas mengajar secara langsung.
             </p>
           </div>
           <div className="space-y-4">

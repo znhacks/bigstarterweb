@@ -190,7 +190,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                 <div
                   key={plan.id}
                   className={`relative bg-card rounded-2xl border p-7 flex flex-col w-full transition-all duration-200 ${isPopular
-                    ? "border-primary/60 shadow-[0_18px_40px_-18px_rgba(30,58,138,0.20)] ring-1 ring-primary/15"
+                    ? "border-primary/60 shadow-[0_18px_40px_-18px_rgba(29,78,216,0.20)] ring-1 ring-primary/15"
                     : "border-border shadow-xs hover:border-border/80 hover:shadow-sm"
                     }`}
                 >
@@ -198,7 +198,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                     <h3 className="font-display text-2xl font-bold text-foreground">{planName}</h3>
                     {isPopular && (
                       <span className="bg-primary/12 text-primary border border-primary/25 text-xs font-semibold px-2.5 py-1 rounded-full">
-                        Disarankan
+                        Populer
                       </span>
                     )}
                   </div>
@@ -211,7 +211,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                   <ul className="space-y-3.5 mb-8 flex-1 text-sm text-foreground/90">
                     {features.map((feature, j) => (
                       <li key={j} className="flex items-start gap-3">
-                        <Check className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+                        <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -223,7 +223,7 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                       className="w-full shadow-none"
                       size="lg"
                     >
-                      {isPopular ? "Pilih Paket Rekomendasi" : "Pilih Paket"}
+                      {isPopular ? "Pilih Paket" : "Pilih Paket"}
                     </Button>
                   </a>
                 </div>

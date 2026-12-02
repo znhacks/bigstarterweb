@@ -79,7 +79,7 @@ export function SchoolUsersView({
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Pemantauan Pengguna & Guru Sekolah</h1>
           <p className="text-muted-foreground text-xs mt-1">
-            Daftar guru, pengurus, NIP, mata pelajaran, dan status keaktifan pengguna yang terdaftar di sekolah {tenantName || ""}.
+            Daftar guru, admin, NIP, mata pelajaran, dan status keaktifan pengguna yang terdaftar di sekolah {tenantName || ""}.
           </p>
         </div>
         <SchoolMultiFilter

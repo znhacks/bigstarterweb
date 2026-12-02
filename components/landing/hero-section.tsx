@@ -11,24 +11,24 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
   const t = useTranslations("landing");
 
   return (
-    <section className="relative isolate overflow-hidden pt-32 pb-20 md:pt-44 md:pb-28 border-b border-border/60">
-      {/* Subtle Classroom Photo Background with Blue Wash & Fade-Out Mask (Opsi 2) */}
+    <section className="relative isolate overflow-hidden pt-28 pb-16 md:pt-40 md:pb-24 border-b border-border/80">
+      {/* Subtle Classroom Photo Background with Smooth Fade-Out */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <Image
           src={heroBgImg}
           alt=""
           fill
           priority
-          className="object-cover object-center opacity-[0.26] dark:opacity-[0.24] select-none"
+          className="object-cover object-center opacity-[0.22] dark:opacity-[0.20] select-none"
         />
-        <div className="absolute inset-0 bg-primary/[0.06] dark:bg-secondary/[0.10]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/25 via-background/45 to-background" />
-        <div className="absolute inset-x-0 top-0 h-[440px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(30,58,138,0.12),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(59,130,246,0.18),transparent)]" />
+        <div className="absolute inset-0 bg-primary/[0.05] dark:bg-secondary/[0.08]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/60 to-background" />
+        <div className="absolute inset-x-0 top-0 h-[440px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(29,78,216,0.10),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(59,130,246,0.16),transparent)]" />
       </div>
 
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-4 max-w-5xl">
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
-          <div className="mb-8 inline-flex items-center justify-center">
+          <div className="mb-7 inline-flex items-center justify-center">
             <Image
               src={logoJurnalImg}
               alt="Jurnal Mengajar"
@@ -37,7 +37,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
             />
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.12] text-foreground mb-6">
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.12] text-foreground mb-5">
             {(() => {
               const title = t("hero.title");
               const highlight = "Jurnal Mengajar";
@@ -60,16 +60,16 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
             })()}
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-muted-foreground leading-relaxed mb-9 max-w-2xl">
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl">
             {t("hero.subtitle")}
           </p>
 
+          {/* Horizontal Commercial CTA Pair */}
           <div className="flex flex-row flex-wrap items-center justify-center gap-3">
             <Link href={isAuthenticated ? (dashboardUrl || "/create-tenant") : "/login"}>
               <Button
                 size="lg"
-                variant="outline"
-                className="h-11 px-6 sm:px-8 text-sm font-medium rounded-lg border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors"
+                className="h-11 px-7 sm:px-8 text-sm font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all"
               >
                 {isAuthenticated ? t("nav.dashboard") : t("hero.ctaPrimary")}
               </Button>
@@ -82,7 +82,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
               <Button
                 size="lg"
                 variant="outline"
-                className="h-11 px-6 sm:px-8 text-sm font-medium rounded-lg border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors"
+                className="h-11 px-7 sm:px-8 text-sm font-semibold rounded-lg border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors"
               >
                 {t("hero.ctaApp")}
               </Button>

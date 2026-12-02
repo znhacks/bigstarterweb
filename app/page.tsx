@@ -39,8 +39,8 @@ export default async function LandingPage() {
       <LandingHeader isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
       <div className="flex-1">
         <HeroSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
-        <FeaturesSection />
         <IntegrationSection />
+        <FeaturesSection />
         <PricingSection 
           plans={plans ?? []} 
           planPrices={planPrices ?? []} 

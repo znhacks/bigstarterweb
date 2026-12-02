@@ -143,10 +143,22 @@ export const navItems: NavGroup[] = [
             href: "/settings/general"
           },
           {
+            title: "users.members",
+            href: "/organization/member",
+            tenantScoped: true,
+            permissions: [PERMISSIONS.membersRead]
+          },
+          {
             title: "users.organization",
             href: "/organization/general",
             tenantScoped: true,
             permissions: [PERMISSIONS.organizationRead]
+          },
+          {
+            title: "users.appearance",
+            href: "/organization/appearance",
+            tenantScoped: true,
+            permissions: [PERMISSIONS.organizationUpdate]
           }
         ]
       }

@@ -139,7 +139,7 @@ export function OrganizationMembers() {
 
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-4">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       {/* SHADCN ALERT NOTIFICATION */}
       {alertMessage && (
         <Alert
@@ -169,9 +169,9 @@ export function OrganizationMembers() {
         <CardContent className="divide-border/60 divide-y p-0">
           {/* Section 1: Invite a Member */}
           {canInvite && (
-            <div className="bg-muted/10 space-y-6 p-8">
+            <div className="space-y-5 p-6">
               <div className="space-y-1">
-                <h2 className="text-foreground text-xl font-semibold tracking-tight">
+                <h2 className="text-foreground text-lg font-semibold tracking-tight">
                   {t("inviteCard.title")}
                 </h2>
                 <p className="text-muted-foreground text-sm leading-relaxed">
@@ -180,7 +180,7 @@ export function OrganizationMembers() {
               </div>
 
               {isLimitReached && (
-                <Alert className="rounded-2xl border-amber-500/20 bg-amber-500/10 text-amber-600">
+                <Alert className="rounded-xl border-amber-500/20 bg-amber-500/10 text-amber-600">
                   <ShieldAlert className="h-4 w-4 text-amber-600" />
                   <AlertTitle>{t("inviteCard.limitAlertTitle")}</AlertTitle>
                   <AlertDescription>
@@ -189,10 +189,10 @@ export function OrganizationMembers() {
                 </Alert>
               )}
 
-              <form onSubmit={handleInviteSubmit} className={`space-y-4 ${isLimitReached ? "opacity-60 grayscale-[50%]" : ""}`}>
-                <div className="flex w-full flex-col items-start gap-4 md:flex-row md:items-end">
-                  <div className="w-full space-y-2 md:flex-1">
-                    <label htmlFor="email" className="text-foreground text-sm font-semibold">
+              <form onSubmit={handleInviteSubmit} className={`${isLimitReached ? "opacity-60 grayscale-[50%]" : ""}`}>
+                <div className="flex w-full flex-col gap-3 md:flex-row md:items-end">
+                  <div className="w-full space-y-1.5 md:flex-1">
+                    <label htmlFor="email" className="text-foreground block text-xs font-semibold">
                       {t("inviteCard.email")}
                     </label>
                     <Input
@@ -207,8 +207,8 @@ export function OrganizationMembers() {
                     />
                   </div>
 
-                  <div className="w-full space-y-2 md:w-[160px]">
-                    <label htmlFor="role" className="text-foreground text-sm font-semibold">
+                  <div className="w-full space-y-1.5 md:w-[160px]">
+                    <label htmlFor="role" className="text-foreground block text-xs font-semibold">
                       {t("inviteCard.role")}
                     </label>
                     <Select
@@ -217,7 +217,7 @@ export function OrganizationMembers() {
                       disabled={isInviting || isLimitReached}>
                       <SelectTrigger
                         id="role"
-                        className="border-border/80 bg-background h-10 focus:ring-1">
+                        className="border-border/80 bg-background h-10 w-full focus:ring-1">
                         <SelectValue placeholder={t("inviteCard.selectRole")} />
                       </SelectTrigger>
                       <SelectContent>
@@ -229,13 +229,11 @@ export function OrganizationMembers() {
                       </SelectContent>
                     </Select>
                   </div>
-                </div>
 
-                <div className="flex justify-end pt-2">
                   <Button
                     type="submit"
                     disabled={isInviting || isLimitReached || !inviteEmail.trim() || !inviteRoleId}
-                    className="bg-foreground text-background hover:bg-foreground/90 inline-flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                    className="h-10 shrink-0 gap-2 px-6 text-sm font-medium md:w-auto w-full">
                     {isInviting && <Loader2 className="h-4 w-4 animate-spin" />}
                     {isInviting ? t("inviteCard.btnSending") : t("inviteCard.btnInvite")}
                   </Button>
@@ -268,20 +266,20 @@ export function OrganizationMembers() {
 
               {/* Sub-section: Kode Undangan */}
               {orgSlug && (
-                <div className="border-t border-border/60 bg-muted/20 p-4 rounded-xl space-y-2 mt-4">
+                <div className="rounded-xl border border-border/70 bg-muted/30 p-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <Key className="h-4 w-4 text-emerald-600" /> Kode Undangan
+                        <Key className="h-4 w-4 text-primary" /> Kode Undangan
                       </h3>
                       <p className="text-xs text-muted-foreground mt-0.5">
                         Bagikan kode ini ke anggota baru agar mereka dapat bergabung saat melakukan pendaftaran.
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
-                      <div className="flex h-9 items-center justify-between gap-2.5 rounded-lg border border-border/80 bg-background px-3 font-mono text-xs font-bold text-foreground">
+                      <div className="flex h-9 items-center justify-between gap-2.5 rounded-lg border border-border/80 bg-background px-3 font-mono text-xs font-semibold text-foreground">
                         <span className="tracking-wider select-all">
-                          {isCodeRevealed ? orgSlug : "••••••••••••"}
+                          {isCodeRevealed ? orgSlug : "••••••••"}
                         </span>
                         <button
                           type="button"
@@ -325,15 +323,15 @@ export function OrganizationMembers() {
           )}
 
           {/* Section 2: Manage Members List */}
-          <div className="space-y-6 p-8">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div className="space-y-5 p-6">
+            <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
               <div className="space-y-1">
-                <h2 className="text-foreground text-xl font-semibold tracking-tight">
+                <h2 className="text-foreground text-lg font-semibold tracking-tight">
                   {t("title")} ({orgName})
                 </h2>
                 <p className="text-muted-foreground text-sm">{t("subTitle")}</p>
               </div>
-              <div className="bg-muted text-foreground/80 h-fit shrink-0 rounded-xl border px-4 py-2 text-xs font-medium">
+              <div className="bg-muted text-foreground/80 h-fit w-fit shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium">
                 {t("limit", { count: members.length, max: maxUsers })}
               </div>
             </div>
@@ -341,7 +339,7 @@ export function OrganizationMembers() {
             {/* Pencarian */}
             <form onSubmit={handleSearchSubmit} className="flex max-w-md gap-2">
               <div className="relative flex-1">
-                <Search className="text-muted-foreground absolute top-2.5 left-3 h-4 w-4" />
+                <Search className="text-muted-foreground absolute top-3 left-3 h-4 w-4" />
                 <Input
                   placeholder="Cari nama anggota..."
                   value={searchQuery}
@@ -349,21 +347,21 @@ export function OrganizationMembers() {
                   className="border-border/80 h-10 pl-9 focus-visible:ring-1"
                 />
               </div>
-              <Button type="submit" size="sm" className="h-10 px-4">
+              <Button type="submit" variant="outline" className="h-10 px-4">
                 Cari
               </Button>
             </form>
 
-            <Tabs defaultValue="active" className="w-full space-y-6">
-              <TabsList className="h-auto w-full justify-start rounded-none border-b bg-transparent p-0">
+            <Tabs defaultValue="active" className="w-full space-y-5">
+              <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b bg-transparent p-0">
                 <TabsTrigger
                   value="active"
-                  className="data-[state=active]:border-b-foreground rounded-none border-b-2 border-transparent bg-transparent px-1 pb-3 text-sm font-medium shadow-none transition-all data-[state=active]:bg-transparent">
+                  className="data-[state=active]:border-b-primary data-[state=active]:text-foreground text-muted-foreground rounded-none border-b-2 border-transparent bg-transparent px-1 pb-2.5 text-sm font-medium shadow-none transition-all data-[state=active]:bg-transparent">
                   {t("tabs.active")}
                 </TabsTrigger>
                 <TabsTrigger
                   value="pending"
-                  className="data-[state=active]:border-b-foreground text-muted-foreground rounded-none border-b-2 border-transparent bg-transparent px-1 pb-3 text-sm font-medium shadow-none transition-all data-[state=active]:bg-transparent">
+                  className="data-[state=active]:border-b-primary data-[state=active]:text-foreground text-muted-foreground rounded-none border-b-2 border-transparent bg-transparent px-1 pb-2.5 text-sm font-medium shadow-none transition-all data-[state=active]:bg-transparent">
                   {t("tabs.pending")} ({pendingInvites.length})
                 </TabsTrigger>
               </TabsList>
