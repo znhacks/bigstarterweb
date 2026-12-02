@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { Monitor, Smartphone, Globe } from "lucide-react";
+import { PhoneFrame } from "@/components/landing/phone-frame";
+import { DesktopFrame } from "@/components/landing/desktop-frame";
 import jmpanelImg from "@/assets/jmpanel.png";
 import jmpanelLightImg from "@/assets/jmpanel_light.png";
 import jurnalmengajarkuImg from "@/assets/jurnalmengajarku.png";
@@ -136,58 +137,38 @@ export function IntegrationSection() {
 
           {/* Right: Dynamic Product Mockup */}
           <div className="lg:col-span-7 relative flex items-center justify-center min-h-[360px] md:min-h-[480px] w-full">
-            {/* Desktop / Web Frame */}
+            {/* Desktop / Laptop Frame */}
             <div
-              className={`absolute w-full rounded-2xl overflow-hidden border border-border shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] bg-card transition-all duration-500 ease-in-out ${
+              className={`w-full transition-all duration-500 ease-in-out ${
                 activeTab === "mobile"
-                  ? "opacity-0 scale-95 pointer-events-none"
+                  ? "opacity-0 scale-95 pointer-events-none absolute"
                   : "opacity-100 scale-100"
               }`}
             >
-              <div className="flex items-center justify-between bg-muted/70 px-4 py-2.5 border-b border-border text-[11px] font-medium text-muted-foreground">
-                <span className="truncate">
-                  {activeTab === "web" ? "Jurnal Mengajar Web" : "Panel Manajemen"}
-                </span>
-                <span className="font-mono text-[10px] opacity-80">
-                  {activeTab === "web" ? "aplikasi.jurnalmengajar.com" : "jurnalmengajar.com"}
-                </span>
-              </div>
-
-              <div className="relative w-full aspect-video overflow-hidden">
-                <Image
-                  src={activeTab === "web" ? webjmLightImg : jmpanelLightImg}
-                  alt="Desktop Screenshot (Light)"
-                  fill
-                  className="block dark:hidden object-cover object-top transition-opacity duration-300"
-                  priority
-                />
-                <Image
-                  src={activeTab === "web" ? webjmImg : jmpanelImg}
-                  alt="Desktop Screenshot (Dark)"
-                  fill
-                  className="hidden dark:block object-cover object-top transition-opacity duration-300"
-                  priority
-                />
-              </div>
+              <DesktopFrame
+                lightSrc={activeTab === "web" ? webjmLightImg : jmpanelLightImg}
+                darkSrc={activeTab === "web" ? webjmImg : jmpanelImg}
+                alt="Desktop Screenshot"
+                title={activeTab === "web" ? "Jurnal Mengajar Web" : "Panel Manajemen"}
+                url={activeTab === "web" ? "aplikasi.jurnalmengajar.com" : "jurnalmengajar.com"}
+                priority
+              />
             </div>
 
             {/* Mobile Phone Frame */}
             <div
-              className={`absolute w-[230px] md:w-[270px] aspect-[9/16] rounded-[2rem] border-[7px] border-foreground/15 overflow-hidden shadow-[0_24px_60px_-15px_rgba(15,23,42,0.28)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] bg-card transition-all duration-500 ease-in-out ${
+              className={`transition-all duration-500 ease-in-out ${
                 activeTab === "mobile"
                   ? "opacity-100 scale-100"
-                  : "opacity-0 scale-105 pointer-events-none z-[-1]"
+                  : "opacity-0 scale-105 pointer-events-none absolute z-[-1]"
               }`}
             >
-              <div className="relative w-full h-full">
-                <Image
-                  src={jurnalmengajarkuImg}
-                  alt="Mobile Screenshot"
-                  fill
-                  className="object-cover object-top"
-                  priority
-                />
-              </div>
+              <PhoneFrame
+                src={jurnalmengajarkuImg}
+                alt="Mobile Screenshot"
+                priority
+                className="w-[230px] md:w-[260px]"
+              />
             </div>
           </div>
         </div>

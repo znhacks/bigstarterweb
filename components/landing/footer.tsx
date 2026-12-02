@@ -58,6 +58,16 @@ export function LandingFooter() {
                     Aplikasi Guru ↗
                   </a>
                 </li>
+                <li>
+                  <a
+                    href="https://tutorial.jurnalmengajar.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-foreground transition-colors inline-flex items-center gap-1"
+                  >
+                    Panduan ↗
+                  </a>
+                </li>
               </ul>
             </div>
 
@@ -101,7 +111,7 @@ export function LandingFooter() {
 
         <div className="pt-8 border-t border-border/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-muted-foreground text-xs">
           <span>&copy; {new Date().getFullYear()} Jurnal Mengajar. All rights reserved.</span>
-          <span>Panel Manajemen Jurnal Mengajar</span>
+          <span>Jurnal Mengajar</span>
         </div>
       </div>
     </footer>

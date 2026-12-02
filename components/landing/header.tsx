@@ -32,7 +32,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-7 text-sm font-medium text-muted-foreground">
+        <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 text-sm font-medium text-muted-foreground">
           <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
             Ekosistem
           </Link>
@@ -42,11 +42,19 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
           <Link href="/#pricing" className="hover:text-foreground transition-colors">
             {t("nav.pricing")}
           </Link>
+          <Link href="/#faq" className="hover:text-foreground transition-colors">
+            FAQ
+          </Link>
+          <a
+            href="https://tutorial.jurnalmengajar.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground transition-colors"
+          >
+            Panduan
+          </a>
           <Link href="/about" className="hover:text-foreground transition-colors">
             {t("nav.about")}
-          </Link>
-          <Link href="/contact" className="hover:text-foreground transition-colors">
-            Kontak
           </Link>
         </nav>
 
@@ -54,13 +62,13 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
           <ThemeSwitch />
           {!isAuthenticated ? (
             <Link href="/login" className="hidden sm:inline-flex">
-              <Button size="sm" className="px-4 font-medium shadow-none">
-                {t("nav.login")}
+              <Button variant="outline" size="sm" className="px-4 font-semibold border-border bg-card text-foreground hover:bg-muted shadow-none">
+                Panel
               </Button>
             </Link>
           ) : (
             <Link href={dashboardUrl || "/create-tenant"} className="hidden sm:inline-flex">
-              <Button size="sm" className="px-4 font-medium shadow-none">
+              <Button variant="outline" size="sm" className="px-4 font-semibold border-border bg-card text-foreground hover:bg-muted shadow-none">
                 {t("nav.dashboard")}
               </Button>
             </Link>
@@ -104,6 +112,22 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               {t("nav.pricing")}
             </Link>
             <Link
+              href="/#faq"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            >
+              FAQ
+            </Link>
+            <a
+              href="https://tutorial.jurnalmengajar.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            >
+              Panduan
+            </a>
+            <Link
               href="/about"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
@@ -123,7 +147,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-2.5 px-3 rounded-md bg-primary text-primary-foreground text-center font-semibold mt-2"
               >
-                {t("nav.login")}
+                Panel
               </Link>
             ) : (
               <Link

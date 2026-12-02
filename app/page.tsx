@@ -6,6 +6,8 @@ import { HeroSection } from "@/components/landing/hero-section";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { IntegrationSection } from "@/components/landing/integration-section";
 import { PricingSection } from "@/components/landing/pricing-section";
+import { FaqSection } from "@/components/landing/faq-section";
+import { CtaSection } from "@/components/landing/cta-section";
 import { LandingFooter } from "@/components/landing/footer";
 
 export default async function LandingPage() {
@@ -47,6 +49,8 @@ export default async function LandingPage() {
           isAuthenticated={!!session}
           dashboardUrl={dashboardUrl}
         />
+        <FaqSection />
+        <CtaSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
       </div>
       <LandingFooter />
     </main>
