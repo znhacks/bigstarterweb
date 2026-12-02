@@ -5,21 +5,30 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import logoJurnalImg from "@/assets/logo-jurnal-mengajar.png";
+import heroBgImg from "@/assets/hero-bg.jpg";
 
 export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated?: boolean, dashboardUrl?: string }) {
   const t = useTranslations("landing");
 
   return (
-    <section className="relative overflow-hidden pt-32 pb-20 md:pt-44 md:pb-28 border-b border-border/60">
-      {/* Deep Navy & Cobalt Atmospheric Wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] -z-10 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(30,58,138,0.11),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(59,130,246,0.16),transparent)]"
-      />
+    <section className="relative isolate overflow-hidden pt-32 pb-20 md:pt-44 md:pb-28 border-b border-border/60">
+      {/* Subtle Classroom Photo Background with Blue Wash & Fade-Out Mask (Opsi 2) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <Image
+          src={heroBgImg}
+          alt=""
+          fill
+          priority
+          className="object-cover object-center opacity-[0.26] dark:opacity-[0.24] select-none"
+        />
+        <div className="absolute inset-0 bg-primary/[0.06] dark:bg-secondary/[0.10]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/25 via-background/45 to-background" />
+        <div className="absolute inset-x-0 top-0 h-[440px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(30,58,138,0.12),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(59,130,246,0.18),transparent)]" />
+      </div>
 
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
-          <div className="mb-8 inline-flex items-center justify-center rounded-2xl dark:bg-white/95 dark:px-5 dark:py-3">
+          <div className="mb-8 inline-flex items-center justify-center">
             <Image
               src={logoJurnalImg}
               alt="Jurnal Mengajar"

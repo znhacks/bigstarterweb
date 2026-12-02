@@ -19,7 +19,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
         <div className="flex items-center">
           <Link
             href="/"
-            className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-white/95 dark:px-2.5 dark:py-1"
+            className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Jurnal Mengajar"
           >
             <Image

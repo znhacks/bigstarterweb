@@ -147,7 +147,7 @@ export function IntegrationSection() {
                   {activeTab === "web" ? "Web Jurnal Mengajar" : "JM-Panel Dashboard"}
                 </span>
                 <span className="font-mono text-[10px] opacity-75">
-                  {activeTab === "web" ? "jurnal-mengajar-ebcc6.web.app" : "panel.jurnalmengajar.com"}
+                  {activeTab === "web" ? "aplikasi.jurnalmengajar.com" : "panel.jurnalmengajar.com"}
                 </span>
               </div>
 
