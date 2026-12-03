@@ -1,17 +1,22 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Settings, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { StoreButtons } from "@/components/landing/store-buttons";
 import { PhoneFrame } from "@/components/landing/phone-frame";
 import heroBgImg from "@/assets/hero-bg.jpg";
-import jurnalmengajarkuImg from "@/assets/jurnalmengajarku.png";
+import dasborGuruImg from "@/assets/dasbor_guru.png";
+import dasborAdminImg from "@/assets/ss_admin_dashboard.jpg";
 
 export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated?: boolean, dashboardUrl?: string }) {
   const t = useTranslations("landing");
+  const [activeScreen, setActiveScreen] = useState<"guru" | "admin">("guru");
+
+  const isGuruFront = activeScreen === "guru";
 
   return (
     <section className="relative isolate overflow-hidden pt-28 pb-16 md:pt-36 md:pb-24 border-b border-border/80">
@@ -30,10 +35,10 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
       </div>
 
       <div className="container mx-auto px-4 max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left: Headline, Value Prop & Universal CTAs */}
-          <div className="lg:col-span-7 text-center lg:text-left flex flex-col items-center lg:items-start">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.12] text-foreground mb-5">
+          <div className="lg:col-span-6 text-center lg:text-left flex flex-col items-center lg:items-start">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight leading-[1.12] text-foreground mb-5">
               {(() => {
                 const title = t("hero.title");
                 const highlight = "Jurnal Mengajar";
@@ -60,22 +65,9 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
               {t("hero.subtitle")}
             </p>
 
-            {/* 1. Store Download Options First */}
-            <div className="mb-4 flex flex-col items-center lg:items-start">
-              <StoreButtons />
-            </div>
-
-            {/* 2. Panel & Aplikasi Buttons Below (Exact Same Width & Height) */}
+            {/* Store & Web App Actions (Google Play, App Store, Aplikasi) */}
             <div className="flex flex-row flex-wrap items-center justify-center lg:justify-start gap-2.5">
-              <Link href={isAuthenticated ? (dashboardUrl || "/create-tenant") : "/login"}>
-                <Button
-                  variant="outline"
-                  className="h-11 w-[142px] px-4 text-sm font-semibold rounded-lg border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors gap-2"
-                >
-                  <Settings className="h-4 w-4" />
-                  Panel
-                </Button>
-              </Link>
+              <StoreButtons />
               <a
                 href="https://aplikasi.jurnalmengajar.com"
                 target="_blank"
@@ -91,18 +83,63 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
             </div>
           </div>
 
-          {/* Right: Apdash-style Realistic Phone Frame Mockup */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="relative">
+          {/* Right: Dual Angled 3D Phone Mockup with Guru / Admin Switcher */}
+          <div className="lg:col-span-6 flex flex-col items-center">
+            <div className="relative flex items-center justify-center w-full max-w-[440px] py-2 [perspective:1200px]">
               <div
                 aria-hidden="true"
-                className="absolute -inset-6 rounded-full bg-primary/12 blur-2xl -z-10 dark:bg-primary/20"
+                className="absolute inset-4 rounded-full bg-primary/15 blur-3xl -z-10 dark:bg-primary/25"
               />
-              <PhoneFrame
-                src={jurnalmengajarkuImg}
-                alt="Tampilan Aplikasi Jurnal Mengajar"
-                priority
-              />
+
+              {/* Back/Left Angled Phone: Dasbor Admin */}
+              <motion.button
+                type="button"
+                onClick={() => setActiveScreen("admin")}
+                aria-label="Tampilkan Dasbor Admin"
+                animate={{
+                  x: isGuruFront ? -52 : 24,
+                  y: isGuruFront ? 14 : 0,
+                  scale: isGuruFront ? 0.88 : 1,
+                  rotateY: isGuruFront ? 12 : 4,
+                  rotateZ: isGuruFront ? -4 : -1,
+                  opacity: isGuruFront ? 0.85 : 1,
+                  zIndex: isGuruFront ? 10 : 20
+                }}
+                transition={{ type: "spring", stiffness: 240, damping: 24 }}
+                className="relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
+              >
+                <PhoneFrame
+                  src={dasborAdminImg}
+                  alt="Dasbor Admin Jurnal Mengajar"
+                  priority
+                  className="w-[215px] sm:w-[245px]"
+                />
+              </motion.button>
+
+              {/* Front/Right Angled Phone: Dasbor Guru */}
+              <motion.button
+                type="button"
+                onClick={() => setActiveScreen("guru")}
+                aria-label="Tampilkan Dasbor Guru"
+                animate={{
+                  x: isGuruFront ? -24 : 52,
+                  y: isGuruFront ? 0 : 14,
+                  scale: isGuruFront ? 1 : 0.88,
+                  rotateY: isGuruFront ? -6 : -12,
+                  rotateZ: isGuruFront ? 1.5 : 4,
+                  opacity: isGuruFront ? 1 : 0.85,
+                  zIndex: isGuruFront ? 20 : 10
+                }}
+                transition={{ type: "spring", stiffness: 240, damping: 24 }}
+                className="-ml-36 sm:-ml-40 relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
+              >
+                <PhoneFrame
+                  src={dasborGuruImg}
+                  alt="Dasbor Guru Jurnal Mengajar"
+                  priority
+                  className="w-[215px] sm:w-[245px]"
+                />
+              </motion.button>
             </div>
           </div>
         </div>

@@ -40,7 +40,7 @@ export function CtaSection({
                     className="h-9 w-[142px] px-4 text-xs font-semibold rounded-lg border-white/30 bg-transparent text-white hover:bg-white/15 shadow-none gap-1.5"
                   >
                     <Settings className="h-3.5 w-3.5" />
-                    Panel
+                    Login
                   </Button>
                 </Link>
                 <a

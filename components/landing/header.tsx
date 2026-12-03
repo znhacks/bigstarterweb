@@ -7,7 +7,8 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Settings } from "lucide-react";
 import ThemeSwitch from "@/components/layout/header/theme-switch";
-import logoJurnalImg from "@/assets/logo-jurnal-mengajar.png";
+import logoJurnalTeksImg from "@/assets/logo-jurnal-mengajar-teks.png";
+import logoJurnalTeksLightImg from "@/assets/logo-jurnal-mengajar-teks-light.png";
 
 export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticated: boolean, dashboardUrl?: string }) {
   const t = useTranslations("landing");
@@ -23,9 +24,15 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             aria-label="Jurnal Mengajar"
           >
             <Image
-              src={logoJurnalImg}
+              src={logoJurnalTeksImg}
               alt="Jurnal Mengajar"
-              className="h-8 w-auto object-contain"
+              className="h-8 w-auto object-contain dark:hidden"
+              priority
+            />
+            <Image
+              src={logoJurnalTeksLightImg}
+              alt="Jurnal Mengajar"
+              className="hidden h-8 w-auto object-contain dark:block"
               priority
             />
           </Link>
@@ -34,7 +41,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
         {/* Desktop Navigation */}
         <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 text-sm font-medium text-muted-foreground">
           <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
-            Ekosistem
+            Multiplatform
           </Link>
           <Link href="/#screenshots" className="hover:text-foreground transition-colors">
             Screenshot
@@ -67,7 +74,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             <Link href="/login" className="hidden sm:inline-flex">
               <Button variant="outline" size="sm" className="px-4 font-semibold border-border bg-card text-foreground hover:bg-muted shadow-none gap-1.5">
                 <Settings className="h-3.5 w-3.5" />
-                Panel
+                Login
               </Button>
             </Link>
           ) : (
@@ -99,7 +106,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
-              Ekosistem
+              Multiplatform
             </Link>
             <Link
               href="/#screenshots"
@@ -158,7 +165,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-2.5 px-3 rounded-md bg-primary text-primary-foreground text-center font-semibold mt-2"
               >
-                Panel
+                Login
               </Link>
             ) : (
               <Link

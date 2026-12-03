@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import logoJurnalImg from "@/assets/logo-jurnal-mengajar.png";
+import logoJurnalTeksImg from "@/assets/logo-jurnal-mengajar-teks.png";
+import logoJurnalTeksLightImg from "@/assets/logo-jurnal-mengajar-teks-light.png";
 
 export function LandingFooter() {
   const t = useTranslations("landing");
@@ -16,9 +17,14 @@ export function LandingFooter() {
           <div className="md:col-span-5 space-y-3">
             <Link href="/" className="inline-flex items-center">
               <Image
-                src={logoJurnalImg}
+                src={logoJurnalTeksImg}
                 alt="Jurnal Mengajar"
-                className="h-8 w-auto object-contain"
+                className="h-8 w-auto object-contain dark:hidden"
+              />
+              <Image
+                src={logoJurnalTeksLightImg}
+                alt="Jurnal Mengajar"
+                className="hidden h-8 w-auto object-contain dark:block"
               />
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
@@ -35,7 +41,7 @@ export function LandingFooter() {
               <ul className="space-y-2.5 text-sm text-muted-foreground">
                 <li>
                   <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
-                    Ekosistem
+                    Multiplatform
                   </Link>
                 </li>
                 <li>
