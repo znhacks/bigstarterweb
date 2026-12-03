@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { Settings, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StoreButtons } from "@/components/landing/store-buttons";
 
@@ -13,51 +12,72 @@ export function CtaSection({
   dashboardUrl?: string;
 }) {
   return (
-    <section className="py-16 md:py-24 bg-background">
-      <div className="container mx-auto px-4 max-w-6xl">
-        <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-12 sm:px-12 sm:py-14 text-primary-foreground shadow-lg">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl"
-          />
-          <div className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
-            <div className="lg:col-span-7 space-y-3">
-              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
-                Siap Mendigitalisasi Jurnal Mengajar Sekolah Anda?
-              </h2>
-              <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
-                Mulai kelola jadwal, jurnal harian guru, dan rekapitulasi laporan sekolah dalam satu ekosistem terpadu.
-              </p>
-            </div>
+    <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-blue-700 dark:from-primary dark:via-blue-700 dark:to-slate-900 py-16 md:py-24 text-primary-foreground">
+      {/* Subtle Ambient Glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -bottom-24 h-64 w-64 rounded-full bg-white/10 blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl"
+      />
 
-            {/* Right: 2x2 Action Buttons Grid */}
-            <div className="lg:col-span-5 flex flex-col items-start lg:items-end gap-2.5">
-              <StoreButtons inverted />
-              <div className="flex flex-row flex-wrap items-center gap-2.5">
-                <Link href={isAuthenticated ? (dashboardUrl || "/create-tenant") : "/login"}>
-                  <Button
-                    variant="outline"
-                    className="h-9 w-[142px] px-4 text-xs font-semibold rounded-lg border-white/30 bg-transparent text-white hover:bg-white/15 shadow-none gap-1.5"
-                  >
-                    <Settings className="h-3.5 w-3.5" />
-                    Login
-                  </Button>
-                </Link>
-                <a
-                  href="https://aplikasi.jurnalmengajar.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button
-                    className="h-9 w-[142px] px-4 text-xs font-semibold rounded-lg bg-white text-primary hover:bg-white/90 shadow-none gap-1.5"
-                  >
-                    <Globe className="h-3.5 w-3.5" />
-                    Aplikasi
-                  </Button>
-                </a>
-              </div>
-            </div>
+      {/* Decorative Translucent Angled Phone Silhouettes (Left) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute -left-10 top-1/2 -translate-y-1/2 opacity-[0.14] select-none"
+      >
+        <div className="flex gap-4 -rotate-12">
+          <div className="h-56 w-28 rounded-[1.75rem] border-2 border-white/60 bg-white/10 p-2">
+            <div className="h-full w-full rounded-[1.25rem] border border-white/30 bg-white/5" />
           </div>
+          <div className="mt-10 h-56 w-28 rounded-[1.75rem] border-2 border-white/60 bg-white/10 p-2">
+            <div className="h-full w-full rounded-[1.25rem] border border-white/30 bg-white/5" />
+          </div>
+        </div>
+      </div>
+
+      {/* Decorative Translucent Angled Phone Silhouettes (Right) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute -right-10 top-1/2 -translate-y-1/2 opacity-[0.14] select-none"
+      >
+        <div className="flex gap-4 rotate-12">
+          <div className="mt-10 h-56 w-28 rounded-[1.75rem] border-2 border-white/60 bg-white/10 p-2">
+            <div className="h-full w-full rounded-[1.25rem] border border-white/30 bg-white/5" />
+          </div>
+          <div className="h-56 w-28 rounded-[1.75rem] border-2 border-white/60 bg-white/10 p-2">
+            <div className="h-full w-full rounded-[1.25rem] border border-white/30 bg-white/5" />
+          </div>
+        </div>
+      </div>
+
+      {/* Centered Content */}
+      <div className="relative container mx-auto px-4 max-w-4xl text-center">
+        <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
+          Siap Mendigitalisasi Jurnal Mengajar Sekolah Anda?
+        </h2>
+        <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl mx-auto mb-8">
+          Mulai kelola jadwal, jurnal harian guru, dan rekapitulasi laporan sekolah dalam satu ekosistem terpadu.
+        </p>
+
+        {/* Centered Action Buttons: Google Play, App Store, Aplikasi */}
+        <div className="flex flex-row flex-wrap items-center justify-center gap-2.5">
+          <StoreButtons inverted />
+          <a
+            href="https://aplikasi.jurnalmengajar.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Button
+              variant="outline"
+              className="h-11 w-[142px] px-4 rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold"
+            >
+              <Globe className="h-[18px] w-[18px]" />
+              Aplikasi
+            </Button>
+          </a>
         </div>
       </div>
     </section>

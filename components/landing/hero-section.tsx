@@ -74,9 +74,10 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                 rel="noopener noreferrer"
               >
                 <Button
-                  className="h-11 w-[142px] px-4 text-sm font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all gap-2"
+                  variant="outline"
+                  className="h-11 w-[142px] px-4 rounded-lg border border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold"
                 >
-                  <Globe className="h-4 w-4" />
+                  <Globe className="h-[18px] w-[18px]" />
                   Aplikasi
                 </Button>
               </a>
@@ -112,6 +113,8 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                   src={dasborAdminImg}
                   alt="Dasbor Admin Jurnal Mengajar"
                   priority
+                  is3D
+                  depthSide="left"
                   className="w-[215px] sm:w-[245px]"
                 />
               </motion.button>
@@ -137,6 +140,8 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                   src={dasborGuruImg}
                   alt="Dasbor Guru Jurnal Mengajar"
                   priority
+                  is3D
+                  depthSide="right"
                   className="w-[215px] sm:w-[245px]"
                 />
               </motion.button>
