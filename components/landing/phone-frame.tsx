@@ -28,33 +28,36 @@ export function PhoneFrame({
       />
 
       {/* Outer Phone Chassis */}
-      <div className="relative rounded-[2.75rem] bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 p-[9px] shadow-[0_30px_70px_-15px_rgba(15,23,42,0.42)] ring-1 ring-white/20 dark:from-slate-600 dark:via-slate-800 dark:to-slate-950 dark:shadow-[0_32px_80px_-15px_rgba(0,0,0,0.85)]">
-        {/* Inner Black Glass Bezel */}
-        <div className="relative aspect-[9/19.2] w-full overflow-hidden rounded-[2.15rem] bg-slate-950 ring-1 ring-black">
-          {/* Dynamic Island / Camera Notch */}
+      <div className="relative rounded-[2.4rem] bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 p-[8px] shadow-[0_28px_65px_-16px_rgba(15,23,42,0.40)] ring-1 ring-white/20 dark:from-slate-600 dark:via-slate-800 dark:to-slate-950 dark:shadow-[0_32px_80px_-15px_rgba(0,0,0,0.85)]">
+        {/* Inner Screen Container (Grows naturally to image aspect ratio — ZERO CROP) */}
+        <div className="overflow-hidden rounded-[1.95rem] bg-slate-950 ring-1 ring-black">
+          {/* Top Speaker / Camera Bezel Bar (Above screenshot, never overlaps) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-2.5 z-20 flex h-[18px] w-[76px] -translate-x-1/2 items-center justify-end rounded-full bg-black px-2 ring-1 ring-white/10"
+            className="flex items-center justify-center bg-slate-950 py-2"
           >
-            <span className="h-2 w-2 rounded-full bg-slate-800 ring-1 ring-blue-400/30" />
+            <div className="flex h-3.5 w-16 items-center justify-end rounded-full bg-slate-900 px-2 ring-1 ring-white/10">
+              <span className="h-1.5 w-1.5 rounded-full bg-slate-700 ring-1 ring-blue-400/30" />
+            </div>
           </div>
 
-          {/* App Screen */}
-          <div className="relative h-full w-full overflow-hidden bg-background">
+          {/* Full Uncropped App Screen */}
+          <div className="w-full bg-background">
             <Image
               src={src}
               alt={alt}
-              fill
               priority={priority}
-              className="object-cover object-top"
+              className="block h-auto w-full"
             />
           </div>
 
-          {/* Bottom Home Indicator */}
+          {/* Bottom Home Indicator Bezel (Below screenshot, never overlaps) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1.5 left-1/2 z-20 h-1 w-24 -translate-x-1/2 rounded-full bg-foreground/25"
-          />
+            className="flex items-center justify-center bg-slate-950 py-2"
+          >
+            <span className="h-1 w-20 rounded-full bg-slate-600/70" />
+          </div>
         </div>
       </div>
     </div>

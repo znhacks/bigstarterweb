@@ -3,8 +3,11 @@ import { getUserTenants } from "@/services/tenant";
 import { createClient } from "@/lib/supabase/server";
 import { LandingHeader } from "@/components/landing/header";
 import { HeroSection } from "@/components/landing/hero-section";
+import { PromoSection } from "@/components/landing/promo-section";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { IntegrationSection } from "@/components/landing/integration-section";
+import { ScreenshotsSection } from "@/components/landing/screenshots-section";
+import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { CtaSection } from "@/components/landing/cta-section";
@@ -41,7 +44,10 @@ export default async function LandingPage() {
       <LandingHeader isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
       <div className="flex-1">
         <HeroSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
+        <PromoSection />
         <IntegrationSection />
+        <ScreenshotsSection />
+        <HowItWorksSection />
         <FeaturesSection />
         <PricingSection 
           plans={plans ?? []} 

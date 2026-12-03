@@ -27,7 +27,7 @@ export function DesktopFrame({
           />
         </div>
 
-        {/* Inner Screen */}
+        {/* Inner Screen (Full Uncropped Viewport) */}
         <div className="overflow-hidden rounded-lg border border-black/40 bg-card">
           {/* Browser Header Bar */}
           <div className="flex items-center justify-between border-b border-border bg-muted/80 px-3.5 py-2 text-[11px] font-medium text-muted-foreground">
@@ -37,21 +37,19 @@ export function DesktopFrame({
             </span>
           </div>
 
-          {/* Screen Viewport */}
-          <div className="relative aspect-video w-full overflow-hidden bg-background">
+          {/* Screen Viewport — h-auto w-full ensures ZERO CROP */}
+          <div className="w-full bg-background">
             <Image
               src={lightSrc}
               alt={`${alt} (Light)`}
-              fill
               priority={priority}
-              className="block dark:hidden object-cover object-top transition-opacity duration-300"
+              className="block dark:hidden h-auto w-full"
             />
             <Image
               src={darkSrc}
               alt={`${alt} (Dark)`}
-              fill
               priority={priority}
-              className="hidden dark:block object-cover object-top transition-opacity duration-300"
+              className="hidden dark:block h-auto w-full"
             />
           </div>
         </div>

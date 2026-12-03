@@ -36,6 +36,9 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
           <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
             Ekosistem
           </Link>
+          <Link href="/#screenshots" className="hover:text-foreground transition-colors">
+            Screenshot
+          </Link>
           <Link href="/#features" className="hover:text-foreground transition-colors">
             {t("nav.features")}
           </Link>
@@ -97,6 +100,13 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
               Ekosistem
+            </Link>
+            <Link
+              href="/#screenshots"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            >
+              Screenshot
             </Link>
             <Link
               href="/#features"
