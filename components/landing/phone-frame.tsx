@@ -1,19 +1,22 @@
+import type { ReactNode } from "react";
 import Image, { type StaticImageData } from "next/image";
 
 export function PhoneFrame({
   src,
-  alt,
+  alt = "",
   priority = false,
   is3D = false,
   depthSide = "right",
-  className = "w-[250px] sm:w-[276px]"
+  className = "w-[250px] sm:w-[276px]",
+  children
 }: {
-  src: StaticImageData;
-  alt: string;
+  src?: StaticImageData;
+  alt?: string;
   priority?: boolean;
   is3D?: boolean;
   depthSide?: "left" | "right";
   className?: string;
+  children?: ReactNode;
 }) {
   const depthOffset =
     depthSide === "left"
@@ -81,13 +84,16 @@ export function PhoneFrame({
             </div>
 
             {/* Full Uncropped App Screen */}
-            <div className="w-full bg-background">
-              <Image
-                src={src}
-                alt={alt}
-                priority={priority}
-                className="block h-auto w-full"
-              />
+            <div className="w-full overflow-hidden bg-background">
+              {children ??
+                (src && (
+                  <Image
+                    src={src}
+                    alt={alt}
+                    priority={priority}
+                    className="block h-auto w-full"
+                  />
+                ))}
             </div>
 
             {/* Bottom Home Indicator Bezel (Below screenshot, never overlaps) */}

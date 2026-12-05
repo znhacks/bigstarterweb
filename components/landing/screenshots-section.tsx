@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -92,62 +93,73 @@ export function ScreenshotsSection() {
           </Button>
 
           <div className="flex items-center justify-center gap-6 lg:gap-10 py-2">
-            {/* Left Neighbor (Desktop only) */}
+            {/* Left Neighbor (Desktop only, no phone frame) */}
             <motion.button
               type="button"
               onClick={prev}
               aria-label={`Lihat ${SCREENSHOTS[prevIdx].title}`}
               whileHover={{ scale: 0.93, opacity: 0.8 }}
               transition={{ duration: 0.25 }}
-              className="hidden md:block opacity-55 scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
+              className="hidden md:block w-[140px] lg:w-[160px] opacity-55 scale-90 cursor-pointer overflow-hidden rounded-2xl border border-border/80 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <PhoneFrame
+              <Image
                 src={SCREENSHOTS[prevIdx].src}
                 alt={SCREENSHOTS[prevIdx].title}
-                className="w-[150px] lg:w-[170px]"
+                className="block h-auto w-full"
               />
             </motion.button>
 
-            {/* Active Center Screen */}
+            {/* Active Center Screen (Stationary frame, animated screenshot) */}
             <div className="flex flex-col items-center">
+              <PhoneFrame className="w-[185px] sm:w-[205px]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeIndex}
+                    initial={{ opacity: 0, x: direction * 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: direction * -24 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <Image
+                      src={current.src}
+                      alt={current.title}
+                      priority
+                      className="block h-auto w-full"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </PhoneFrame>
+
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={activeIndex}
-                  initial={{ opacity: 0, x: direction * 36, scale: 0.96 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: direction * -36, scale: 0.96 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex flex-col items-center"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  className="mt-4 text-center max-w-xs"
                 >
-                  <PhoneFrame
-                    src={current.src}
-                    alt={current.title}
-                    priority
-                    className="w-[185px] sm:w-[205px]"
-                  />
-                  <div className="mt-4 text-center max-w-xs">
-                    <h3 className="font-semibold text-base sm:text-lg text-foreground">{current.title}</h3>
-                    <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-                      {current.caption}
-                    </p>
-                  </div>
+                  <h3 className="font-semibold text-base sm:text-lg text-foreground">{current.title}</h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
+                    {current.caption}
+                  </p>
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Right Neighbor (Desktop only) */}
+            {/* Right Neighbor (Desktop only, no phone frame) */}
             <motion.button
               type="button"
               onClick={next}
               aria-label={`Lihat ${SCREENSHOTS[nextIdx].title}`}
               whileHover={{ scale: 0.93, opacity: 0.8 }}
               transition={{ duration: 0.25 }}
-              className="hidden md:block opacity-55 scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
+              className="hidden md:block w-[140px] lg:w-[160px] opacity-55 scale-90 cursor-pointer overflow-hidden rounded-2xl border border-border/80 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <PhoneFrame
+              <Image
                 src={SCREENSHOTS[nextIdx].src}
                 alt={SCREENSHOTS[nextIdx].title}
-                className="w-[150px] lg:w-[170px]"
+                className="block h-auto w-full"
               />
             </motion.button>
           </div>

@@ -28,7 +28,7 @@ export function IntegrationSection() {
               href="https://aplikasi.jurnalmengajar.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-secondary hover:text-primary transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+              className="hover:text-primary transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
             >
               Jurnal Mengajar{" "}
             </a>

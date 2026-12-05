@@ -38,7 +38,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left: Headline, Value Prop & Universal CTAs */}
           <div className="lg:col-span-6 text-center lg:text-left flex flex-col items-center lg:items-start">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight leading-[1.12] text-foreground mb-5">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.6rem] xl:text-[2.85rem] font-extrabold tracking-tight leading-[1.15] text-foreground mb-5">
               {(() => {
                 const title = t("hero.title");
                 const highlight = "Jurnal Mengajar";
@@ -51,7 +51,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                       href="https://aplikasi.jurnalmengajar.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-secondary hover:text-primary transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+                      className="whitespace-nowrap text-secondary hover:text-primary transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
                     >
                       {highlight}
                     </a>
