@@ -102,6 +102,12 @@ export const navItems: NavGroup[] = [
             tenantScoped: true
           },
           {
+            title: "users.jurnal-activation",
+            href: "/monitoring/activation",
+            tenantScoped: true,
+            permissions: [PERMISSIONS.monitoringActivation]
+          },
+          {
             title: "users.manageBilling", // Will fallback or need translation
             href: "/billing",
             tenantScoped: true
@@ -118,12 +124,6 @@ export const navItems: NavGroup[] = [
             href: "/monitoring/journals",
             tenantScoped: true,
             permissions: [PERMISSIONS.monitoringJournals]
-          },
-          {
-            title: "users.jurnal-activation",
-            href: "/monitoring/activation",
-            tenantScoped: true,
-            permissions: [PERMISSIONS.monitoringActivation]
           },
           {
             title: "users.manage-users",

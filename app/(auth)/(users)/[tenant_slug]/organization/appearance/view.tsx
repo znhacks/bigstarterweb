@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Loader2, Save, RotateCcw, Paintbrush, LayoutGrid, Ruler, Type } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "next-intl";
@@ -164,9 +164,6 @@ export function TenantAppearanceView({
               <Paintbrush className="text-muted-foreground h-4 w-4" />
               <CardTitle className="text-base">{t("preset")}</CardTitle>
             </div>
-            <CardDescription>
-              Pilih warna tema utama untuk identitas organisasi Anda
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -311,9 +308,7 @@ export function TenantAppearanceView({
         </Card>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted-foreground text-xs">{t("tenantHelp")}</p>
-
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
         <div className="flex gap-3">
           {isCustom && (
             <Button

@@ -537,6 +537,7 @@ export function useOrganizationMembers() {
     locale,
     t,
     activeOrgId,
+    currentUserId,
     orgName,
     orgSlug,
     members,

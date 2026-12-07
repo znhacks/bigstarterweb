@@ -37,8 +37,8 @@
           "description": "Kelola pengaturan umum sekolah Anda."
         },
         "member": {
-          "title": "Kelola Admin Sekolah",
-          "description": "Lihat dan kelola Admin, peran, serta undangan tertunda."
+          "title": "Kelola Anggota Sekolah",
+          "description": "Lihat dan Kelola Anggota, peran, serta undangan tertunda."
         },
         "billing": {
           "title": "Kelola Paket Sekolah",
@@ -559,21 +559,21 @@
       "currencyLabel": "Mata Uang"
     },
     "organization-member": {
-      "title": "Kelola Admin",
-      "subTitle": "Lihat dan kelola Admin, peran, serta undangan tertunda.",
+      "title": "Kelola Anggota",
+      "subTitle": "Lihat dan Kelola Anggota, peran, serta undangan tertunda.",
       "limit": "Limit: {count} / {max} Admin",
       "tabs": {
-        "active": "Admin aktif",
+        "active": "Anggota",
         "pending": "Undangan tertunda"
       },
       "placeholders": {
-        "noActive": "Tidak ada Admin aktif ditemukan.",
+        "noActive": "Tidak ada Anggota ditemukan.",
         "noPending": "Tidak ada undangan tertunda ditemukan.",
         "invitedTo": "Diundang sebagai",
         "statusPending": "Tertunda"
       },
       "inviteCard": {
-        "title": "Undang Admin",
+        "title": "Undang Anggota",
         "desc": "Tambahkan Admin ke sekolah Anda dengan mengirimkan email undangan dan menetapkan peran mereka.",
         "limitAlertTitle": "Batas Kuota Admin Tercapai",
         "limitAlertDesc": "Batas maksimal {max} Admin telah tercapai. Silakan upgrade paket Anda di menu Berlangganan untuk menambah kuota.",
