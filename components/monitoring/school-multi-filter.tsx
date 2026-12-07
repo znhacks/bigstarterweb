@@ -61,7 +61,7 @@ export function SchoolMultiFilter({
           <Filter className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="text-xs font-medium">Filter Sekolah</span>
           <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-bold bg-primary/10 text-primary">
-            {isAllSelected ? "Semua Sekolah" : `${selectedIds.length} Terpilih`}
+            {isAllSelected ? "Semua" : `${selectedIds.length} Terpilih`}
           </Badge>
         </Button>
       </PopoverTrigger>
@@ -85,18 +85,13 @@ export function SchoolMultiFilter({
               onCheckedChange={(c) => handleSelectAll(!!c)}
             />
             <Label htmlFor="select-all-schools" className="text-xs font-semibold cursor-pointer">
-              Semua Sekolah (Agregasi Data)
+              Semua
             </Label>
           </div>
 
           <div className="border-t border-border/40 my-1 pt-1 space-y-1 max-h-[220px] overflow-y-auto">
             {schools.map((school) => {
               const checked = isAllSelected || selectedIds.includes(school.id);
-              const displayCode = school.code
-                ? school.code.length > 12
-                  ? `${school.code.slice(0, 6)}...`
-                  : school.code
-                : "";
 
               return (
                 <div
@@ -112,13 +107,6 @@ export function SchoolMultiFilter({
                     className="text-xs flex items-center gap-1.5 cursor-pointer font-normal truncate min-w-0 flex-1">
                     <School className="h-3 w-3 text-muted-foreground shrink-0" />
                     <span className="truncate font-medium">{school.name}</span>
-                    {school.code && (
-                      <span
-                        className="text-[10px] text-muted-foreground font-mono shrink-0"
-                        title={school.code}>
-                        ({displayCode})
-                      </span>
-                    )}
                   </Label>
                 </div>
               );
