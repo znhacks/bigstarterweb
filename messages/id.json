@@ -60,7 +60,7 @@
         }
       },
       "activation": {
-        "title": "Aktivasi Jurnal Mengajarku",
+        "title": "Aktivasi Jurnal Mengajar",
         "description": "Buat dan kelola kode pengaktifan aplikasi Jurnal Mengajarku untuk {tenantName}.",
         "cardTitle": "Kode Pengaktifan",
         "buttonCreate": "Buat Kode",
