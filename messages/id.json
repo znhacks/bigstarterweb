@@ -1499,11 +1499,11 @@
       "subtitle": "Dirancang khusus untuk monitoring jurnal mengajar, rekapitulasi jam guru, dan manajemen multi-sekolah.",
       "items": {
         "sync": {
-          "title": "Sinkronisasi Otomatis",
-          "description": "Terhubung langsung dengan aplikasi mobile Jurnal Mengajarku milik guru secara langsung."
+          "title": "Fleksibilitas",
+          "description": "Terdapat versi Web dan Mobile yang dapat di akses secara langsung"
         },
         "export": {
-          "title": "Rekapitulasi & Ekspor CSV",
+          "title": "Simpan Laporan",
           "description": "Unduh laporan aktivitas belajar mengajar, materi, dan jam kerja dalam format spreadsheet siap cetak."
         },
         "multischool": {
