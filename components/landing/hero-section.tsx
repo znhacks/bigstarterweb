@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Globe, Play } from "lucide-react";
+import { Globe } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { StoreButtons } from "@/components/landing/store-buttons";
@@ -65,7 +65,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
               {t("hero.subtitle")}
             </p>
 
-            {/* Store & Web App Actions (Google Play, App Store, Aplikasi, Video Demo) */}
+            {/* Store & Web App Actions (Google Play, App Store, Aplikasi) */}
             <div className="flex flex-row flex-wrap items-center justify-center lg:justify-start gap-2.5">
               <StoreButtons />
               <a
@@ -81,12 +81,6 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                   Aplikasi
                 </Button>
               </a>
-              <Button asChild variant="outline" className="h-11 px-4 rounded-lg border border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold">
-                <a href="#ecosystem">
-                  <Play className="h-[18px] w-[18px] fill-current" />
-                  Video Demo
-                </a>
-              </Button>
             </div>
           </div>
 

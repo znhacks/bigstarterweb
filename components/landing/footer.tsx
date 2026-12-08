@@ -41,7 +41,7 @@ export function LandingFooter() {
               <ul className="space-y-2.5 text-sm text-muted-foreground">
                 <li>
                   <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
-                    Multiplatform
+                    Video Demo
                   </Link>
                 </li>
                 <li>

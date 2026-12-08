@@ -41,7 +41,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
         {/* Desktop Navigation */}
         <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 text-sm font-medium text-muted-foreground">
           <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
-            Multiplatform
+            Video Demo
           </Link>
           <Link href="/#screenshots" className="hover:text-foreground transition-colors">
             Screenshot
@@ -106,7 +106,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
-              Multiplatform
+              Video Demo
             </Link>
             <Link
               href="/#screenshots"
