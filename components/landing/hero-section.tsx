@@ -10,7 +10,7 @@ import { StoreButtons } from "@/components/landing/store-buttons";
 import { PhoneFrame } from "@/components/landing/phone-frame";
 import heroBgImg from "@/assets/hero-bg.jpg";
 import dasborGuruImg from "@/assets/dasbor_guru.png";
-import dasborAdminImg from "@/assets/ss_admin_dashboard.jpg";
+import laporanJurnalImg from "@/assets/download_jurnal.png";
 
 export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated?: boolean, dashboardUrl?: string }) {
   const t = useTranslations("landing");
@@ -92,11 +92,11 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                 className="absolute inset-4 rounded-full bg-primary/15 blur-3xl -z-10 dark:bg-primary/25"
               />
 
-              {/* Back/Left Angled Phone: Dasbor Admin */}
+              {/* Back/Left Angled Phone: Laporan Jurnal */}
               <motion.button
                 type="button"
                 onClick={() => setActiveScreen("admin")}
-                aria-label="Tampilkan Dasbor Admin"
+                aria-label="Tampilkan Laporan Jurnal"
                 animate={{
                   x: isGuruFront ? -52 : 24,
                   y: isGuruFront ? 14 : 0,
@@ -110,8 +110,8 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                 className="relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
               >
                 <PhoneFrame
-                  src={dasborAdminImg}
-                  alt="Dasbor Admin Jurnal Mengajar"
+                  src={laporanJurnalImg}
+                  alt="Laporan Jurnal Mengajar"
                   priority
                   is3D
                   depthSide="left"
