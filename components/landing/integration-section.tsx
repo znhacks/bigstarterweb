@@ -8,7 +8,7 @@ import { Play } from "lucide-react";
 // - YouTube, Vimeo, Dailymotion -> otomatis diubah ke URL embed
 // - File langsung (.mp4, .webm, .ogg, .mov) -> diputar dengan <video>
 // - URL embed platform lain -> dipakai apa adanya
-const VIDEO_URL = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
+const VIDEO_URL = "https://www.youtube.com/watch?v=hYXP0biglpc";
 
 type VideoSource = {
   kind: "iframe" | "file";
