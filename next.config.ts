@@ -32,7 +32,7 @@ const cspDirectives = [
   `img-src 'self' data: blob: ${extraSupabaseHttps} https://*.supabase.co https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://images.unsplash.com https://*.public.blob.vercel-storage.com`,
   `connect-src 'self' ${extraSupabaseConnect || "https://*.supabase.co wss://*.supabase.co"} ${!isProduction ? "ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*" : ""} https://api.stripe.com https://app.midtrans.com https://api.xendit.co https://api-m.paypal.com`,
   "font-src 'self' data: https://fonts.gstatic.com",
-  "frame-src 'self' https://*.midtrans.com https://checkout.stripe.com https://www.paypal.com",
+  "frame-src 'self' https://*.midtrans.com https://checkout.stripe.com https://www.paypal.com https://www.youtube.com https://www.youtube-nocookie.com",
   "frame-ancestors 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -129,6 +129,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com"
+      },
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com"
       }
     ]
   }

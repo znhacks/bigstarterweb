@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { LandingHeader } from "@/components/landing/header";
 import { HeroSection } from "@/components/landing/hero-section";
 import { PromoSection } from "@/components/landing/promo-section";
-import { VideoSection } from "@/components/landing/video-section";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { IntegrationSection } from "@/components/landing/integration-section";
 import { ScreenshotsSection } from "@/components/landing/screenshots-section";
@@ -46,7 +45,6 @@ export default async function LandingPage() {
       <div className="flex-1">
         <HeroSection isAuthenticated={!!session} dashboardUrl={dashboardUrl} />
         <PromoSection />
-        <VideoSection />
         <IntegrationSection />
         <ScreenshotsSection />
         <HowItWorksSection />

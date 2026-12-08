@@ -1,24 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Monitor, Smartphone, Globe } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { PhoneFrame } from "@/components/landing/phone-frame";
-import { DesktopFrame } from "@/components/landing/desktop-frame";
-import jmpanelImg from "@/assets/jmpanel.png";
-import jmpanelLightImg from "@/assets/jmpanel_light.png";
-import jurnalmengajarkuImg from "@/assets/jurnalmengajarku.png";
-import webjmImg from "@/assets/webjm.png";
-import webjmLightImg from "@/assets/webjm_light.png";
+import Image from "next/image";
+import { Play } from "lucide-react";
+
+// Ganti dengan ID video YouTube final.
+const YOUTUBE_VIDEO_ID = "aqz-KE-bpKQ";
+
+const EMBED_URL = `https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&rel=0`;
+const POSTER_URL = `https://i.ytimg.com/vi/${YOUTUBE_VIDEO_ID}/maxresdefault.jpg`;
+const POSTER_FALLBACK_URL = `https://i.ytimg.com/vi/${YOUTUBE_VIDEO_ID}/hqdefault.jpg`;
 
 export function IntegrationSection() {
-  const [activeTab, setActiveTab] = useState<"mobile" | "web" | "panel">("mobile");
+  const [playing, setPlaying] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
 
   return (
-    <section id="ecosystem" className="py-20 md:py-28 overflow-hidden bg-muted border-b border-border/80">
+    <section id="ecosystem" className="scroll-mt-20 py-20 md:py-28 bg-muted border-b border-border/80">
       <div className="container mx-auto px-4 max-w-6xl">
-        {/* Header */}
-        <div className="text-center mb-14">
+        <div className="text-center mb-10 md:mb-14">
           <p className="text-xs font-semibold text-primary tracking-[0.18em] uppercase mb-3">
             Multiplatform
           </p>
@@ -35,140 +35,48 @@ export function IntegrationSection() {
             kapanpun
           </h2>
           <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-            Terintegrasi penuh mulai dari aplikasi guru di ponsel, portal web harian, hingga dashboard manajemen sekolah.
+            Saksikan bagaimana Jurnal Mengajar hadir di mobile, web, dan dashboard manajemen sekolah.
           </p>
         </div>
 
-        {/* Split layout: tabs left, visual right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left: Ordered Platform Tabs (1. Jurnal Mengajar -> 2. Jurnal Mengajar Web -> 3. Panel Manajemen) */}
-          <div className="lg:col-span-5 space-y-3" role="tablist" aria-label="Pilihan Platform">
-            {/* 1. Jurnal Mengajar (Aplikasi Mobile) */}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "mobile"}
-              onClick={() => setActiveTab("mobile")}
-              className={`w-full text-left flex items-start gap-4 p-4 sm:p-5 rounded-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === "mobile"
-                ? "bg-card shadow-sm border border-border"
-                : "hover:bg-card/60 border border-transparent"
-                }`}
-            >
-              <div
-                className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl transition-colors ${activeTab === "mobile"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-primary/10 text-primary"
-                  }`}
+        {/* Inline Video Player */}
+        <div className="max-w-4xl mx-auto">
+          <div className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-slate-950 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.28)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.75)]">
+            {playing ? (
+              <iframe
+                src={EMBED_URL}
+                title="Video Jurnal Mengajar"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-0"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPlaying(true)}
+                aria-label="Putar video Jurnal Mengajar"
+                className="group absolute inset-0 block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
               >
-                <Smartphone className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-base sm:text-lg text-foreground mb-1">
-                  Mobile
-                </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  Guru dapat mengisi jurnal mengajar langsung dari aplikasi mobile dengan mudah, tanpa perlu repot dengan kertas.
-                </p>
-              </div>
-            </button>
-
-            {/* 2. Jurnal Mengajar Web */}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "web"}
-              onClick={() => setActiveTab("web")}
-              className={`w-full text-left flex items-start gap-4 p-4 sm:p-5 rounded-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === "web"
-                ? "bg-card shadow-sm border border-border"
-                : "hover:bg-card/60 border border-transparent"
-                }`}
-            >
-              <div
-                className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl transition-colors ${activeTab === "web"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-primary/10 text-primary"
-                  }`}
-              >
-                <Globe className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-base sm:text-lg text-foreground mb-1">
-                  Web Multiplatform
-                </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  Tidak hanya mobile, kami juga menyediakan versi webnya. Lebih nyaman untuk mengisi jurnal melalui laptop Anda.
-                </p>
-              </div>
-            </button>
-
-            {/* 3. Panel Manajemen (Web ini) */}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "panel"}
-              onClick={() => setActiveTab("panel")}
-              className={`w-full text-left flex items-start gap-4 p-4 sm:p-5 rounded-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === "panel"
-                ? "bg-card shadow-sm border border-border"
-                : "hover:bg-card/60 border border-transparent"
-                }`}
-            >
-              <div
-                className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl transition-colors ${activeTab === "panel"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-primary/10 text-primary"
-                  }`}
-              >
-                <Monitor className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-base sm:text-lg text-foreground mb-1">
-                  Dashboard Manajemen
-                </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  Kelola seluruh data guru, pantau rekap jurnal mengajar, serta atur langganan sekolah Anda melalui dashboard web ini.
-                </p>
-              </div>
-            </button>
-          </div>
-
-          {/* Right: Dynamic Product Mockup with Smooth Motion */}
-          <div className="lg:col-span-7 relative flex items-center justify-center min-h-[360px] md:min-h-[480px] w-full">
-            <AnimatePresence mode="wait">
-              {activeTab === "mobile" ? (
-                <motion.div
-                  key="mobile"
-                  initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.96 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <PhoneFrame
-                    src={jurnalmengajarkuImg}
-                    alt="Mobile Screenshot"
-                    priority
-                    className="w-[230px] md:w-[260px]"
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.97 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full"
-                >
-                  <DesktopFrame
-                    lightSrc={activeTab === "web" ? webjmLightImg : jmpanelLightImg}
-                    darkSrc={activeTab === "web" ? webjmImg : jmpanelImg}
-                    alt="Desktop Screenshot"
-                    title={activeTab === "web" ? "Jurnal Mengajar Web" : "Dashboard Manajemen"}
-                    url={activeTab === "web" ? "aplikasi.jurnalmengajar.com" : "jurnalmengajar.com"}
-                    priority
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+                <Image
+                  src={posterFailed ? POSTER_FALLBACK_URL : POSTER_URL}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 896px, 100vw"
+                  onError={() => setPosterFailed(true)}
+                  className="object-cover object-center opacity-90 transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-slate-950/25 transition-colors group-hover:bg-slate-950/15"
+                />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="inline-flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-white/25 transition-transform duration-300 group-hover:scale-110">
+                    <Play className="h-7 w-7 sm:h-8 sm:w-8 fill-current ml-1" />
+                  </span>
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </div>
