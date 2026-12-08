@@ -13,7 +13,7 @@ export function FeaturesSection() {
           {/* Editorial Left Column */}
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary mb-3">
-              Panel Manajemen
+              Dashboard Manajemen
             </p>
             <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight text-foreground mb-4 leading-tight">
               {t("features.title")}

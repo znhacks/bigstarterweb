@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getServerSession } from "@/lib/session";
 import { getUserTenants } from "@/services/tenant";
 import { LandingHeader } from "@/components/landing/header";
@@ -31,7 +30,7 @@ export default async function AboutPage() {
           <div className="space-y-4">
             <h2 className="text-2xl font-bold">Misi Kami</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Misi kami adalah mendigitalisasi administrasi sekolah, khususnya jurnal mengajar, agar menjadi lebih efisien, transparan, dan mudah diakses dari mana saja. Dengan Panel Jurnal Mengajar, kepala sekolah dan staf administrasi juga dapat dengan mudah memantau kehadiran dan aktivitas mengajar secara langsung.
+              Misi kami adalah mendigitalisasi administrasi sekolah, khususnya jurnal mengajar, agar menjadi lebih efisien, transparan, dan mudah diakses dari mana saja. Dengan Dashboard Jurnal Mengajar, kepala sekolah dan staf administrasi juga dapat dengan mudah memantau kehadiran dan aktivitas mengajar secara langsung.
             </p>
           </div>
           <div className="space-y-4">
@@ -40,9 +39,14 @@ export default async function AboutPage() {
               Kami terus menyempurnakan platform ini untuk ekosistem pendidikan di Indonesia. Jika Anda memiliki pertanyaan atau masukan, jangan ragu untuk menghubungi kami.
             </p>
             <div>
-              <Link href="/contact" className="inline-flex items-center text-primary font-medium hover:underline text-sm">
-                Buka formulir kontak
-              </Link>
+              <a
+                href="https://wa.me/6282230090067?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20Jurnal%20Mengajar."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center text-primary font-medium hover:underline text-sm"
+              >
+                Hubungi via WhatsApp ↗
+              </a>
             </div>
           </div>
         </div>

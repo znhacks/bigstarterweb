@@ -6,8 +6,8 @@ const STEPS = [
   {
     step: "01",
     icon: Building2,
-    title: "Daftarkan Sekolah di Panel",
-    description: "Buat akun sekolah melalui Panel Manajemen dan dapatkan kode aktivasi unik untuk instansi Anda."
+    title: "Daftarkan Sekolah",
+    description: "Buat akun sekolah melalui dashboard web dan dapatkan kode aktivasi unik untuk instansi Anda."
   },
   {
     step: "02",

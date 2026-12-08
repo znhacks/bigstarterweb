@@ -108,7 +108,17 @@ export function ManageBillingView() {
   } = useOrganizationBilling();
 
   const [checkoutCycle, setCheckoutCycle] = useState<"monthly" | "yearly">("monthly");
-  const [selectedProvider, setSelectedProvider] = useState<string>(billingConfig.activeProvider);
+  const [selectedProvider, setSelectedProvider] = useState<string>(
+    billingConfig.activeProvider !== "xendit" ? billingConfig.activeProvider : "midtrans"
+  );
+
+  React.useEffect(() => {
+    if (enabledProviders.length > 0) {
+      if (!selectedProvider || !enabledProviders.includes(selectedProvider)) {
+        setSelectedProvider(enabledProviders[0]);
+      }
+    }
+  }, [enabledProviders, selectedProvider]);
 
   const targetCurrency = getUserCurrencyClient(locale);
   const formatPrice = (price: number, currencyCode?: string) => {

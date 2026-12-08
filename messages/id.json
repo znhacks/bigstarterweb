@@ -585,7 +585,7 @@
       },
       "dialogDelete": {
         "title": "Apakah Anda benar-benar yakin?",
-        "desc": "Tindakan ini akan menghapus {name} ({email}) dari sekolah. Mereka tidak akan memiliki akses lagi ke panel sekolah ini.",
+        "desc": "Tindakan ini akan menghapus {name} ({email}) dari sekolah. Mereka tidak akan memiliki akses lagi ke dashboard sekolah ini.",
         "btnCancel": "Batal",
         "btnRemove": "Hapus"
       },

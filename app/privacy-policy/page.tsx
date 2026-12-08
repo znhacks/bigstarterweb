@@ -38,7 +38,7 @@ export default async function PrivacyPolicyPage() {
 
             <h2 className="text-2xl font-bold text-foreground mt-8 mb-4">2. Penggunaan Informasi</h2>
             <p>
-              Informasi yang kami kumpulkan digunakan untuk menyediakan, memelihara, dan meningkatkan layanan kami. Ini termasuk otentikasi pengguna, manajemen lisensi melalui Panel Jurnal Mengajar, dan menyediakan laporan aktivitas mengajar bagi pihak sekolah.
+              Informasi yang kami kumpulkan digunakan untuk menyediakan, memelihara, dan meningkatkan layanan kami. Ini termasuk otentikasi pengguna, manajemen lisensi melalui Dashboard Jurnal Mengajar, dan menyediakan laporan aktivitas mengajar bagi pihak sekolah.
             </p>
 
             <h2 className="text-2xl font-bold text-foreground mt-8 mb-4">3. Keamanan Data</h2>

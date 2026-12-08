@@ -104,14 +104,6 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
     couponError,
     isValidatingCoupon,
     handleApplyCoupon,
-    isEnterpriseOpen,
-    setIsEnterpriseOpen,
-    enterpriseTarget,
-    enterpriseForm,
-    setEnterpriseForm,
-    isSubmittingEnterprise,
-    handleOpenEnterprise,
-    handleEnterpriseSubmit,
     isStartingTrial,
     handleStartTrial,
     isPurchaseEnabled
@@ -120,11 +112,9 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
   const [planCategory, setPlanCategory] = useState<"standard" | "enterprise">("standard");
   const [checkoutCycle, setCheckoutCycle] = useState<"monthly" | "yearly">("yearly");
   const [selectedProvider, setSelectedProvider] = useState<string>(() => {
-    return (
-      (initialEnabledProviders && initialEnabledProviders[0]) ||
-      billingConfig.activeProvider ||
-      "xendit"
-    );
+    const visible = (initialEnabledProviders || []).filter((p) => p.toLowerCase() !== "xendit");
+    if (visible.length > 0) return visible[0];
+    return billingConfig.activeProvider !== "xendit" ? billingConfig.activeProvider : "midtrans";
   });
 
   React.useEffect(() => {
@@ -383,10 +373,14 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                     <div className="shrink-0 pt-4">
                       <div className="shrink-0 pt-4">
                         {plan.isEnterprise ? (
-                          <Button
-                            onClick={() => handleOpenEnterprise(plan)}
-                            className="w-full font-semibold">
-                            Hubungi Kami
+                          <Button asChild className="w-full font-semibold">
+                            <a
+                              href={`https://wa.me/6282230090067?text=${encodeURIComponent(`Halo, saya tertarik dengan ${plan.name} Jurnal Mengajar.`)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Hubungi via WhatsApp
+                            </a>
                           </Button>
                         ) : activeSub && activeSub.pendingPlanId === plan.id ? (
                           <Button
@@ -894,73 +888,6 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
         </DialogContent>
       </Dialog>
 
-      { }
-      <Dialog open={isEnterpriseOpen} onOpenChange={setIsEnterpriseOpen}>
-        <DialogContent
-          className="w-[95vw] max-w-[450px] rounded-2xl border border-border p-6 sm:p-8"
-          dir={meta.dir}>
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-foreground">
-              {enterpriseTarget?.name ? `Hubungi Kami: ${enterpriseTarget.name}` : "Hubungi Kami"}
-            </DialogTitle>
-            <DialogDescription>
-              Sampaikan kebutuhan Anda; tim kami akan menghubungi Anda untuk penawaran enterprise.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3 py-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                Nama
-              </Label>
-              <Input
-                value={enterpriseForm.name}
-                onChange={(e: any) => setEnterpriseForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="Nama lengkap"
-                className="h-9"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                Email
-              </Label>
-              <Input
-                type="email"
-                value={enterpriseForm.email}
-                onChange={(e: any) => setEnterpriseForm((f) => ({ ...f, email: e.target.value }))}
-                placeholder="anda@perusahaan.com"
-                className="h-9"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                Pesan
-              </Label>
-              <textarea
-                value={enterpriseForm.message}
-                onChange={(e: any) => setEnterpriseForm((f) => ({ ...f, message: e.target.value }))}
-                placeholder="Jumlah seat, kebutuhan khusus, dll."
-                rows={4}
-                className="w-full rounded-md border border-border bg-background p-2 text-sm text-foreground placeholder:text-muted-foreground"
-              />
-            </div>
-          </div>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setIsEnterpriseOpen(false)}
-              className="rounded-xl">
-              Batal
-            </Button>
-            <Button
-              onClick={handleEnterpriseSubmit}
-              disabled={isSubmittingEnterprise || !enterpriseForm.email}
-              className="inline-flex items-center gap-1.5 rounded-xl">
-              {isSubmittingEnterprise && <Loader2 className="h-4 w-4 animate-spin" />}
-              Kirim Permintaan
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

@@ -88,9 +88,14 @@ export function LandingFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-foreground transition-colors">
-                    Kontak
-                  </Link>
+                  <a
+                    href="https://wa.me/6282230090067?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20Jurnal%20Mengajar."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-foreground transition-colors inline-flex items-center gap-1"
+                  >
+                    Kontak ↗
+                  </a>
                 </li>
               </ul>
             </div>
@@ -116,8 +121,8 @@ export function LandingFooter() {
         </div>
 
         <div className="pt-8 border-t border-border/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-muted-foreground text-xs">
-          <span>&copy; {new Date().getFullYear()} Jurnal Mengajar. All rights reserved.</span>
-          <span>Jurnal Mengajar</span>
+          <span>&copy; {new Date().getFullYear()} JurnalMengajar.com</span>
+          <span> </span>
         </div>
       </div>
     </footer>

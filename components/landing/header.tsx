@@ -152,13 +152,15 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             >
               {t("nav.about")}
             </Link>
-            <Link
-              href="/contact"
+            <a
+              href="https://wa.me/6282230090067?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20Jurnal%20Mengajar."
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
               Kontak
-            </Link>
+            </a>
             {!isAuthenticated ? (
               <Link
                 href="/login"

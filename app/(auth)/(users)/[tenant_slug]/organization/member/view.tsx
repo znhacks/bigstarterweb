@@ -936,7 +936,7 @@ export function OrganizationMembers() {
             <AlertDialogTitle>Hapus admin dari tim?</AlertDialogTitle>
             <AlertDialogDescription>
               {memberToDelete?.name} ({memberToDelete?.email}) tidak akan lagi memiliki akses ke
-              panel sekolah ini.
+              dashboard sekolah ini.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -10,15 +10,15 @@ import {
 const FAQS = [
   {
     id: "ecosystem",
-    question: "Apa perbedaan Aplikasi Jurnal Mengajar dan Panel Manajemen?",
+    question: "Apa perbedaan Aplikasi Jurnal Mengajar dan Dashboard Sekolah?",
     answer:
-      "Aplikasi Jurnal Mengajar (Mobile & Web di aplikasi.jurnalmengajar.com) digunakan langsung oleh guru untuk mencatat kehadiran siswa, materi pelajaran, dan jadwal mengajar harian. Sedangkan Panel Manajemen (jurnalmengajar.com) digunakan oleh kepala sekolah dan admin untuk memantau rekapitulasi jurnal, mengunduh laporan Excel, serta mengelola langganan sekolah."
+      "Aplikasi Jurnal Mengajar (Mobile & Web di aplikasi.jurnalmengajar.com) digunakan langsung oleh guru untuk mencatat kehadiran siswa, materi pelajaran, dan jadwal mengajar harian. Sedangkan Dashboard Sekolah (jurnalmengajar.com) digunakan oleh kepala sekolah dan admin untuk memantau rekapitulasi jurnal, mengunduh laporan Excel, serta mengelola langganan sekolah."
   },
   {
     id: "activation",
-    question: "Bagaimana cara menghubungkan data guru di aplikasi dengan Panel Sekolah?",
+    question: "Bagaimana cara menghubungkan data guru di aplikasi dengan Dashboard Sekolah?",
     answer:
-      "Setelah mendaftarkan sekolah di Panel Manajemen, Anda akan mendapatkan kode aktivasi unik. Admin atau guru cukup memasukkan kode aktivasi tersebut pada aplikasi Jurnal Mengajar agar seluruh data jadwal, kelas, dan jurnal guru otomatis tersinkronisasi ke panel sekolah."
+      "Setelah mendaftarkan sekolah di Dashboard Sekolah, Anda akan mendapatkan kode aktivasi unik. Admin atau guru cukup memasukkan kode aktivasi tersebut pada aplikasi Jurnal Mengajar agar seluruh data jadwal, kelas, dan jurnal guru otomatis tersinkronisasi ke dashboard sekolah."
   },
   {
     id: "platforms",
@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     id: "export",
-    question: "Format laporan apa saja yang bisa diunduh dari Panel Manajemen?",
+    question: "Format laporan apa saja yang bisa diunduh dari Dashboard Sekolah?",
     answer:
       "Admin sekolah dapat memfilter riwayat jurnal berdasarkan sekolah, rentang tanggal, maupun status verifikasi, lalu mengekspor rekapitulasi jam mengajar, materi, dan ketidakhadiran siswa ke format Microsoft Excel (.xls) dan CSV siap cetak."
   },
@@ -52,7 +52,7 @@ export function FaqSection() {
             Pertanyaan yang Sering Diajukan
           </h2>
           <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto">
-            Informasi cepat seputar penggunaan aplikasi Jurnal Mengajar dan Panel Manajemen untuk sekolah Anda.
+            Informasi cepat seputar penggunaan aplikasi Jurnal Mengajar dan Dashboard Sekolah untuk sekolah Anda.
           </p>
         </div>
 

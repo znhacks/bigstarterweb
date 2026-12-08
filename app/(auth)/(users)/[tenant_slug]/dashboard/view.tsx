@@ -77,7 +77,7 @@ function UserWorkspaceDashboardView({
             Selamat datang, {profile?.full_name || "Bapak/Ibu Guru"}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Panel monitoring dan rekapitulasi jurnal mengajar sekolah.
+            Dashboard monitoring dan rekapitulasi jurnal mengajar sekolah.
           </p>
         </div>
         <a
@@ -171,7 +171,7 @@ function UserWorkspaceDashboardView({
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b pb-4">
               <div>
-                <CardTitle className="text-base font-bold">Tim Pengelola Panel</CardTitle>
+                <CardTitle className="text-base font-bold">Tim Pengelola</CardTitle>
               </div>
               {tenantSlug && (
                 <Button asChild variant="ghost" size="sm" className="h-8 text-xs px-2">

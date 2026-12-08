@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Check, Building2 } from "lucide-react";
@@ -280,14 +279,19 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                       </ul>
                     </div>
 
-                    <Link href="/contact" className="w-full">
+                    <a
+                      href={`https://wa.me/6282230090067?text=${encodeURIComponent(`Halo, saya tertarik dengan ${planName} Jurnal Mengajar.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full"
+                    >
                       <Button
                         className="w-full"
                         size="lg"
                       >
-                        Hubungi Penjualan
+                        Hubungi via WhatsApp
                       </Button>
-                    </Link>
+                    </a>
                   </div>
                 );
               })
@@ -301,11 +305,16 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                 <p className="text-muted-foreground mb-6">
                   Dapatkan solusi khusus dengan integrasi mendalam, dedicated server, dan SLA prioritas untuk instansi Anda.
                 </p>
-                <Link href="/contact" className="w-full">
+                <a
+                  href={`https://wa.me/6282230090067?text=${encodeURIComponent("Halo, saya tertarik dengan Paket Enterprise Jurnal Mengajar.")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full"
+                >
                   <Button className="w-full" size="lg">
-                    Hubungi Penjualan
+                    Hubungi via WhatsApp
                   </Button>
-                </Link>
+                </a>
               </div>
             )}
           </div>

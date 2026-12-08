@@ -43,7 +43,7 @@ export default async function TermsOfServicePage() {
 
             <h2 className="text-2xl font-bold text-foreground mt-8 mb-4">3. Lisensi dan Langganan</h2>
             <p>
-              Penggunaan beberapa fitur lanjutan (Pro) memerlukan langganan berbayar melalui Panel Jurnal Mengajar. Kode lisensi yang Anda peroleh bersifat unik untuk institusi Anda dan tidak boleh didistribusikan kepada pihak luar tanpa izin dari kami.
+              Penggunaan beberapa fitur lanjutan (Pro) memerlukan langganan berbayar melalui Dashboard Jurnal Mengajar. Kode lisensi yang Anda peroleh bersifat unik untuk institusi Anda dan tidak boleh didistribusikan kepada pihak luar tanpa izin dari kami.
             </p>
 
             <h2 className="text-2xl font-bold text-foreground mt-8 mb-4">4. Penghentian Layanan</h2>

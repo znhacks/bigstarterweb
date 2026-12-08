@@ -100,7 +100,10 @@ export function useOrganizationBilling(initialProviders?: string[]) {
   const [isUpdatingSub, setIsUpdatingSub] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
 
-  const [enabledProviders, setEnabledProviders] = useState<string[]>(initialProviders || []);
+  const [enabledProviders, setEnabledProviders] = useState<string[]>(() => {
+    const filtered = (initialProviders || []).filter((p) => p.toLowerCase() !== "xendit");
+    return filtered.length > 0 ? filtered : ["midtrans"];
+  });
 
   const [rawPlans, setRawPlans] = useState<any[]>([]);
   const [convertedPlans, setConvertedPlans] = useState<ConvertedPlan[]>([]);
@@ -414,11 +417,16 @@ export function useOrganizationBilling(initialProviders?: string[]) {
 
       const providersEnv = process.env.NEXT_PUBLIC_ENABLED_PAYMENT_PROVIDERS;
       if (providersEnv) {
-        setEnabledProviders(providersEnv.split(",").map((p) => p.trim().toLowerCase()));
+        const parsed = providersEnv
+          .split(",")
+          .map((p) => p.trim().toLowerCase())
+          .filter((p) => p && p !== "xendit");
+        setEnabledProviders(parsed.length > 0 ? parsed : ["midtrans"]);
       } else if (initialProviders && initialProviders.length > 0) {
-        setEnabledProviders(initialProviders);
+        const filtered = initialProviders.filter((p) => p.toLowerCase() !== "xendit");
+        setEnabledProviders(filtered.length > 0 ? filtered : ["midtrans"]);
       } else {
-        setEnabledProviders(["mayar"]);
+        setEnabledProviders(["midtrans"]);
       }
 
       if (tenantSlug) {

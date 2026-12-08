@@ -35,7 +35,7 @@ export function IntegrationSection() {
             kapanpun
           </h2>
           <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-            Terintegrasi penuh mulai dari aplikasi guru di ponsel, portal web harian, hingga panel manajemen sekolah.
+            Terintegrasi penuh mulai dari aplikasi guru di ponsel, portal web harian, hingga dashboard manajemen sekolah.
           </p>
         </div>
 
@@ -122,10 +122,10 @@ export function IntegrationSection() {
               </div>
               <div>
                 <h3 className="font-semibold text-base sm:text-lg text-foreground mb-1">
-                  Panel Manajemen
+                  Dashboard Manajemen
                 </h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Kelola seluruh data guru, pantau rekap jurnal mengajar, serta atur langganan sekolah Anda melalui panel web ini.
+                  Kelola seluruh data guru, pantau rekap jurnal mengajar, serta atur langganan sekolah Anda melalui dashboard web ini.
                 </p>
               </div>
             </button>
@@ -162,7 +162,7 @@ export function IntegrationSection() {
                     lightSrc={activeTab === "web" ? webjmLightImg : jmpanelLightImg}
                     darkSrc={activeTab === "web" ? webjmImg : jmpanelImg}
                     alt="Desktop Screenshot"
-                    title={activeTab === "web" ? "Jurnal Mengajar Web" : "Panel Manajemen"}
+                    title={activeTab === "web" ? "Jurnal Mengajar Web" : "Dashboard Manajemen"}
                     url={activeTab === "web" ? "aplikasi.jurnalmengajar.com" : "jurnalmengajar.com"}
                     priority
                   />
