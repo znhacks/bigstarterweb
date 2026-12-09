@@ -5,23 +5,23 @@ import { Clock, CalendarCheck2, CheckSquare, FileSpreadsheet } from "lucide-reac
 const PROMO_ITEMS = [
   {
     icon: Clock,
-    title: "Catat Jurnal dalam Hitungan Detik",
-    description: "Guru cukup pilih jadwal kelas, isi materi pembelajaran, dan catat absensi siswa langsung dari ponsel."
+    title: "Catat Jurnal lebih mudah",
+    description: "Guru cukup pilih jadwal kelas, isi materi pembelajaran, dan catat absensi siswa."
   },
   {
     icon: CalendarCheck2,
-    title: "Jadwal & Kalender Terstruktur",
+    title: "Jadwal Terstruktur",
     description: "Pantau jadwal mengajar harian, jam efektif, serta penanda hari libur sekolah secara otomatis."
   },
   {
     icon: CheckSquare,
-    title: "Persetujuan Jurnal Instan",
-    description: "Admin dan kepala sekolah dapat memeriksa serta menyetujui jurnal mengajar guru secara real-time."
+    title: "Persetujuan Jurnal",
+    description: "Admin dapat memeriksa serta menyetujui jurnal mengajar guru dengan mudah."
   },
   {
     icon: FileSpreadsheet,
-    title: "Rekap & Ekspor Siap Cetak",
-    description: "Unduh laporan aktivitas belajar mengajar dan kehadiran siswa ke format Excel (.xls) atau CSV."
+    title: "Rekap data siap cetak",
+    description: "Unduh laporan aktivitas belajar mengajar dan kehadiran siswa."
   }
 ];
 
