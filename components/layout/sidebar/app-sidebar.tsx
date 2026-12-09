@@ -309,7 +309,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     />
                     <div className="grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden">
                       <span className="truncate font-bold">{siteConfig.name}</span>
-                      <span className="text-muted-foreground truncate text-[11px] font-normal">Superadmin Panel</span>
+                      <span className="text-muted-foreground truncate text-[11px] font-normal">Superadmin Dashboard</span>
                     </div>
                   </Link>
                 </SidebarMenuButton>
@@ -317,7 +317,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenu>
           ) : (
             <>
-              {/* Identitas Platform Web (JM-Panel) */}
+              {/* Identitas Platform Web (JM-Dashboard) */}
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton

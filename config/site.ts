@@ -6,7 +6,7 @@ const formattedUrl =
 
 export const siteConfig = {
   name: "Jurnal Mengajar",
-  description: "Panel Manajemen & Monitoring Jurnal Mengajar Sekolah.",
+  description: "Dashboard Manajemen & Monitoring Jurnal Mengajar Sekolah.",
   url: formattedUrl,
   ogImage: "/logo.png",
   logo: "/logo.png",

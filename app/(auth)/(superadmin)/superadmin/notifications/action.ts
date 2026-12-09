@@ -235,7 +235,7 @@ export async function sendTestNotification(
       plan: "Enterprise Pro",
       amount: "Rp1.500.000",
       days: "7",
-      tenant: "JM Panel Portal",
+      tenant: "JM Dashboard Portal",
       title: "Uji Coba Pengumuman",
       message: "Ini adalah notifikasi uji coba sistem.",
       device: "Windows Chrome Browser",
