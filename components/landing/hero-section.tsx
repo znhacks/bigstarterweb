@@ -89,7 +89,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                   className="h-11 px-4 rounded-lg border border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold"
                 >
                   <Play className="h-[18px] w-[18px] fill-current" />
-                  Tonton Video Demo
+                  Video Demo
                 </Button>
               </VideoDemoDialog>
             </div>
