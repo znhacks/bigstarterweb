@@ -29,9 +29,9 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
           priority
           className="object-cover object-center opacity-[0.18] dark:opacity-[0.16] select-none"
         />
-        <div className="absolute inset-0 bg-primary/[0.05] dark:bg-secondary/[0.08]" />
+        <div className="absolute inset-0 bg-primary/[0.05] dark:bg-primary/[0.08]" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/65 to-background" />
-        <div className="absolute inset-x-0 top-0 h-[440px] bg-[radial-gradient(ellipse_80%_60%_at_25%_0%,rgba(29,78,216,0.12),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_25%_0%,rgba(59,130,246,0.18),transparent)]" />
+        <div className="absolute inset-x-0 top-0 h-[440px] bg-[radial-gradient(ellipse_80%_60%_at_25%_0%,rgba(37,99,235,0.10),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_25%_0%,rgba(59,130,246,0.16),transparent)]" />
       </div>
 
       <div className="container mx-auto px-4 max-w-6xl">
@@ -51,7 +51,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                       href="https://aplikasi.jurnalmengajar.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="whitespace-nowrap text-secondary hover:text-primary transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+                      className="whitespace-nowrap text-primary hover:text-primary/80 transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
                     >
                       {highlight}
                     </a>
@@ -78,7 +78,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                   className="h-11 w-[142px] px-4 rounded-lg border border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold"
                 >
                   <Globe className="h-[18px] w-[18px]" />
-                  Aplikasi
+                  Aplikasi Web
                 </Button>
               </a>
             </div>

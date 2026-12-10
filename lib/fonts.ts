@@ -1,5 +1,5 @@
 // lib/fonts.ts
-import { Geist, Inter, Outfit } from "next/font/google";
+import { Geist, Hanken_Grotesk, Inter, Outfit } from "next/font/google";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({
@@ -23,8 +23,16 @@ const outfit = Outfit({
   preload: true
 });
 
+const hankenGrotesk = Hanken_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-hanken-grotesk",
+  display: "swap",
+  preload: true
+});
+
 export const fontVariables = cn(
   geist.variable,
   inter.variable,
-  outfit.variable
+  outfit.variable,
+  hankenGrotesk.variable
 );

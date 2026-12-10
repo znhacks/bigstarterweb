@@ -11,7 +11,7 @@ export const THEMES = [
   {
     name: "Default",
     value: "default",
-    colors: ["oklch(0.33 0 0)"]
+    colors: ["#2563EB"]
   },
   {
     name: "Underground",

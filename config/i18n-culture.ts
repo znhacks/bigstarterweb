@@ -26,7 +26,7 @@ export const LOCALE_META: Record<LocaleCode, LocaleMeta> = {
     weekStartsOn: 1,
     measurementSystem: "metric",
     phoneCountry: "ID",
-    font: "inter"
+    font: "hanken"
   }
 };
 
@@ -35,11 +35,12 @@ export function getLocaleMeta(locale: string | undefined): LocaleMeta {
 }
 
 export const FONTS = {
+  hanken: { variable: "--font-hanken-grotesk" },
   inter: { variable: "--font-inter" },
   arabic: { variable: "--font-inter" }
 } as const;
 
-export const DEFAULT_FONT = "inter";
+export const DEFAULT_FONT = "hanken";
 
 export function getFontVariable(fontKey: string | undefined): string {
   const key = fontKey && fontKey in FONTS ? fontKey : DEFAULT_FONT;

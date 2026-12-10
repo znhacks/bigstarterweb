@@ -12,7 +12,7 @@ const STEPS = [
   {
     step: "02",
     icon: KeyRound,
-    title: "Hubungkan Aplikasi Guru",
+    title: "Hubungkan Aplikasi Web",
     description: "Masukkan kode aktivasi pada Aplikasi Jurnal Mengajar (Web atau Mobile) agar data sekolah langsung terhubung."
   },
   {

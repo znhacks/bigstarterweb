@@ -61,7 +61,7 @@ export function LandingFooter() {
                     rel="noopener noreferrer"
                     className="hover:text-foreground transition-colors inline-flex items-center gap-1"
                   >
-                    Aplikasi Guru ↗
+                    Aplikasi Web
                   </a>
                 </li>
                 <li>
@@ -71,7 +71,7 @@ export function LandingFooter() {
                     rel="noopener noreferrer"
                     className="hover:text-foreground transition-colors inline-flex items-center gap-1"
                   >
-                    Panduan ↗
+                    Panduan
                   </a>
                 </li>
               </ul>
@@ -94,7 +94,7 @@ export function LandingFooter() {
                     rel="noopener noreferrer"
                     className="hover:text-foreground transition-colors inline-flex items-center gap-1"
                   >
-                    Kontak ↗
+                    Kontak
                   </a>
                 </li>
               </ul>

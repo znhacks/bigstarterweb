@@ -22,7 +22,7 @@ const PRINCIPLES = [
   {
     title: "Satu data, banyak tampilan",
     description:
-      "Aplikasi guru, jurnal web, dan dashboard sekolah membaca sumber yang sama. Tidak ada rekap ulang atau salinan yang berbeda."
+      "Aplikasi Web, jurnal web, dan dashboard sekolah membaca sumber yang sama. Tidak ada rekap ulang atau salinan yang berbeda."
   },
   {
     title: "Terbuka untuk sekolah",
@@ -79,7 +79,7 @@ export default async function AboutPage() {
                   Jurnal mengajar, rekap sekolah, satu sumber data.
                 </h1>
                 <p className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl">
-                  Jurnal Mengajar menyatukan aplikasi guru dan dashboard sekolah. Guru mencatat
+                  Jurnal Mengajar menyatukan Aplikasi Web dan dashboard sekolah. Guru mencatat
                   sekali, lalu admin dan kepala sekolah membaca rekapnya tanpa menyalin ulang.
                 </p>
 
@@ -95,7 +95,7 @@ export default async function AboutPage() {
                     className="h-11 px-5 rounded-lg border-border bg-card text-foreground hover:bg-muted shadow-none font-semibold"
                   >
                     <a href={APP_URL} target="_blank" rel="noopener noreferrer">
-                      Buka aplikasi guru
+                      Buka Aplikasi Web
                     </a>
                   </Button>
                 </div>
@@ -211,7 +211,7 @@ export default async function AboutPage() {
                   className="h-11 px-5 rounded-lg border-background/30 bg-transparent text-background hover:bg-background/10 hover:text-background shadow-none font-semibold"
                 >
                   <a href={APP_URL} target="_blank" rel="noopener noreferrer">
-                    Buka aplikasi guru
+                    Buka Aplikasi Web
                   </a>
                 </Button>
               </div>
