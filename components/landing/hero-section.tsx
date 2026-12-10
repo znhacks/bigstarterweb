@@ -3,11 +3,12 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Globe } from "lucide-react";
+import { Globe, Play } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { StoreButtons } from "@/components/landing/store-buttons";
 import { PhoneFrame } from "@/components/landing/phone-frame";
+import { VideoDemoDialog } from "@/components/landing/video-demo-dialog";
 import heroBgImg from "@/assets/hero-bg.jpg";
 import dasborGuruImg from "@/assets/dasbor_guru.png";
 import laporanJurnalImg from "@/assets/download_jurnal.png";
@@ -65,7 +66,7 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
               {t("hero.subtitle")}
             </p>
 
-            {/* Store & Web App Actions (Google Play, App Store, Aplikasi) */}
+            {/* Store & Web App Actions (Google Play, App Store, Aplikasi, Video Demo) */}
             <div className="flex flex-row flex-wrap items-center justify-center lg:justify-start gap-2.5">
               <StoreButtons />
               <a
@@ -81,6 +82,16 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                   Aplikasi Web
                 </Button>
               </a>
+              <VideoDemoDialog>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 px-4 rounded-lg border border-border bg-card text-foreground hover:bg-muted shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold"
+                >
+                  <Play className="h-[18px] w-[18px] fill-current" />
+                  Tonton Video Demo
+                </Button>
+              </VideoDemoDialog>
             </div>
           </div>
 

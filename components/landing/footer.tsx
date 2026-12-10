@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { VideoDemoDialog } from "@/components/landing/video-demo-dialog";
 import logoJurnalTeksImg from "@/assets/logo-jurnal-mengajar-teks.png";
 import logoJurnalTeksLightImg from "@/assets/logo-jurnal-mengajar-teks-light.png";
 
@@ -40,9 +41,11 @@ export function LandingFooter() {
               </h3>
               <ul className="space-y-2.5 text-sm text-muted-foreground">
                 <li>
-                  <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
-                    Video Demo
-                  </Link>
+                  <VideoDemoDialog>
+                    <button type="button" className="hover:text-foreground transition-colors">
+                      Video Demo
+                    </button>
+                  </VideoDemoDialog>
                 </li>
                 <li>
                   <Link href="/#features" className="hover:text-foreground transition-colors">

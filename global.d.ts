@@ -4,7 +4,7 @@ declare module "*.css" {
   export default content;
 }
 
-// Static image imports (dipakai components/landing/integration-section.tsx).
+// Static image imports (dipakai components/landing/*).
 // next/image menerima StaticImageData; deklarasi ini cukup untuk `tsc --noEmit`.
 declare module "*.png" {
   const content: {

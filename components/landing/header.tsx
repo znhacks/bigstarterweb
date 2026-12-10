@@ -7,12 +7,14 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Settings } from "lucide-react";
 import ThemeSwitch from "@/components/layout/header/theme-switch";
+import { VideoDemoDialog } from "@/components/landing/video-demo-dialog";
 import logoJurnalTeksImg from "@/assets/logo-jurnal-mengajar-teks.png";
 import logoJurnalTeksLightImg from "@/assets/logo-jurnal-mengajar-teks-light.png";
 
 export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticated: boolean, dashboardUrl?: string }) {
   const t = useTranslations("landing");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
 
   return (
     <header className="fixed top-0 w-full z-50 border-b border-border/80 bg-background/90 backdrop-blur-md">
@@ -40,9 +42,13 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 text-sm font-medium text-muted-foreground">
-          <Link href="/#ecosystem" className="hover:text-foreground transition-colors">
+          <button
+            type="button"
+            onClick={() => setVideoOpen(true)}
+            className="hover:text-foreground transition-colors"
+          >
             Video Demo
-          </Link>
+          </button>
           <Link href="/#screenshots" className="hover:text-foreground transition-colors">
             Screenshot
           </Link>
@@ -101,13 +107,16 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-border bg-background px-4 py-4 space-y-3 shadow-lg">
           <div className="flex flex-col space-y-1.5 text-sm font-medium">
-            <Link
-              href="/#ecosystem"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setVideoOpen(true);
+              }}
+              className="text-left py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
               Video Demo
-            </Link>
+            </button>
             <Link
               href="/#screenshots"
               onClick={() => setMobileMenuOpen(false)}
@@ -181,6 +190,8 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
           </div>
         </div>
       )}
+
+      <VideoDemoDialog open={videoOpen} onOpenChange={setVideoOpen} />
     </header>
   );
 }
