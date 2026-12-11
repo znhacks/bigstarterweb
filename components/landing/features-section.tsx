@@ -43,7 +43,7 @@ export function FeaturesSection() {
             </div>
 
             {/* Supporting 1: Ekspor CSV & Excel */}
-            <div className="bg-muted/60 dark:bg-card p-7 rounded-2xl border border-border hover:border-primary/40 transition-colors">
+            <div className="bg-card p-7 rounded-2xl border border-border shadow-xs hover:border-primary/40 transition-colors">
               <div className="mb-5 bg-primary/10 w-11 h-11 rounded-xl flex items-center justify-center text-primary border border-primary/15">
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
@@ -56,7 +56,7 @@ export function FeaturesSection() {
             </div>
 
             {/* Supporting 2: Kendali Multi-Sekolah */}
-            <div className="bg-muted/60 dark:bg-card p-7 rounded-2xl border border-border hover:border-primary/40 transition-colors">
+            <div className="bg-card p-7 rounded-2xl border border-border shadow-xs hover:border-primary/40 transition-colors">
               <div className="mb-5 bg-primary/10 w-11 h-11 rounded-xl flex items-center justify-center text-primary border border-primary/15">
                 <Building2 className="w-5 h-5" />
               </div>
