@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Smartphone, FileSpreadsheet, Building2 } from "lucide-react";
+import { InteractiveCard } from "@/components/landing/interactive-card";
 
 export function FeaturesSection() {
   const t = useTranslations("landing");
@@ -26,7 +27,7 @@ export function FeaturesSection() {
           {/* Asymmetric Right Grid (1 Wide Flagship + 2 Supporting Cards) */}
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
             {/* Flagship Feature: Sinkronisasi Real-time */}
-            <div className="sm:col-span-2 bg-card p-7 sm:p-9 rounded-2xl border border-border shadow-xs hover:border-primary/40 transition-colors">
+            <InteractiveCard className="sm:col-span-2 bg-card p-7 sm:p-9 rounded-2xl border border-border shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-start gap-5">
                 <div className="shrink-0 bg-primary/10 w-12 h-12 rounded-xl flex items-center justify-center text-primary border border-primary/15">
                   <Smartphone className="w-6 h-6" />
@@ -40,10 +41,10 @@ export function FeaturesSection() {
                   </p>
                 </div>
               </div>
-            </div>
+            </InteractiveCard>
 
             {/* Supporting 1: Ekspor CSV & Excel */}
-            <div className="bg-card p-7 rounded-2xl border border-border shadow-xs hover:border-primary/40 transition-colors">
+            <InteractiveCard className="bg-card p-7 rounded-2xl border border-border shadow-xs">
               <div className="mb-5 bg-primary/10 w-11 h-11 rounded-xl flex items-center justify-center text-primary border border-primary/15">
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
@@ -53,10 +54,10 @@ export function FeaturesSection() {
               <p className="text-muted-foreground text-sm leading-relaxed">
                 {t("features.items.export.description")}
               </p>
-            </div>
+            </InteractiveCard>
 
             {/* Supporting 2: Kendali Multi-Sekolah */}
-            <div className="bg-card p-7 rounded-2xl border border-border shadow-xs hover:border-primary/40 transition-colors">
+            <InteractiveCard className="bg-card p-7 rounded-2xl border border-border shadow-xs">
               <div className="mb-5 bg-primary/10 w-11 h-11 rounded-xl flex items-center justify-center text-primary border border-primary/15">
                 <Building2 className="w-5 h-5" />
               </div>
@@ -66,7 +67,7 @@ export function FeaturesSection() {
               <p className="text-muted-foreground text-sm leading-relaxed">
                 {t("features.items.multischool.description")}
               </p>
-            </div>
+            </InteractiveCard>
           </div>
         </div>
       </div>

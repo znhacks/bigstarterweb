@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, CalendarCheck2, CheckSquare, FileSpreadsheet } from "lucide-react";
+import { InteractiveCard } from "@/components/landing/interactive-card";
 
 const PROMO_ITEMS = [
   {
@@ -33,11 +34,11 @@ export function PromoSection() {
           {PROMO_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
-              <div
+              <InteractiveCard
                 key={item.title}
-                className="group rounded-2xl border border-border bg-card p-6 shadow-xs hover:border-primary/40 hover:shadow-md transition-all"
+                className="rounded-2xl border border-border bg-card p-6 shadow-xs"
               >
-                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/15 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3 className="font-semibold text-base text-foreground mb-1.5">
@@ -46,7 +47,7 @@ export function PromoSection() {
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   {item.description}
                 </p>
-              </div>
+              </InteractiveCard>
             );
           })}
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Building2, KeyRound, BarChart3 } from "lucide-react";
+import { InteractiveCard } from "@/components/landing/interactive-card";
 
 const STEPS = [
   {
@@ -43,9 +44,9 @@ export function HowItWorksSection() {
           {STEPS.map((item) => {
             const Icon = item.icon;
             return (
-              <div
+              <InteractiveCard
                 key={item.step}
-                className="relative rounded-2xl border border-border bg-card p-7 shadow-xs"
+                className="rounded-2xl border border-border bg-card p-7 shadow-xs"
               >
                 <div className="flex items-center justify-between mb-5">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/15">
@@ -61,7 +62,7 @@ export function HowItWorksSection() {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   {item.description}
                 </p>
-              </div>
+              </InteractiveCard>
             );
           })}
         </div>
