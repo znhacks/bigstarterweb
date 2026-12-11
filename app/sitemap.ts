@@ -1,14 +1,20 @@
 // app/sitemap.ts
 import { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { getAllSchools } from "@/lib/schools";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Jika Anda memiliki data dinamis (misal dari database), ambil data tersebut di sini.
+  const lastModified = new Date().toISOString().split("T")[0];
 
-  const routes = ["", "/about", "/contact"].map((route) => ({
+  const staticRoutes = ["", "/about", "/contact", "/pelanggan"].map((route) => ({
     url: `${siteConfig.url}${route}`,
-    lastModified: new Date().toISOString().split("T")[0]
+    lastModified
   }));
 
-  return [...routes];
+  const schoolRoutes = getAllSchools().map((school) => ({
+    url: `${siteConfig.url}/pelanggan/${school.slug}`,
+    lastModified
+  }));
+
+  return [...staticRoutes, ...schoolRoutes];
 }

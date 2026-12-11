@@ -75,7 +75,7 @@ export function CtaSection({
               className="h-11 w-[142px] px-4 rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold"
             >
               <Globe className="h-[18px] w-[18px]" />
-              Aplikasi
+              Aplikasi Web
             </Button>
           </a>
         </div>

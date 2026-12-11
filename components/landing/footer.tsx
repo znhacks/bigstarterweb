@@ -91,6 +91,11 @@ export function LandingFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/pelanggan" className="hover:text-foreground transition-colors">
+                    {t("nav.schools")}
+                  </Link>
+                </li>
+                <li>
                   <a
                     href="https://wa.me/6282230090067?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20Jurnal%20Mengajar."
                     target="_blank"

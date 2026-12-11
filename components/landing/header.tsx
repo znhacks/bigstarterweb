@@ -61,6 +61,9 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
           <Link href="/#faq" className="hover:text-foreground transition-colors">
             FAQ
           </Link>
+          <Link href="/pelanggan" className="hover:text-foreground transition-colors">
+            {t("nav.schools")}
+          </Link>
           <a
             href="https://tutorial.jurnalmengajar.com"
             target="_blank"
@@ -144,6 +147,13 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
               FAQ
+            </Link>
+            <Link
+              href="/pelanggan"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            >
+              {t("nav.schools")}
             </Link>
             <a
               href="https://tutorial.jurnalmengajar.com"

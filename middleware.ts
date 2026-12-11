@@ -89,7 +89,10 @@ export async function middleware(request: NextRequest) {
       path.startsWith("/privacy-policy") ||
       path.startsWith("/terms-of-service") ||
       path.startsWith("/about") ||
-      path.startsWith("/contact");
+      path.startsWith("/pelanggan") ||
+      path.startsWith("/contact") ||
+      path === "/sitemap.xml" ||
+      path === "/robots.txt";
 
     // ALUR 1: JIKA USER BELUM LOGIN
     if (!user) {
@@ -216,7 +219,9 @@ export async function middleware(request: NextRequest) {
       path.startsWith("/register") ||
       path.startsWith("/forgot-password") ||
       path.startsWith("/privacy-policy") ||
-      path.startsWith("/terms-of-service");
+      path.startsWith("/terms-of-service") ||
+      path.startsWith("/about") ||
+      path.startsWith("/pelanggan");
 
     if (!isPublic) {
       if (path.startsWith("/api/")) {
