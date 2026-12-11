@@ -103,59 +103,66 @@ export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated
                 className="absolute inset-4 rounded-full bg-primary/15 blur-3xl -z-10 dark:bg-primary/25"
               />
 
-              {/* Back/Left Angled Phone: Laporan Jurnal */}
-              <motion.button
-                type="button"
-                onClick={() => setActiveScreen("admin")}
-                aria-label="Tampilkan Laporan Jurnal"
-                animate={{
-                  x: isGuruFront ? -52 : 24,
-                  y: isGuruFront ? 14 : 0,
-                  scale: isGuruFront ? 0.88 : 1,
-                  rotateY: isGuruFront ? 12 : 4,
-                  rotateZ: isGuruFront ? -4 : -1,
-                  opacity: isGuruFront ? 0.85 : 1,
-                  zIndex: isGuruFront ? 10 : 20
-                }}
+              {/* Offsets are asymmetric, so nudge the whole pair to keep equal side margins */}
+              <motion.div
+                animate={{ x: isGuruFront ? 32 : -32 }}
                 transition={{ type: "spring", stiffness: 240, damping: 24 }}
-                className="relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
+                className="flex items-center justify-center"
               >
-                <PhoneFrame
-                  src={laporanJurnalImg}
-                  alt="Laporan Jurnal Mengajar"
-                  priority
-                  is3D
-                  depthSide="left"
-                  className="w-[215px] sm:w-[245px]"
-                />
-              </motion.button>
+                {/* Back/Left Angled Phone: Laporan Jurnal */}
+                <motion.button
+                  type="button"
+                  onClick={() => setActiveScreen("admin")}
+                  aria-label="Tampilkan Laporan Jurnal"
+                  animate={{
+                    x: isGuruFront ? -52 : 24,
+                    y: isGuruFront ? 14 : 0,
+                    scale: isGuruFront ? 0.88 : 1,
+                    rotateY: isGuruFront ? 12 : 4,
+                    rotateZ: isGuruFront ? -4 : -1,
+                    opacity: isGuruFront ? 0.85 : 1,
+                    zIndex: isGuruFront ? 10 : 20
+                  }}
+                  transition={{ type: "spring", stiffness: 240, damping: 24 }}
+                  className="relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
+                >
+                  <PhoneFrame
+                    src={laporanJurnalImg}
+                    alt="Laporan Jurnal Mengajar"
+                    priority
+                    is3D
+                    depthSide="left"
+                    className="w-[215px] sm:w-[245px]"
+                  />
+                </motion.button>
 
-              {/* Front/Right Angled Phone: Dasbor Guru */}
-              <motion.button
-                type="button"
-                onClick={() => setActiveScreen("guru")}
-                aria-label="Tampilkan Dasbor Guru"
-                animate={{
-                  x: isGuruFront ? -24 : 52,
-                  y: isGuruFront ? 0 : 14,
-                  scale: isGuruFront ? 1 : 0.88,
-                  rotateY: isGuruFront ? -6 : -12,
-                  rotateZ: isGuruFront ? 1.5 : 4,
-                  opacity: isGuruFront ? 1 : 0.85,
-                  zIndex: isGuruFront ? 20 : 10
-                }}
-                transition={{ type: "spring", stiffness: 240, damping: 24 }}
-                className="-ml-36 sm:-ml-40 relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
-              >
-                <PhoneFrame
-                  src={dasborGuruImg}
-                  alt="Dasbor Guru Jurnal Mengajar"
-                  priority
-                  is3D
-                  depthSide="right"
-                  className="w-[215px] sm:w-[245px]"
-                />
-              </motion.button>
+                {/* Front/Right Angled Phone: Dasbor Guru */}
+                <motion.button
+                  type="button"
+                  onClick={() => setActiveScreen("guru")}
+                  aria-label="Tampilkan Dasbor Guru"
+                  animate={{
+                    x: isGuruFront ? -24 : 52,
+                    y: isGuruFront ? 0 : 14,
+                    scale: isGuruFront ? 1 : 0.88,
+                    rotateY: isGuruFront ? -6 : -12,
+                    rotateZ: isGuruFront ? 1.5 : 4,
+                    opacity: isGuruFront ? 1 : 0.85,
+                    zIndex: isGuruFront ? 20 : 10
+                  }}
+                  transition={{ type: "spring", stiffness: 240, damping: 24 }}
+                  className="-ml-36 sm:-ml-40 relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-[2.4rem]"
+                >
+                  <PhoneFrame
+                    src={dasborGuruImg}
+                    alt="Dasbor Guru Jurnal Mengajar"
+                    priority
+                    is3D
+                    depthSide="right"
+                    className="w-[215px] sm:w-[245px]"
+                  />
+                </motion.button>
+              </motion.div>
             </div>
           </div>
         </div>
