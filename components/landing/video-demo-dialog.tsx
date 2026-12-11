@@ -114,21 +114,6 @@ export function VideoDemoDialog({ children, open, onOpenChange }: VideoDemoDialo
             </button>
           </DialogClose>
         </div>
-
-        {VIDEO_SOURCE && VIDEO_SOURCE.kind !== "external" ? (
-          <div className="flex flex-col items-center justify-center gap-1 border-t border-border/80 bg-card px-4 py-3 text-center text-xs text-muted-foreground sm:flex-row sm:gap-1.5">
-            <span>Video tidak muncul?</span>
-            <a
-              href={VIDEO_SOURCE.originalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
-            >
-              Buka di {getHostname(VIDEO_SOURCE.originalUrl)}
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
-        ) : null}
       </DialogContent>
     </Dialog>
   );
