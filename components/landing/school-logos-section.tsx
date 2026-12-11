@@ -65,7 +65,7 @@ export function SchoolLogosSection() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              Dipercaya oleh {stats.total} sekolah &amp; madrasah
+              Dipercaya oleh {stats.total} sekolah
             </p>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Dari sekolah dasar di Kota Malang sampai SMK di Banyuwangi, jurnal mengajar guru
