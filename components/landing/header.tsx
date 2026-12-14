@@ -107,7 +107,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
     {
       label: "Sekolah Pengguna",
       description: "Sekolah yang sudah bergabung",
-      href: "/pelanggan",
+      href: "/daftarsekolah",
     },
     {
       label: "Panduan",
@@ -228,7 +228,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               {t("nav.schools")}
             </p>
             <Link
-              href="/pelanggan"
+              href="/daftarsekolah"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >

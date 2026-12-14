@@ -91,7 +91,7 @@ export function LandingFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/pelanggan" className="hover:text-foreground transition-colors">
+                  <Link href="/daftarsekolah" className="hover:text-foreground transition-colors">
                     {t("nav.schools")}
                   </Link>
                 </li>

@@ -20,7 +20,7 @@ export function SchoolCard({ school }: { school: School }) {
 
       <h3 className="mt-4 text-[15px] font-semibold leading-snug text-foreground">
         <Link
-          href={`/pelanggan/${school.slug}`}
+          href={`/daftarsekolah/${school.slug}`}
           className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-2xl"
         >
           {school.name}

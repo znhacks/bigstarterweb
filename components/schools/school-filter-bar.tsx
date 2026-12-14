@@ -17,7 +17,7 @@ function buildHref(category: SchoolCategoryFilter, query: string) {
   }
 
   const search = params.toString();
-  return search ? `/pelanggan?${search}` : "/pelanggan";
+  return search ? `/daftarsekolah?${search}` : "/daftarsekolah";
 }
 
 export function SchoolFilterBar({
@@ -63,7 +63,7 @@ export function SchoolFilterBar({
           })}
         </nav>
 
-        <form action="/pelanggan" className="relative w-full lg:w-72">
+        <form action="/daftarsekolah" className="relative w-full lg:w-72">
           {category !== "semua" ? (
             <input type="hidden" name="jenjang" value={category} />
           ) : null}

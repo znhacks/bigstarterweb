@@ -44,7 +44,7 @@ function buildPageHref(category: SchoolCategoryFilter, query: string, page: numb
   }
 
   const search = params.toString();
-  return search ? `/pelanggan?${search}` : "/pelanggan";
+  return search ? `/daftarsekolah?${search}` : "/daftarsekolah";
 }
 
 function readParam(value: string | string[] | undefined): string {
@@ -176,7 +176,7 @@ export default async function SchoolsPage({
                   Coba kata kunci lain, atau kembali ke seluruh daftar sekolah.
                 </p>
                 <Button asChild variant="outline" className="mt-5 h-9 rounded-lg border-border bg-card font-semibold shadow-none">
-                  <Link href="/pelanggan">Lihat semua sekolah</Link>
+                  <Link href="/daftarsekolah">Lihat semua sekolah</Link>
                 </Button>
               </div>
             )}

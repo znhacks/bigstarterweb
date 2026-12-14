@@ -8,7 +8,7 @@ import { getFeaturedSchools, getSchoolStats, type School } from "@/lib/schools";
 function SchoolChip({ school }: { school: School }) {
   return (
     <Link
-      href={`/pelanggan/${school.slug}`}
+      href={`/daftarsekolah/${school.slug}`}
       className="flex shrink-0 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <SchoolMark school={school} size={36} className="rounded-lg" />
@@ -86,7 +86,7 @@ export function SchoolLogosSection() {
             variant="outline"
             className="h-9 shrink-0 gap-2 rounded-lg border-border bg-card px-4 text-sm font-semibold text-foreground shadow-none hover:bg-muted"
           >
-            <Link href="/pelanggan">
+            <Link href="/daftarsekolah">
               Selengkapnya
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>

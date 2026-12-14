@@ -89,7 +89,7 @@ export async function middleware(request: NextRequest) {
       path.startsWith("/privacy-policy") ||
       path.startsWith("/terms-of-service") ||
       path.startsWith("/about") ||
-      path.startsWith("/pelanggan") ||
+      path.startsWith("/daftarsekolah") ||
       path.startsWith("/contact") ||
       path === "/sitemap.xml" ||
       path === "/robots.txt";
@@ -221,7 +221,7 @@ export async function middleware(request: NextRequest) {
       path.startsWith("/privacy-policy") ||
       path.startsWith("/terms-of-service") ||
       path.startsWith("/about") ||
-      path.startsWith("/pelanggan");
+      path.startsWith("/daftarsekolah");
 
     if (!isPublic) {
       if (path.startsWith("/api/")) {

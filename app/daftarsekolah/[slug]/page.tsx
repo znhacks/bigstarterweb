@@ -49,7 +49,7 @@ function getSchoolJsonLd(school: School) {
     "@type": "EducationalOrganization",
     name: school.name,
     description: school.summary,
-    url: `${siteConfig.url}/pelanggan/${school.slug}`,
+    url: `${siteConfig.url}/daftarsekolah/${school.slug}`,
     address: {
       "@type": "PostalAddress",
       streetAddress: school.address ?? undefined,
@@ -103,7 +103,7 @@ export default async function SchoolProfilePage({
         <section className="border-b border-border/80 pb-12 pt-28 md:pb-16 md:pt-36">
           <div className="container mx-auto max-w-6xl px-4">
             <Link
-              href="/pelanggan"
+              href="/daftarsekolah"
               className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -248,7 +248,7 @@ export default async function SchoolProfilePage({
                   </p>
                 </div>
                 <Link
-                  href="/pelanggan"
+                  href="/daftarsekolah"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
                 >
                   Lihat semua
@@ -291,7 +291,7 @@ export default async function SchoolProfilePage({
                   variant="outline"
                   className="h-11 rounded-lg border-background/30 bg-transparent px-5 font-semibold text-background shadow-none hover:bg-background/10 hover:text-background"
                 >
-                  <Link href="/pelanggan">Kembali ke daftar</Link>
+                  <Link href="/daftarsekolah">Kembali ke daftar</Link>
                 </Button>
               </div>
             </div>

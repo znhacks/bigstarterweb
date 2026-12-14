@@ -74,6 +74,20 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   compress: true,
+  async redirects() {
+    return [
+      {
+        source: "/pelanggan",
+        destination: "/daftarsekolah",
+        permanent: true
+      },
+      {
+        source: "/pelanggan/:path*",
+        destination: "/daftarsekolah/:path*",
+        permanent: true
+      }
+    ];
+  },
   async headers() {
     return [
       {
