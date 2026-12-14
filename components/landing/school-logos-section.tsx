@@ -62,17 +62,29 @@ export function SchoolLogosSection() {
   return (
     <section className="overflow-hidden border-b border-border/80 bg-background py-12 md:py-16">
       <div className="container mx-auto max-w-6xl px-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              Dipercaya oleh {stats.total} sekolah
-            </p>
-          </div>
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          Dipercaya oleh {stats.total} sekolah
+        </p>
 
+        <div className="relative mt-8 flex flex-col gap-3 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-background to-transparent sm:w-20"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-background to-transparent sm:w-20"
+          />
+
+          <MarqueeRow items={firstRow} duration="52s" />
+          <MarqueeRow items={secondRow} reverse duration="58s" />
+        </div>
+
+        <div className="mt-8 flex justify-center">
           <Button
             asChild
             variant="outline"
-            className="h-9 shrink-0 gap-2 self-start rounded-lg border-border bg-card px-4 text-sm font-semibold text-foreground shadow-none hover:bg-muted sm:self-auto"
+            className="h-9 shrink-0 gap-2 rounded-lg border-border bg-card px-4 text-sm font-semibold text-foreground shadow-none hover:bg-muted"
           >
             <Link href="/pelanggan">
               Selengkapnya
@@ -80,20 +92,6 @@ export function SchoolLogosSection() {
             </Link>
           </Button>
         </div>
-      </div>
-
-      <div className="relative mt-8 space-y-3">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-background to-transparent sm:w-28"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-background to-transparent sm:w-28"
-        />
-
-        <MarqueeRow items={firstRow} duration="52s" />
-        <MarqueeRow items={secondRow} reverse duration="58s" />
       </div>
     </section>
   );
