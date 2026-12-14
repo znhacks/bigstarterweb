@@ -5,16 +5,117 @@ import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Settings } from "lucide-react";
+import { Menu, X, Settings, ChevronDown } from "lucide-react";
 import ThemeSwitch from "@/components/layout/header/theme-switch";
 import { VideoDemoDialog } from "@/components/landing/video-demo-dialog";
+import { cn } from "@/lib/utils";
 import logoJurnalTeksImg from "@/assets/logo-jurnal-mengajar-teks.png";
 import logoJurnalTeksLightImg from "@/assets/logo-jurnal-mengajar-teks-light.png";
+
+type NavItem = {
+  label: string;
+  description?: string;
+  href?: string;
+  external?: boolean;
+  onSelect?: () => void;
+};
+
+function NavMenuItem({ item }: { item: NavItem }) {
+  const content = (
+    <>
+      <span className="block font-medium text-foreground">{item.label}</span>
+      {item.description && (
+        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+          {item.description}
+        </span>
+      )}
+    </>
+  );
+
+  const itemClass =
+    "block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none";
+
+  if (item.onSelect) {
+    return (
+      <button type="button" onClick={item.onSelect} className={itemClass}>
+        {content}
+      </button>
+    );
+  }
+
+  if (item.external) {
+    return (
+      <a href={item.href} target="_blank" rel="noopener noreferrer" className={itemClass}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={item.href ?? "/"} className={itemClass}>
+      {content}
+    </Link>
+  );
+}
+
+function NavMenu({ label, items }: { label: string; items: NavItem[] }) {
+  return (
+    <div className="group relative">
+      <button
+        type="button"
+        aria-haspopup="true"
+        className="inline-flex items-center gap-1 rounded-md transition-colors hover:text-foreground group-focus-within:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+      >
+        {label}
+        <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180" />
+      </button>
+      <div className="invisible absolute left-0 top-full z-50 pt-3 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+        <div className="w-60 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg">
+          {items.map((item) => (
+            <NavMenuItem key={item.label} item={item} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticated: boolean, dashboardUrl?: string }) {
   const t = useTranslations("landing");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
+
+  const productItems: NavItem[] = [
+    {
+      label: "Semua Fitur",
+      description: "Kelola jurnal, absensi, dan laporan",
+      href: "/#features",
+    },
+    {
+      label: "Screenshot",
+      description: "Lihat tampilan aplikasi",
+      href: "/#screenshots",
+    },
+    {
+      label: "Video Demo",
+      description: "Simak alur penggunaan",
+      onSelect: () => setVideoOpen(true),
+    },
+  ];
+
+  const schoolItems: NavItem[] = [
+    {
+      label: "Sekolah Pengguna",
+      description: "Sekolah yang sudah bergabung",
+      href: "/pelanggan",
+    },
+    {
+      label: "Panduan",
+      description: "Petunjuk penggunaan aplikasi",
+      href: "https://tutorial.jurnalmengajar.com",
+      external: true,
+    },
+  ];
 
   return (
     <header className="fixed top-0 w-full z-50 border-b border-border/80 bg-background/90 backdrop-blur-md">
@@ -41,37 +142,15 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 text-sm font-medium text-muted-foreground">
-          <button
-            type="button"
-            onClick={() => setVideoOpen(true)}
-            className="hover:text-foreground transition-colors"
-          >
-            Video Demo
-          </button>
-          <Link href="/#screenshots" className="hover:text-foreground transition-colors">
-            Screenshot
-          </Link>
-          <Link href="/#features" className="hover:text-foreground transition-colors">
-            {t("nav.features")}
-          </Link>
+        <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-7 text-sm font-medium text-muted-foreground">
+          <NavMenu label={t("nav.features")} items={productItems} />
           <Link href="/#pricing" className="hover:text-foreground transition-colors">
             {t("nav.pricing")}
           </Link>
+          <NavMenu label={t("nav.schools")} items={schoolItems} />
           <Link href="/#faq" className="hover:text-foreground transition-colors">
             FAQ
           </Link>
-          <Link href="/pelanggan" className="hover:text-foreground transition-colors">
-            {t("nav.schools")}
-          </Link>
-          <a
-            href="https://tutorial.jurnalmengajar.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors"
-          >
-            Panduan
-          </a>
           <Link href="/about" className="hover:text-foreground transition-colors">
             {t("nav.about")}
           </Link>
@@ -108,8 +187,18 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
 
       {/* Mobile Navigation Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-border bg-background px-4 py-4 space-y-3 shadow-lg">
-          <div className="flex flex-col space-y-1.5 text-sm font-medium">
+        <div className="md:hidden border-b border-border bg-background px-4 py-4 shadow-lg">
+          <div className="flex flex-col text-sm font-medium">
+            <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+              {t("nav.features")}
+            </p>
+            <Link
+              href="/#features"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            >
+              Semua Fitur
+            </Link>
             <button
               type="button"
               onClick={() => {
@@ -128,32 +217,22 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               Screenshot
             </Link>
             <Link
-              href="/#features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
-            >
-              {t("nav.features")}
-            </Link>
-            <Link
               href="/#pricing"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
               {t("nav.pricing")}
             </Link>
-            <Link
-              href="/#faq"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
-            >
-              FAQ
-            </Link>
+
+            <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+              {t("nav.schools")}
+            </p>
             <Link
               href="/pelanggan"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
-              {t("nav.schools")}
+              Sekolah Pengguna
             </Link>
             <a
               href="https://tutorial.jurnalmengajar.com"
@@ -164,6 +243,17 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             >
               Panduan
             </a>
+
+            <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+              {t("nav.about")}
+            </p>
+            <Link
+              href="/#faq"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            >
+              FAQ
+            </Link>
             <Link
               href="/about"
               onClick={() => setMobileMenuOpen(false)}
@@ -180,11 +270,12 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             >
               Kontak
             </a>
+
             {!isAuthenticated ? (
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 px-3 rounded-md bg-primary text-primary-foreground text-center font-semibold mt-2"
+                className="py-2.5 px-3 rounded-md bg-primary text-primary-foreground text-center font-semibold mt-4"
               >
                 Login
               </Link>
@@ -192,7 +283,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               <Link
                 href={dashboardUrl || "/create-tenant"}
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 px-3 rounded-md bg-primary text-primary-foreground text-center font-semibold mt-2"
+                className="py-2.5 px-3 rounded-md bg-primary text-primary-foreground text-center font-semibold mt-4"
               >
                 {t("nav.dashboard")}
               </Link>
