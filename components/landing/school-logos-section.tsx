@@ -63,7 +63,7 @@ export function SchoolLogosSection() {
     <section className="overflow-hidden border-b border-border/80 bg-background py-12 md:py-16">
       <div className="container mx-auto max-w-6xl px-4">
         <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-          Dipercaya oleh {stats.total} sekolah
+          Dipercaya oleh 50+ sekolah
         </p>
 
         <div className="relative mt-8 flex flex-col gap-3 overflow-hidden">

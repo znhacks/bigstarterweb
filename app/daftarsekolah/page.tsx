@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, MapPin, School as SchoolIcon, Layers } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getServerSession } from "@/lib/session";
 import { getUserTenants } from "@/services/tenant";
 import { constructMetadata } from "@/lib/metadata";
@@ -13,7 +13,6 @@ import {
   SCHOOL_CATEGORIES,
   filterSchools,
   getCategoryCounts,
-  getSchoolStats,
   type SchoolCategoryFilter
 } from "@/lib/schools";
 
@@ -83,7 +82,6 @@ export default async function SchoolsPage({
 
   const schools = filterSchools({ category, query });
   const counts = getCategoryCounts();
-  const stats = getSchoolStats();
 
   const totalPages = Math.max(1, Math.ceil(schools.length / PAGE_SIZE));
   const requestedPage = Number.parseInt(readParam(params.halaman), 10);
@@ -99,40 +97,12 @@ export default async function SchoolsPage({
       <div className="flex-1">
         <section className="border-b border-border/80 pb-12 pt-28 md:pb-16 md:pt-36">
           <div className="container mx-auto max-w-6xl px-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               Daftar sekolah
             </p>
-            <h1 className="mt-4 max-w-3xl font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-[3rem]">
+            <h1 className="mx-auto mt-4 max-w-3xl text-center font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-[3rem]">
               Sekolah yang mencatat jurnal mengajar di satu tempat.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-              Dari sekolah dasar di Kota Malang sampai SMK di Banyuwangi. Pilih jenjang yang ingin
-              dilihat, lalu buka profil sekolah untuk membaca cara mereka memakai Jurnal Mengajar.
-            </p>
-
-            <dl className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3">
-              <div className="flex items-center gap-3 bg-card px-5 py-4">
-                <SchoolIcon className="h-4 w-4 text-primary" />
-                <div>
-                  <dt className="text-xs text-muted-foreground">Sekolah terdaftar</dt>
-                  <dd className="text-lg font-semibold text-foreground">{stats.total}</dd>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 bg-card px-5 py-4">
-                <MapPin className="h-4 w-4 text-primary" />
-                <div>
-                  <dt className="text-xs text-muted-foreground">Kota &amp; kabupaten</dt>
-                  <dd className="text-lg font-semibold text-foreground">{stats.cities}</dd>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 bg-card px-5 py-4">
-                <Layers className="h-4 w-4 text-primary" />
-                <div>
-                  <dt className="text-xs text-muted-foreground">Jenjang pendidikan</dt>
-                  <dd className="text-lg font-semibold text-foreground">{stats.levels}</dd>
-                </div>
-              </div>
-            </dl>
           </div>
         </section>
 
