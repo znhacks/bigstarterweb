@@ -10,6 +10,11 @@ import { LandingHeader } from "@/components/landing/header";
 import { LandingFooter } from "@/components/landing/footer";
 import { SchoolCard } from "@/components/schools/school-card";
 import { SchoolMark } from "@/components/schools/school-mark";
+import {
+  SchoolAddress,
+  SchoolIdentityCard,
+  SchoolUtilities
+} from "@/components/schools/school-profile-details";
 import { Button } from "@/components/ui/button";
 import {
   SCHOOL_USAGE,
@@ -17,7 +22,6 @@ import {
   getLevelParagraph,
   getRelatedSchools,
   getSchoolBySlug,
-  getSchoolFacts,
   getSchoolLocation,
   type School
 } from "@/lib/schools";
@@ -87,7 +91,6 @@ export default async function SchoolProfilePage({
     }
   }
 
-  const facts = getSchoolFacts(school);
   const relatedSchools = getRelatedSchools(school, 3);
 
   return (
@@ -171,28 +174,19 @@ export default async function SchoolProfilePage({
               </div>
 
               <aside className="lg:col-span-5">
-                <div className="rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24">
-                  <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                    Data sekolah
-                  </h2>
-                  <dl className="mt-4 divide-y divide-border/80">
-                    {facts.map((fact) => (
-                      <div
-                        key={fact.label}
-                        className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-                      >
-                        <dt className="shrink-0 text-xs text-muted-foreground">{fact.label}</dt>
-                        <dd className="text-sm font-medium text-foreground sm:text-right">
-                          {fact.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
+                <SchoolIdentityCard school={school} />
               </aside>
             </div>
           </div>
         </section>
+
+        <section className="pb-14 md:pb-20">
+          <div className="container mx-auto max-w-6xl px-4">
+            <SchoolUtilities school={school} />
+          </div>
+        </section>
+
+        <SchoolAddress school={school} />
 
         <section className="border-y border-border/80 bg-muted">
           <div className="container mx-auto max-w-6xl px-4 py-14 md:py-20">

@@ -15,7 +15,20 @@ export interface School {
   postalCode?: string;
   npsn?: string;
   students?: number;
-  phone?: string;
+  accreditation?: string;
+  email?: string;
+  website?: string;
+  foundation?: string;
+  curriculum?: string;
+  schedule?: string;
+  semester?: string;
+  internetAccess?: string;
+  internetType?: string;
+  electricitySource?: string;
+  electricityPower?: number;
+  landArea?: number;
+  latitude?: number;
+  longitude?: number;
   logo?: string;
   featured?: boolean;
   summary: string;
@@ -178,41 +191,77 @@ export function getSchoolLocation(school: School): string {
   return school.city;
 }
 
-export function getSchoolFacts(school: School): { label: string; value: string }[] {
-  const facts: { label: string; value: string }[] = [];
+export function getSchoolFullAddress(school: School): string {
+  const cityAndPostalCode = school.postalCode
+    ? `${school.city} ${school.postalCode}`
+    : school.city;
 
-  if (school.npsn) {
-    facts.push({ label: "NPSN", value: school.npsn });
+  return [
+    school.address,
+    school.district ? `Kec. ${school.district}` : undefined,
+    cityAndPostalCode,
+    school.province ?? DEFAULT_PROVINCE
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+export function getSchoolCoordinates(
+  school: School
+): { latitude: number; longitude: number } | undefined {
+  if (typeof school.latitude !== "number" || typeof school.longitude !== "number") {
+    return undefined;
   }
 
-  facts.push({ label: "Jenjang", value: getLevelLabel(school.level) });
+  return { latitude: school.latitude, longitude: school.longitude };
+}
 
-  if (school.status) {
-    facts.push({ label: "Status", value: school.status });
+export function getSchoolMapsUrl(school: School): string | undefined {
+  const coordinates = getSchoolCoordinates(school);
+
+  if (!coordinates) {
+    return undefined;
   }
 
-  if (school.students) {
-    facts.push({ label: "Jumlah siswa", value: formatStudentCount(school.students) });
+  return `https://www.google.com/maps?q=${coordinates.latitude},${coordinates.longitude}`;
+}
+
+export function getSchoolMapsEmbedUrl(school: School): string | undefined {
+  const coordinates = getSchoolCoordinates(school);
+
+  if (!coordinates) {
+    return undefined;
   }
 
-  facts.push({ label: "Kota / Kabupaten", value: school.city });
+  return `https://www.google.com/maps?q=${coordinates.latitude},${coordinates.longitude}&z=16&output=embed`;
+}
 
-  if (school.address) {
-    facts.push({
-      label: "Alamat",
-      value: school.postalCode ? `${school.address}, ${school.postalCode}` : school.address
-    });
-  }
+export function formatCoordinate(value: number): string {
+  return String(Number(value.toFixed(6)));
+}
 
-  if (school.phone) {
-    facts.push({ label: "Telepon / WA", value: school.phone });
-  }
-
-  return facts;
+export function formatArea(value: number): string {
+  return `${new Intl.NumberFormat("id-ID").format(value)} m²`;
 }
 
 export function formatStudentCount(value: number): string {
   return new Intl.NumberFormat("id-ID").format(value);
+}
+
+export function formatPower(value: number): string {
+  return `${new Intl.NumberFormat("id-ID").format(value)} VA`;
+}
+
+export function getWebsiteLabel(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./i, "");
+    const path = parsed.pathname === "/" ? "" : parsed.pathname;
+
+    return `${host}${path}`;
+  } catch {
+    return url;
+  }
 }
 
 const LEVEL_TAGS: Record<string, string> = {
