@@ -103,17 +103,17 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
     },
   ];
 
-  const schoolItems: NavItem[] = [
-    {
-      label: "Sekolah Pengguna",
-      description: "Sekolah yang sudah bergabung",
-      href: "/daftarsekolah",
-    },
+  const helpItems: NavItem[] = [
     {
       label: "Panduan",
       description: "Petunjuk penggunaan aplikasi",
       href: "https://tutorial.jurnalmengajar.com",
       external: true,
+    },
+    {
+      label: "FAQ",
+      description: "Pertanyaan yang sering diajukan",
+      href: "/#faq",
     },
   ];
 
@@ -147,10 +147,10 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
           <Link href="/#pricing" className="hover:text-foreground transition-colors">
             {t("nav.pricing")}
           </Link>
-          <NavMenu label={t("nav.schools")} items={schoolItems} />
-          <Link href="/#faq" className="hover:text-foreground transition-colors">
-            FAQ
+          <Link href="/daftarsekolah" className="hover:text-foreground transition-colors">
+            {t("nav.schools")}
           </Link>
+          <NavMenu label="Bantuan" items={helpItems} />
           <Link href="/about" className="hover:text-foreground transition-colors">
             {t("nav.about")}
           </Link>
@@ -234,6 +234,10 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             >
               Sekolah Pengguna
             </Link>
+
+            <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+              Bantuan
+            </p>
             <a
               href="https://tutorial.jurnalmengajar.com"
               target="_blank"
@@ -243,10 +247,6 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             >
               Panduan
             </a>
-
-            <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
-              {t("nav.about")}
-            </p>
             <Link
               href="/#faq"
               onClick={() => setMobileMenuOpen(false)}
@@ -254,6 +254,10 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             >
               FAQ
             </Link>
+
+            <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+              {t("nav.about")}
+            </p>
             <Link
               href="/about"
               onClick={() => setMobileMenuOpen(false)}
