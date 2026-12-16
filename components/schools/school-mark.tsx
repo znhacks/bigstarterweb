@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { getSchoolMonogram, type School, type SchoolCategory } from "@/lib/schools";
+import { SchoolLogo } from "@/components/schools/school-logo";
 
 const CATEGORY_TONE: Record<SchoolCategory, string> = {
   dasar:
@@ -12,35 +12,15 @@ const CATEGORY_TONE: Record<SchoolCategory, string> = {
     "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-500/25 dark:bg-violet-500/10 dark:text-violet-200"
 };
 
-export function SchoolMark({
+function SchoolMonogram({
   school,
-  size = 52,
+  size,
   className
 }: {
   school: School;
-  size?: number;
+  size: number;
   className?: string;
 }) {
-  if (school.logo) {
-    return (
-      <div
-        className={cn(
-          "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white",
-          className
-        )}
-        style={{ width: size, height: size }}
-      >
-        <Image
-          src={school.logo}
-          alt={`Logo ${school.name}`}
-          width={size}
-          height={size}
-          className="h-[76%] w-[76%] object-contain"
-        />
-      </div>
-    );
-  }
-
   const { main, tag } = getSchoolMonogram(school);
 
   return (
@@ -68,4 +48,28 @@ export function SchoolMark({
       </span>
     </div>
   );
+}
+
+export function SchoolMark({
+  school,
+  size = 52,
+  className
+}: {
+  school: School;
+  size?: number;
+  className?: string;
+}) {
+  if (school.logo) {
+    return (
+      <SchoolLogo
+        src={school.logo}
+        alt={`Logo ${school.name}`}
+        size={size}
+        className={className}
+        fallback={<SchoolMonogram school={school} size={size} className={className} />}
+      />
+    );
+  }
+
+  return <SchoolMonogram school={school} size={size} className={className} />;
 }

@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { SchoolMark } from "@/components/schools/school-mark";
 import { getFeaturedSchools, getSchoolStats, type School } from "@/lib/schools";
 
-function SchoolChip({ school }: { school: School }) {
+function SchoolChip({ school, duplicate = false }: { school: School; duplicate?: boolean }) {
   return (
     <Link
       href={`/daftarsekolah/${school.slug}`}
+      tabIndex={duplicate ? -1 : undefined}
       className="flex shrink-0 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <SchoolMark school={school} size={36} className="rounded-lg" />
@@ -25,16 +26,14 @@ function SchoolChip({ school }: { school: School }) {
 function MarqueeRow({
   items,
   reverse = false,
-  duration = "44s"
+  duration = "26s"
 }: {
   items: School[];
   reverse?: boolean;
   duration?: string;
 }) {
-  const repeated = [...items, ...items, ...items, ...items];
-
   return (
-    <div className="group relative flex overflow-hidden">
+    <div className="marquee-group">
       <div
         style={
           {
@@ -42,10 +41,18 @@ function MarqueeRow({
             "--animation-direction": reverse ? "reverse" : "forwards"
           } as CSSProperties
         }
-        className="flex w-max shrink-0 gap-3 animate-scroll group-hover:[animation-play-state:paused] motion-reduce:animate-none"
+        className="marquee-track gap-3"
       >
-        {repeated.map((school, index) => (
-          <SchoolChip key={`${school.slug}-${index}`} school={school} />
+        {[0, 1].map((copy) => (
+          <div
+            key={copy}
+            aria-hidden={copy === 1 || undefined}
+            className="flex shrink-0 gap-3"
+          >
+            {items.map((school) => (
+              <SchoolChip key={`${school.slug}-${copy}`} school={school} duplicate={copy === 1} />
+            ))}
+          </div>
         ))}
       </div>
     </div>
@@ -76,8 +83,8 @@ export function SchoolLogosSection() {
             className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-background to-transparent sm:w-20"
           />
 
-          <MarqueeRow items={firstRow} duration="52s" />
-          <MarqueeRow items={secondRow} reverse duration="58s" />
+          <MarqueeRow items={firstRow} duration="26s" />
+          <MarqueeRow items={secondRow} reverse duration="29s" />
         </div>
 
         <div className="mt-8 flex justify-center">
