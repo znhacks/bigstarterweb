@@ -108,25 +108,21 @@ export function ScreenshotsSection() {
           </Button>
 
           <div className="flex items-center justify-center gap-6 lg:gap-10 py-2">
-            {/* Left Neighbor (Desktop only, no phone frame) */}
+            {/* Left Neighbor (Desktop only) — click to switch, not to zoom */}
             <motion.button
               type="button"
-              onClick={() => openPreview(prevIdx)}
-              aria-label={`Perbesar ${SCREENSHOTS[prevIdx].title}`}
-              whileHover={{ scale: 0.93, opacity: 0.8 }}
+              onClick={prev}
+              aria-label={`Tampilkan ${SCREENSHOTS[prevIdx].title}`}
+              animate={{ opacity: 0.55, scale: 0.92 }}
+              whileHover={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.25 }}
-              className="group relative hidden md:block w-[140px] lg:w-[160px] opacity-55 scale-90 cursor-zoom-in overflow-hidden rounded-2xl border border-border/80 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="relative hidden md:block w-[140px] lg:w-[160px] cursor-pointer overflow-hidden rounded-2xl border border-border/80 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Image
                 src={SCREENSHOTS[prevIdx].src}
                 alt={SCREENSHOTS[prevIdx].title}
                 className="block h-auto w-full"
               />
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md">
-                  <Maximize2 className="h-4 w-4" />
-                </span>
-              </span>
             </motion.button>
 
             {/* Active Center Screen (Stationary frame, animated screenshot) */}
@@ -177,25 +173,21 @@ export function ScreenshotsSection() {
               </AnimatePresence>
             </div>
 
-            {/* Right Neighbor (Desktop only, no phone frame) */}
+            {/* Right Neighbor (Desktop only) — click to switch, not to zoom */}
             <motion.button
               type="button"
-              onClick={() => openPreview(nextIdx)}
-              aria-label={`Perbesar ${SCREENSHOTS[nextIdx].title}`}
-              whileHover={{ scale: 0.93, opacity: 0.8 }}
+              onClick={next}
+              aria-label={`Tampilkan ${SCREENSHOTS[nextIdx].title}`}
+              animate={{ opacity: 0.55, scale: 0.92 }}
+              whileHover={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.25 }}
-              className="group relative hidden md:block w-[140px] lg:w-[160px] opacity-55 scale-90 cursor-zoom-in overflow-hidden rounded-2xl border border-border/80 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="relative hidden md:block w-[140px] lg:w-[160px] cursor-pointer overflow-hidden rounded-2xl border border-border/80 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Image
                 src={SCREENSHOTS[nextIdx].src}
                 alt={SCREENSHOTS[nextIdx].title}
                 className="block h-auto w-full"
               />
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md">
-                  <Maximize2 className="h-4 w-4" />
-                </span>
-              </span>
             </motion.button>
           </div>
 
