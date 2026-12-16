@@ -45,13 +45,27 @@ export function ScreenshotLightbox({
   const [dragging, setDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
-  const dragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    originX: number;
-    originY: number;
-  } | null>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const gestureRef = useRef<
+    | {
+        mode: "pan";
+        pointerId: number;
+        startX: number;
+        startY: number;
+        originX: number;
+        originY: number;
+      }
+    | {
+        mode: "pinch";
+        startDistance: number;
+        startZoom: number;
+        startMidX: number;
+        startMidY: number;
+        originX: number;
+        originY: number;
+      }
+    | null
+  >(null);
 
   const current = items[index];
 
@@ -59,7 +73,8 @@ export function ScreenshotLightbox({
     setZoom(1);
     setOffset({ x: 0, y: 0 });
     setDragging(false);
-    dragRef.current = null;
+    pointersRef.current.clear();
+    gestureRef.current = null;
   }, []);
 
   const changeZoom = useCallback((next: number | ((value: number) => number)) => {
@@ -139,35 +154,119 @@ export function ScreenshotLightbox({
   const goNext = () => onIndexChange((index + 1) % items.length);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (zoom <= 1 || event.button !== 0) return;
     if ((event.target as HTMLElement).closest("button, a")) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
 
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      originX: offset.x,
-      originY: offset.y
-    };
-    setDragging(true);
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pointersRef.current.size >= 2) {
+      const [first, second] = Array.from(pointersRef.current.values());
+      gestureRef.current = {
+        mode: "pinch",
+        startDistance: Math.max(1, Math.hypot(second.x - first.x, second.y - first.y)),
+        startZoom: zoom,
+        startMidX: (first.x + second.x) / 2,
+        startMidY: (first.y + second.y) / 2,
+        originX: offset.x,
+        originY: offset.y
+      };
+      setDragging(true);
+      return;
+    }
+
+    if (zoom > 1) {
+      gestureRef.current = {
+        mode: "pan",
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        originX: offset.x,
+        originY: offset.y
+      };
+      setDragging(true);
+    }
   };
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!pointersRef.current.has(event.pointerId)) return;
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
-    const nextX = drag.originX + event.clientX - drag.startX;
-    const nextY = drag.originY + event.clientY - drag.startY;
+    const gesture = gestureRef.current;
+    if (!gesture) return;
+
+    if (gesture.mode === "pinch") {
+      const points = Array.from(pointersRef.current.values());
+      if (points.length < 2) return;
+
+      const [first, second] = points;
+      const distance = Math.max(1, Math.hypot(second.x - first.x, second.y - first.y));
+      const ratio = distance / gesture.startDistance;
+      const nextZoom = clampZoom(gesture.startZoom * ratio);
+      const midX = (first.x + second.x) / 2;
+      const midY = (first.y + second.y) / 2;
+      const viewport = viewportRef.current;
+
+      if (!viewport) return;
+      const rect = viewport.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const scaleRatio = nextZoom / gesture.startZoom;
+
+      const nextX =
+        (midX - centerX) - scaleRatio * (gesture.startMidX - centerX - gesture.originX);
+      const nextY =
+        (midY - centerY) - scaleRatio * (gesture.startMidY - centerY - gesture.originY);
+
+      setZoom(nextZoom);
+      setOffset(clampOffset(nextX, nextY, nextZoom));
+      return;
+    }
+
+    if (gesture.pointerId !== event.pointerId) return;
+
+    const nextX = gesture.originX + event.clientX - gesture.startX;
+    const nextY = gesture.originY + event.clientY - gesture.startY;
     setOffset(clampOffset(nextX, nextY, zoom));
   };
 
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragRef.current?.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-    setDragging(false);
+    pointersRef.current.delete(event.pointerId);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+
+    if (pointersRef.current.size === 0) {
+      gestureRef.current = null;
+      setDragging(false);
+      return;
+    }
+
+    const gesture = gestureRef.current;
+    if (!gesture) return;
+
+    if (gesture.mode === "pinch") {
+      if (pointersRef.current.size === 1 && zoom > 1) {
+        const [pointerId, point] = Array.from(pointersRef.current.entries())[0];
+        gestureRef.current = {
+          mode: "pan",
+          pointerId,
+          startX: point.x,
+          startY: point.y,
+          originX: offset.x,
+          originY: offset.y
+        };
+        return;
+      }
+
+      gestureRef.current = null;
+      setDragging(false);
+      return;
+    }
+
+    if (gesture.pointerId === event.pointerId) {
+      gestureRef.current = null;
+      setDragging(false);
     }
   };
 
@@ -274,8 +373,11 @@ export function ScreenshotLightbox({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="order-2 min-w-0 sm:order-1">
               <p className="text-xs text-white/75 sm:text-sm">{current.caption}</p>
+              <p className="mt-0.5 text-[11px] text-white/45 sm:hidden">
+                Cubit untuk zoom, seret gambar untuk menggeser
+              </p>
               <p className="mt-0.5 hidden text-[11px] text-white/45 sm:block">
-                Gulir atau klik dua kali untuk zoom, seret gambar untuk menggeser
+                Gulir, cubit, atau klik dua kali untuk zoom. Seret gambar untuk menggeser
               </p>
             </div>
 
