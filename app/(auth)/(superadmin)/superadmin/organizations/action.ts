@@ -24,6 +24,7 @@ export async function getSuperadminOrganizations(): Promise<SuperadminOrganizati
       slug,
       db_model,
       status,
+      deleted_at,
       address_line1,
       address_line2,
       city,
@@ -70,7 +71,11 @@ export async function getSuperadminOrganizations(): Promise<SuperadminOrganizati
     if (entry && pr.interval === "monthly") entry.monthly = parseFloat(pr.amount);
   });
 
-  const formattedOrgs: SuperadminOrganization[] = (tenants || []).map((tenant: any) => {
+  const activeTenants = (tenants || []).filter(
+    (tenant: any) => tenant.status !== "deleted" && !tenant.deleted_at
+  );
+
+  const formattedOrgs: SuperadminOrganization[] = activeTenants.map((tenant: any) => {
     const firstSub = tenant.subscriptions?.[0];
     const planInfo = planInfoMap.get(firstSub?.plan_id);
 
