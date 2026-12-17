@@ -192,9 +192,8 @@ export function OrganizationGeneralSettings() {
             <div className="flex shrink-0 items-center gap-4">
               <div
                 onClick={isReadOnly || isUploadingLogo ? undefined : () => setCropperOpen(true)}
-                className={`group bg-muted border-border/60 relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full border object-cover transition-all ${
-                  isReadOnly ? "cursor-default" : "hover:bg-muted/80 cursor-pointer"
-                }`}>
+                className={`group bg-muted border-border/60 relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full border object-cover transition-all ${isReadOnly ? "cursor-default" : "hover:bg-muted/80 cursor-pointer"
+                  }`}>
                 {isUploadingLogo ? (
                   <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
                 ) : logoPreview ? (
@@ -308,77 +307,77 @@ export function OrganizationGeneralSettings() {
           {(tenantConfig.features.enableAddress ||
             tenantConfig.features.enableTaxId ||
             tenantConfig.features.enableBusinessContact) && (
-            <div className="space-y-6 p-8">
-              <div className="space-y-1">
-                <h2 className="text-foreground text-base font-semibold">{t("contactTitle")}</h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">{t("contactDesc")}</p>
-              </div>
-
-              {/* Kontak bisnis */}
-              {tenantConfig.features.enableBusinessContact && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="space-y-1">
-                    <Label className="text-sm font-medium">{t("businessEmail")}</Label>
-                    <Input
-                      type="email"
-                      value={businessEmail}
-                      onChange={(e) => setBusinessEmail(e.target.value)}
-                      disabled={isReadOnly || isSaving}
-                      className="border-border/80 h-10 focus-visible:ring-1"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-sm font-medium">{t("phoneNumber")}</Label>
-                    <Input
-                      type="tel"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                      disabled={isReadOnly || isSaving}
-                      className="border-border/80 h-10 focus-visible:ring-1"
-                    />
-                  </div>
+              <div className="space-y-6 p-8">
+                <div className="space-y-1">
+                  <h2 className="text-foreground text-base font-semibold">{t("contactTitle")}</h2>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{t("contactDesc")}</p>
                 </div>
-              )}
 
-              {tenantConfig.features.enableTaxId && (
-                <div className="space-y-1 md:max-w-md">
-                  <Label className="text-sm font-medium">{t("taxId")}</Label>
-                  <Input
-                    type="text"
-                    value={taxId}
-                    onChange={(e) => setTaxId(e.target.value)}
+                {/* Kontak bisnis */}
+                {tenantConfig.features.enableBusinessContact && (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium">{t("businessEmail")}</Label>
+                      <Input
+                        type="email"
+                        value={businessEmail}
+                        onChange={(e) => setBusinessEmail(e.target.value)}
+                        disabled={isReadOnly || isSaving}
+                        className="border-border/80 h-10 focus-visible:ring-1"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium">{t("phoneNumber")}</Label>
+                      <Input
+                        type="tel"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        disabled={isReadOnly || isSaving}
+                        className="border-border/80 h-10 focus-visible:ring-1"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {tenantConfig.features.enableTaxId && (
+                  <div className="space-y-1 md:max-w-md">
+                    <Label className="text-sm font-medium">{t("taxId")}</Label>
+                    <Input
+                      type="text"
+                      value={taxId}
+                      onChange={(e) => setTaxId(e.target.value)}
+                      disabled={isReadOnly || isSaving}
+                      className="border-border/80 h-10 focus-visible:ring-1"
+                    />
+                  </div>
+                )}
+
+                {/* Alamat via shared AddressForm (ikut bahasa SISTEM) */}
+                {tenantConfig.features.enableAddress && (
+                  <AddressForm
+                    locale={uiLocale}
+                    data={tenantAddress}
+                    errors={{}}
+                    onChange={handleTenantAddressChange}
                     disabled={isReadOnly || isSaving}
-                    className="border-border/80 h-10 focus-visible:ring-1"
                   />
-                </div>
-              )}
+                )}
 
-              {/* Alamat via shared AddressForm (ikut bahasa SISTEM) */}
-              {tenantConfig.features.enableAddress && (
-                <AddressForm
-                  locale={uiLocale}
-                  data={tenantAddress}
-                  errors={{}}
-                  onChange={handleTenantAddressChange}
-                  disabled={isReadOnly || isSaving}
-                />
-              )}
-
-              {!isReadOnly && (
-                <div className="flex justify-end">
-                  <Button
-                    onClick={handleSaveAdditionalDetails}
-                    disabled={isSaving}
-                    variant="secondary"
-                    size="sm"
-                    className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center gap-1.5 rounded-lg px-5 text-xs">
-                    {isSaving && <Loader2 className="h-3 w-3 animate-spin" />}
-                    {tCommon("save")}
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
+                {!isReadOnly && (
+                  <div className="flex justify-end">
+                    <Button
+                      onClick={handleSaveAdditionalDetails}
+                      disabled={isSaving}
+                      variant="secondary"
+                      size="sm"
+                      className="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center gap-1.5 rounded-lg px-5 text-xs">
+                      {isSaving && <Loader2 className="h-3 w-3 animate-spin" />}
+                      {tCommon("save")}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
 
           {/* Section 5: Delete Organization (Danger Zone) */}
           {canDeleteOrg && (
@@ -402,7 +401,7 @@ export function OrganizationGeneralSettings() {
           {/* Section 6: Leave Organization */}
           <div className="flex flex-col items-start justify-between gap-6 border-t border-border/60 bg-muted/20 p-8 md:flex-row md:items-center">
             <div className="space-y-1.5 md:max-w-xl">
-              <h2 className="text-foreground text-base font-semibold">Keluar dari Organisasi</h2>
+              <h2 className="text-foreground text-base font-semibold">Keluar dari Sekolah</h2>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 Tinggalkan organisasi ini jika Anda sudah tidak bertugas di sini. Akses ke pemantauan sekolah, entri jurnal, dan dashboard organisasi ini akan dilepaskan dari akun Anda.
               </p>
@@ -436,9 +435,9 @@ export function OrganizationGeneralSettings() {
       <AlertDialog open={isLeaveConfirmOpen} onOpenChange={setIsLeaveConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Keluar dari Organisasi</AlertDialogTitle>
+            <AlertDialogTitle>Keluar dari Sekolah</AlertDialogTitle>
             <AlertDialogDescription>
-              Apakah Anda yakin ingin keluar dari organisasi <strong>{orgName}</strong>? Tindakan ini akan melepaskan keanggotaan Anda di organisasi ini.
+              Apakah Anda yakin ingin Keluar dari Sekolah <strong>{orgName}</strong>? Tindakan ini akan melepaskan keanggotaan Anda di organisasi ini.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

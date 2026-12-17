@@ -130,10 +130,10 @@ export function useOrganizationGeneral() {
       setCurrency(tenant?.currency || tenantConfig.defaults.currency);
 
       const rawCodeStr = tenant?.school_code || "";
-      const parsedCodes = typeof rawCodeStr === "string" 
+      const parsedCodes = typeof rawCodeStr === "string"
         ? rawCodeStr.split(",").map((s: string) => s.trim()).filter(Boolean)
         : [];
-      
+
       setSchoolCode(parsedCodes.join(","));
       const validSlotsCount = 1;
       const filledSlots = Array.from({ length: validSlotsCount }, (_, i) => parsedCodes[i] || "");
@@ -348,7 +348,7 @@ export function useOrganizationGeneral() {
 
       setAlertMessage({
         title: locale === "en" ? "Success" : "Sukses",
-        description: "Berhasil keluar dari organisasi.",
+        description: "Berhasil Keluar dari Sekolah.",
         variant: "default"
       });
 
@@ -358,7 +358,7 @@ export function useOrganizationGeneral() {
     } catch (error: any) {
       setAlertMessage({
         title: "Error",
-        description: error.message || "Gagal keluar dari organisasi.",
+        description: error.message || "Gagal Keluar dari Sekolah.",
         variant: "destructive"
       });
       setIsLeaving(false);

@@ -755,9 +755,9 @@ export function OrganizationMembers() {
                   <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-muted/50 text-muted-foreground">
                     <Mail className="h-5 w-5" />
                   </div>
-                  <p className="text-sm font-medium text-foreground">Belum ada undangan tertunda</p>
+                  <p className="text-sm font-medium text-foreground">Kosong</p>
                   <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
-                    Undangan yang Anda kirim akan tampil di sini sampai diterima oleh calon admin atau kedaluwarsa.
+                    Undangan dikirim akan tampil di sini sampai diterima atau kedaluwarsa
                   </p>
                   {canInvite && !isLimitReached && (
                     <Button

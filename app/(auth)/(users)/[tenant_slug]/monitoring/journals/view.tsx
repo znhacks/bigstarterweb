@@ -154,9 +154,8 @@ function StatusBadge({ status }: { status: JournalLogItem["status"] }) {
     return (
       <Badge
         variant="outline"
-        className="gap-1.5 border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
+        className="border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
         Terverifikasi
       </Badge>
     );
@@ -165,9 +164,8 @@ function StatusBadge({ status }: { status: JournalLogItem["status"] }) {
     return (
       <Badge
         variant="outline"
-        className="gap-1.5 border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400"
+        className="border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
         Menunggu
       </Badge>
     );
@@ -176,9 +174,8 @@ function StatusBadge({ status }: { status: JournalLogItem["status"] }) {
     return (
       <Badge
         variant="outline"
-        className="gap-1.5 border-destructive/30 bg-destructive/10 px-2.5 py-0.5 text-[11px] font-medium text-destructive"
+        className="border-destructive/30 bg-destructive/10 px-2.5 py-0.5 text-[11px] font-medium text-destructive"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
         Ditolak
       </Badge>
     );
@@ -186,9 +183,8 @@ function StatusBadge({ status }: { status: JournalLogItem["status"] }) {
   return (
     <Badge
       variant="outline"
-      className="gap-1.5 border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+      className="border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/70" />
       Draf
     </Badge>
   );

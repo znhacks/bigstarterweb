@@ -26,7 +26,7 @@ const createTenantInputSchema = z.object({
 
 const serviceKey =
   process.env.SUPABASE_SERVICE_ROLE_KEY &&
-  !process.env.SUPABASE_SERVICE_ROLE_KEY.includes("your_")
+    !process.env.SUPABASE_SERVICE_ROLE_KEY.includes("your_")
     ? process.env.SUPABASE_SERVICE_ROLE_KEY
     : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
@@ -94,7 +94,7 @@ export async function createTenant(formData: FormData) {
     // [SECURITY] Batasi pembuatan organisasi: 1 akun hanya boleh memiliki/membuat 1 organisasi (sebagai Owner).
     // Pengguna tetap bisa bergabung sebagai member/admin di organisasi lain.
     const { data: ownerRole } = await getRoleByName("Owner", "id", supabaseAdmin);
-    
+
     if (ownerRole) {
       const { count: ownedTenantCount } = await membershipsRepo
         .query()
@@ -1000,7 +1000,7 @@ export async function getTenantSubscriptionStatusAction(tenantSlug: string) {
 }
 
 /**
- * Server Action agar pengguna dapat keluar dari organisasi (Leave Organization) atas inisiatif sendiri.
+ * Server Action agar pengguna dapat Keluar dari Sekolah (Leave Organization) atas inisiatif sendiri.
  */
 export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
   success?: boolean;
@@ -1022,7 +1022,7 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
     // 1. Cari data tenant secara aman (hindari error syntax UUID postgresql)
     const cleanIdentifier = (tenantSlugOrId || "").trim();
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanIdentifier);
-    
+
     let tenantQuery = dbClient.from("tenants").select("id, name, slug");
     if (isUuid) {
       tenantQuery = tenantQuery.eq("id", cleanIdentifier);
@@ -1084,7 +1084,7 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
         if ((ownerCount ?? 1) <= 1) {
           return {
             error:
-              "Sebagai satu-satunya Pemilik (Owner), Anda tidak dapat keluar dari organisasi ini. Silakan transfer kepemilikan ke anggota lain terlebih dahulu, atau hapus organisasi jika sudah tidak digunakan."
+              "Sebagai satu-satunya Pemilik (Owner), Anda tidak dapat Keluar dari Sekolah ini. Silakan transfer kepemilikan ke anggota lain terlebih dahulu, atau hapus organisasi jika sudah tidak digunakan."
           };
         }
       }
@@ -1097,7 +1097,7 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
       .eq("id", myMembership.id);
 
     if (delErr) {
-      return { error: delErr.message || "Gagal keluar dari organisasi." };
+      return { error: delErr.message || "Gagal Keluar dari Sekolah." };
     }
 
     // 5. Catat audit log

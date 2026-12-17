@@ -63,7 +63,7 @@ export function OrganizationNav({
               className={cn(
                 "flex w-full items-center justify-start gap-3 rounded-md px-4 py-2 text-sm font-medium transition-colors",
                 active
-                  ? "bg-secondary text-foreground font-semibold"
+                  ? "bg-accent text-accent-foreground font-semibold"
                   : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               )}>
               <Icon className="h-4 w-4 shrink-0" />

@@ -31,7 +31,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 className={cn(
                   "flex w-full items-center justify-start gap-3 rounded-md px-4 py-2 text-sm font-medium transition-colors",
                   isGeneralActive
-                    ? "bg-secondary text-foreground font-semibold"
+                    ? "bg-accent text-accent-foreground font-semibold"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}>
                 <Settings className="h-4 w-4 shrink-0" />
@@ -43,7 +43,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 className={cn(
                   "flex w-full items-center justify-start gap-3 rounded-md px-4 py-2 text-sm font-medium transition-colors",
                   isAppearancesActive
-                    ? "bg-secondary text-foreground font-semibold"
+                    ? "bg-accent text-accent-foreground font-semibold"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}>
                 <Palette className="h-4 w-4 shrink-0" />
@@ -55,7 +55,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 className={cn(
                   "flex w-full items-center justify-start gap-3 rounded-md px-4 py-2 text-sm font-medium transition-colors",
                   isSecurityActive
-                    ? "bg-secondary text-foreground font-semibold"
+                    ? "bg-accent text-accent-foreground font-semibold"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}>
                 <Shield className="h-4 w-4 shrink-0" />
@@ -67,7 +67,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 className={cn(
                   "flex w-full items-center justify-start gap-3 rounded-md px-4 py-2 text-sm font-medium transition-colors",
                   isNotificationsActive
-                    ? "bg-secondary text-foreground font-semibold"
+                    ? "bg-accent text-accent-foreground font-semibold"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}>
                 <Bell className="h-4 w-4 shrink-0" />

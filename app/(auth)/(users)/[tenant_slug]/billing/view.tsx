@@ -544,7 +544,7 @@ export function ManageBillingView() {
                   {/* Selector Pilihan Siklus Perpanjangan */}
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-                      Pilihan Durasi Perpanjangan
+                      Durasi
                     </Label>
                     <div className="grid grid-cols-2 gap-2 p-1 bg-muted/60 rounded-xl border border-border/60">
                       <button
@@ -606,7 +606,7 @@ export function ManageBillingView() {
 
                     {breakdown.feeAmount > 0 && (
                       <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                        <span>Biaya Transaksi & Gateway ({activeProv.toUpperCase()})</span>
+                        <span>Biaya Transaksi & Gateway</span>
                         <span>+{formatPrice(breakdown.feeAmount)}</span>
                       </div>
                     )}
@@ -717,7 +717,7 @@ export function ManageBillingView() {
                         disabled={isVerifyingPayment || !selectedProvider}
                         className="flex h-9 w-full items-center justify-center gap-2 text-base font-bold text-white">
                         {isVerifyingPayment && <Loader2 className="h-5 w-5 animate-spin" />}
-                        Bayar Perpanjangan Sekarang
+                        Bayar
                       </Button>
                     )}
                   </div>
