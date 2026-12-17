@@ -44,7 +44,7 @@ function SchoolCodeCell({ rawCode }: { rawCode: string | null | undefined }) {
     e.stopPropagation();
     navigator.clipboard.writeText(code);
     setCopiedIndex(idx);
-    toast.success("Kode organisasi disalin");
+    toast.success("Kode sekolah disalin");
     setTimeout(() => setCopiedIndex(null), 1500);
   };
 
@@ -142,7 +142,7 @@ export interface SuperadminOrganization {
   endsAt: string | null;
   price: number;
 
-  // Field Detail Organisasi Tambahan (Sesuai Schema Database)
+  // Field Detail Sekolah Tambahan (Sesuai Schema Database)
   slug?: string | null;
   dbModel?: string;
   status?: string;
@@ -209,7 +209,7 @@ export function useAdminOrganizations(data: SuperadminOrganization[]) {
   const [alertMessage, setAlertMessage] = useState<AlertState | null>(null);
   const [restoreOpen, setRestoreOpen] = useState(false);
 
-  // State untuk menyimpan data organisasi yang sedang aktif dilihat melalui Slide-over Sheet
+  // State untuk menyimpan data sekolah yang sedang aktif dilihat melalui Slide-over Sheet
   const [activeOrgDetail, setActiveOrgDetail] = useState<SuperadminOrganization | null>(null);
 
   useEffect(() => {
@@ -294,7 +294,7 @@ export function useAdminOrganizations(data: SuperadminOrganization[]) {
     }),
     textCol<SuperadminOrganization>({
       key: "schoolCode",
-      header: "Kode Organisasi",
+      header: "Kode Sekolah",
       cell: (row) => <SchoolCodeCell rawCode={row.schoolCode || (row as any).school_code} />
     }),
     textCol<SuperadminOrganization>({
@@ -456,7 +456,7 @@ export function useAdminOrganizations(data: SuperadminOrganization[]) {
     planOptions,
     statusOptions,
     onRestored,
-    // Ekspor state detail organisasi baru
+    // Ekspor state detail sekolah baru
     activeOrgDetail,
     setActiveOrgDetail
   };

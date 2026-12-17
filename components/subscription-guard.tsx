@@ -24,7 +24,7 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Izinkan akses ke halaman billing, pricing, dan pengaturan organisasi agar user bisa melakukan pembelian/perpanjangan
+    // Izinkan akses ke halaman billing, pricing, dan pengaturan sekolah agar user bisa melakukan pembelian/perpanjangan
     if (
       pathname.includes("/billing") ||
       pathname.includes("/pricing") ||
@@ -85,7 +85,7 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
               Masa Aktif / Trial Telah Berakhir
             </h2>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              Masa aktif gratis untuk organisasi ini telah habis. Untuk melanjutkan akses ke dashboard dan seluruh fitur, silakan pilih paket langganan.
+              Masa aktif gratis untuk sekolah ini telah habis. Untuk melanjutkan akses ke dashboard dan seluruh fitur, silakan pilih paket langganan.
             </p>
           </div>
           <div className="w-full pt-2 flex flex-col gap-2">
@@ -93,7 +93,7 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
               <Link href={billingUrl}>Pilih Paket & Berlangganan</Link>
             </Button>
             <Button asChild variant="outline" className="w-full text-xs">
-              <Link href="/dashboard">Ganti Organisasi / Kembali</Link>
+              <Link href="/dashboard">Ganti Sekolah / Kembali</Link>
             </Button>
           </div>
         </CardContent>

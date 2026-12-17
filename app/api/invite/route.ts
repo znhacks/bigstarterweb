@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const effectiveOrgName = tenantData.name || orgName || "Organisasi";
+    const effectiveOrgName = tenantData.name || orgName || "Sekolah";
 
     // 3. Validasi Otorisasi (Permission check)
     const permissions = await resolveTenantPermissions(supabase, user.id, tenantData.id);
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error: "Limit Terlampaui",
-          message: `Paket ${seatCheck.planName} Anda hanya mengizinkan maksimal ${seatCheck.max} anggota. Saat ini organisasi Anda sudah memiliki ${seatCheck.current} anggota. Silakan lakukan upgrade paket untuk mengundang lebih banyak anggota.`
+          message: `Paket ${seatCheck.planName} Anda hanya mengizinkan maksimal ${seatCheck.max} anggota. Saat ini sekolah Anda sudah memiliki ${seatCheck.current} anggota. Silakan lakukan upgrade paket untuk mengundang lebih banyak anggota.`
         },
         { status: 403 }
       );
@@ -136,7 +136,7 @@ export async function POST(req: Request) {
         <h2 style="margin-top: 0; font-size: 20px; color: #111111;">Undangan Bergabung ke ${effectiveOrgName}</h2>
         <p style="font-size: 14px; line-height: 1.6; color: #444444;">Halo,</p>
         <p style="font-size: 14px; line-height: 1.6; color: #444444;">
-          Anda telah diundang untuk bergabung dengan organisasi <strong>${effectiveOrgName}</strong> dengan peran sebagai <strong>${role}</strong>.
+          Anda telah diundang untuk bergabung dengan sekolah <strong>${effectiveOrgName}</strong> dengan peran sebagai <strong>${role}</strong>.
         </p>
         <div style="margin: 28px 0;">
           <a href="${joinLink}" style="background-color: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">

@@ -64,8 +64,8 @@ export default async function TenantLayout({
                     </div>
                     <h2 className="text-lg font-bold">Akses Ditolak</h2>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Anda tidak memiliki akses ke organisasi ini. Jika Anda merasa ini adalah kesalahan, 
-                      silakan minta pemilik organisasi untuk mengundang Anda.
+                      Anda tidak memiliki akses ke sekolah ini. Jika Anda merasa ini adalah kesalahan, 
+                      silakan minta pemilik sekolah untuk mengundang Anda.
                     </p>
                   </div>
                 </div>

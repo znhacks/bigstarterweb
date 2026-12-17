@@ -18,7 +18,7 @@ interface PageProps {
 
 export default async function Page({ params }: PageProps) {
   const { tenant_slug } = await params;
-  // Gate baseline: harus jadi member organisasi ini (hierarchy >= 10).
+  // Gate baseline: harus jadi member sekolah ini (hierarchy >= 10).
   await requireOrgRoute("general", tenant_slug);
   return <OrganizationGeneralSettings />;
 }

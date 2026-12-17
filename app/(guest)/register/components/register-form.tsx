@@ -223,7 +223,7 @@ export function RegisterForm() {
       )}
 
       <form onSubmit={handleRegister} className="grid gap-4">
-        {/* Switcher Tipe Pendaftaran Organisasi */}
+        {/* Switcher Tipe Pendaftaran Sekolah */}
         <div className="space-y-2">
           <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             {t("registrationType")}
@@ -254,7 +254,7 @@ export function RegisterForm() {
           </div>
         </div>
 
-        {/* Input Dinamis berdasarkan Pilihan Organisasi */}
+        {/* Input Dinamis berdasarkan Pilihan Sekolah */}
         {regType === "create" ? (
           <div className="grid gap-3">
             <div className="grid gap-2">

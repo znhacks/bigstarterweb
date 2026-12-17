@@ -4,9 +4,9 @@ import { LanguageType } from "@/components/providers/language-provider";
 export const emailTranslations = {
   English: {
     subject: "Invitation to join ",
-    title: "Organization Invitation",
+    title: "School Invitation",
     salutation: "Hello,",
-    body: "You have been invited to join the organization <strong style='color: #000;'>{orgName}</strong> as an <strong style='color: #000;'>{role}</strong>.",
+    body: "You have been invited to join the school <strong style='color: #000;'>{orgName}</strong> as an <strong style='color: #000;'>{role}</strong>.",
     btn: "Accept Invitation & Join",
     ignore: "If you did not expect this invitation, you can safely ignore this email."
   },
@@ -20,9 +20,9 @@ export const emailTranslations = {
   },
   Español: {
     subject: "Invitación para unirse a ",
-    title: "Invitación de Organización",
+    title: "Invitación de Escuela",
     salutation: "Hola,",
-    body: "Has sido invitado a unirse a la organización <strong style='color: #000;'>{orgName}</strong> como <strong style='color: #000;'>{role}</strong>.",
+    body: "Has sido invitado a unirse a la escuela <strong style='color: #000;'>{orgName}</strong> como <strong style='color: #000;'>{role}</strong>.",
     btn: "Aceptar Invitación y Unirse",
     ignore: "Si no esperaba esta invitación, puede ignorar este correo de manera segura."
   }

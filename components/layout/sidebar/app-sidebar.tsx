@@ -130,7 +130,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
       setOrganizations(orgs);
     } catch (error: any) {
-      console.error("Gagal memuat data organisasi:", error?.message || error);
+      console.error("Gagal memuat data sekolah:", error?.message || error);
     } finally {
       setIsLoading(false);
     }
@@ -340,7 +340,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </SidebarMenuItem>
               </SidebarMenu>
 
-              {/* Switcher Organisasi / Sekolah */}
+              {/* Switcher Sekolah */}
               {!tenantConfig.organizations.hideOrganization && (
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -435,7 +435,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           setDropdownOpen(false);
                         }}>
                         <Plus className="size-4" />
-                        <span>{organizations.length > 0 ? "Tambah Organisasi" : t("common.neworg")}</span>
+                        <span>{organizations.length > 0 ? "Tambah Sekolah" : t("common.neworg")}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

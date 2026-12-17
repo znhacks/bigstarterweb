@@ -53,7 +53,7 @@ export function useOrganizationMembers() {
   const t = useTranslations("organization.organization-member");
 
   const [activeOrgId, setActiveOrgId] = useState<string | null>(null);
-  const [orgName, setOrgName] = useState("Our Organization");
+  const [orgName, setOrgName] = useState("Our School");
 
   const [members, setMembers] = useState<Member[]>([]);
   const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
@@ -141,7 +141,7 @@ export function useOrganizationMembers() {
             setIsLoading(false);
           }
         } catch (e) {
-          console.error("Gagal memuat detail organisasi member:", e);
+          console.error("Gagal memuat detail sekolah member:", e);
           setIsLoading(false);
         }
       } else {

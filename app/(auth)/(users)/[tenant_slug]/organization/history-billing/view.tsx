@@ -202,7 +202,7 @@ export function BillingHistory() {
                     <p className="font-semibold tracking-wider text-muted-foreground uppercase">
                       Ditagihkan Ke:
                     </p>
-                    <p className="mt-1 text-sm font-bold text-foreground">ID Organisasi</p>
+                    <p className="mt-1 text-sm font-bold text-foreground">ID Sekolah</p>
                     <p className="mt-0.5 font-mono break-all text-muted-foreground">
                       {selectedInvoice.tenant_id}
                     </p>

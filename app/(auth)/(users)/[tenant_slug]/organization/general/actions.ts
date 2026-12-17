@@ -14,7 +14,7 @@ import { syncTenantSchools } from "@/app/actions/tenant";
 
 type Result = { error?: string };
 
-/** Soft-delete organisasi (status=deleted). Wajib permission organization.delete. */
+/** Soft-delete sekolah (status=deleted). Wajib permission organization.delete. */
 export async function deleteOrganizationAction(tenantId: string): Promise<Result> {
   try {
     const supabase = await createClient();
@@ -54,11 +54,11 @@ export async function deleteOrganizationAction(tenantId: string): Promise<Result
 
     return {};
   } catch (e: any) {
-    return { error: e?.message || "Gagal menghapus organisasi." };
+    return { error: e?.message || "Gagal menghapus sekolah." };
   }
 }
 
-/** Update Detail Organisasi (Nama, Deskripsi, Alamat, dll). Bypass RLS via supabaseAdmin. */
+/** Update Detail Sekolah (Nama, Deskripsi, Alamat, dll). Bypass RLS via supabaseAdmin. */
 export async function updateOrganizationDetailsAction(tenantId: string, payload: Record<string, any>): Promise<Result> {
   try {
     const supabase = await createClient();
@@ -75,7 +75,7 @@ export async function updateOrganizationDetailsAction(tenantId: string, payload:
     if (error) return { error: error.message };
     return {};
   } catch (e: any) {
-    return { error: e?.message || "Gagal memperbarui data organisasi." };
+    return { error: e?.message || "Gagal memperbarui data sekolah." };
   }
 }
 
@@ -136,7 +136,7 @@ export async function updateSchoolCodeAction(tenantId: string, schoolCode: strin
 }
 
 /**
- * Server Action untuk membaca detail organisasi & hak akses user (bypasses browser RLS issues).
+ * Server Action untuk membaca detail sekolah & hak akses user (bypasses browser RLS issues).
  */
 export async function getOrganizationDetailsAction(tenantIdOrSlug: string) {
   try {

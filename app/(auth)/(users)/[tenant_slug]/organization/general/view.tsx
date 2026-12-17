@@ -179,7 +179,7 @@ export function OrganizationGeneralSettings() {
         </Alert>
       )}
 
-      {/* SATU CARD UNTUK SELURUH PENGATURAN ORGANISASI */}
+      {/* SATU CARD UNTUK SELURUH PENGATURAN SEKOLAH */}
       <Card className="overflow-hidden">
         <CardContent className="divide-border/60 divide-y p-0">
           {/* Section 1: Organization Logo */}
@@ -199,7 +199,7 @@ export function OrganizationGeneralSettings() {
                 ) : logoPreview ? (
                   <img
                     src={logoPreview}
-                    alt="Organization Logo"
+                    alt="School Logo"
                     className="h-full w-full rounded-full object-cover"
                   />
                 ) : (
@@ -403,7 +403,7 @@ export function OrganizationGeneralSettings() {
             <div className="space-y-1.5 md:max-w-xl">
               <h2 className="text-foreground text-base font-semibold">Keluar dari Sekolah</h2>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Tinggalkan organisasi ini jika Anda sudah tidak bertugas di sini. Akses ke pemantauan sekolah, entri jurnal, dan dashboard organisasi ini akan dilepaskan dari akun Anda.
+                Tinggalkan sekolah ini jika Anda sudah tidak bertugas di sini. Akses ke pemantauan sekolah, entri jurnal, dan dashboard sekolah ini akan dilepaskan dari akun Anda.
               </p>
             </div>
 
@@ -412,18 +412,18 @@ export function OrganizationGeneralSettings() {
                 onClick={() => setIsLeaveConfirmOpen(true)}
                 variant="outline"
                 className="h-auto rounded-full border-destructive/50 text-destructive hover:bg-destructive hover:text-white px-6 py-2 text-sm font-medium transition-colors">
-                Keluar Organisasi
+                Keluar Sekolah
               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* DIALOG KONFIRMASI TYPE-TO-CONFIRM HAPUS ORGANISASI */}
+      {/* DIALOG KONFIRMASI TYPE-TO-CONFIRM HAPUS SEKOLAH */}
       <ConfirmDeleteDialog
         open={isConfirmOpen}
         onOpenChange={setIsConfirmOpen}
-        confirmName={orgName || "organization"}
+        confirmName={orgName || "Sekolah"}
         title={t("delete.dialogTitle")}
         description={t("delete.dialogDesc", { orgName })}
         actionLabel={tCommon("delete")}
@@ -431,13 +431,13 @@ export function OrganizationGeneralSettings() {
         onConfirm={handleDeleteOrganization}
       />
 
-      {/* DIALOG KONFIRMASI KELUAR ORGANISASI */}
+      {/* DIALOG KONFIRMASI KELUAR SEKOLAH */}
       <AlertDialog open={isLeaveConfirmOpen} onOpenChange={setIsLeaveConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Keluar dari Sekolah</AlertDialogTitle>
             <AlertDialogDescription>
-              Apakah Anda yakin ingin Keluar dari Sekolah <strong>{orgName}</strong>? Tindakan ini akan melepaskan keanggotaan Anda di organisasi ini.
+              Apakah Anda yakin ingin Keluar dari Sekolah <strong>{orgName}</strong>? Tindakan ini akan melepaskan keanggotaan Anda di sekolah ini.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -451,7 +451,7 @@ export function OrganizationGeneralSettings() {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isLeaving ? <Loader2 className="h-4 w-4 animate-spin me-2" /> : null}
-              Ya, Keluar Organisasi
+              Ya, Keluar Sekolah
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

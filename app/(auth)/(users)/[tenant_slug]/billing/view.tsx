@@ -462,9 +462,9 @@ export function ManageBillingView() {
           ) : !activeOrgId ? (
             <Alert variant="destructive" className="rounded-2xl">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>{tBilling("alert.title") || "Tidak Ada Organisasi Aktif"}</AlertTitle>
+              <AlertTitle>{tBilling("alert.title") || "Tidak Ada Sekolah Aktif"}</AlertTitle>
               <AlertDescription>
-                {tBilling("alert.desc") || "Silakan pilih organisasi."}
+                {tBilling("alert.desc") || "Silakan pilih sekolah."}
               </AlertDescription>
             </Alert>
           ) : (
@@ -757,7 +757,7 @@ export function ManageBillingView() {
                     <p className="font-semibold tracking-wider text-muted-foreground uppercase">
                       Ditagihkan Ke:
                     </p>
-                    <p className="mt-1 text-sm font-bold text-foreground">ID Organisasi</p>
+                    <p className="mt-1 text-sm font-bold text-foreground">ID Sekolah</p>
                     <p className="mt-0.5 font-mono break-all text-muted-foreground">
                       {selectedInvoice.tenant_id}
                     </p>

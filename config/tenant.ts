@@ -33,8 +33,8 @@ export const tenantConfig = {
   },
 
   labels: {
-    singular: "Organization",
-    plural: "Organizations"
+    singular: "School",
+    plural: "Schools"
   }
 };
 export type TenantConfig = typeof tenantConfig;

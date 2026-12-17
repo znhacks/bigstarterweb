@@ -18,7 +18,7 @@ export const loginSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 
 /**
- * Deterministic Zod Schema untuk Registrasi Pengguna & Organisasi (Kompatibel Zod v4)
+ * Deterministic Zod Schema untuk Registrasi Pengguna & Sekolah (Kompatibel Zod v4)
  */
 export const registerSchema = z.object({
   firstName: z
@@ -46,7 +46,7 @@ export const registerSchema = z.object({
   orgName: z
     .string()
     .trim()
-    .max(100, "Nama organisasi maksimal 100 karakter")
+    .max(100, "Nama sekolah maksimal 100 karakter")
     .optional(),
   schoolCode: z.string().trim().optional(),
   inviteCode: z.string().trim().optional(),
@@ -59,7 +59,7 @@ export const registerSchema = z.object({
     return true;
   },
   {
-    message: "Nama institusi / organisasi wajib diisi minimal 2 karakter untuk pendaftaran baru.",
+    message: "Nama institusi / sekolah wajib diisi minimal 2 karakter untuk pendaftaran baru.",
     path: ["orgName"]
   }
 ).refine(

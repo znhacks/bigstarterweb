@@ -63,12 +63,12 @@ export async function requireAuth(redirectTo: string = "/login") {
 }
 
 /**
- * Memastikan pengguna memiliki permission tertentu di organisasi aktif
+ * Memastikan pengguna memiliki permission tertentu di sekolah aktif
  * (RBAC berbasis permission). Otoritas di-resolve dari membership aktif:
  * memberships.role_id → roles → role_permissions → permissions.
  *
  * @param required Permission yang wajib dimiliki.
- * @param tenantSlug Slug organisasi dari URL (untuk pengalihan jika ditolak).
+ * @param tenantSlug Slug sekolah dari URL (untuk pengalihan jika ditolak).
  * @returns Konteks otoritas + tenant aktif.
  */
 export async function requirePermission(
@@ -113,7 +113,7 @@ export async function requireAnyPermission(
  * rule di sini membatasi menu/halaman per route lewat `ORG_ROUTE_REQUIRED_PERMISSIONS`.
  *
  * @param segment Salah satu key ORG_ROUTE_REQUIRED_PERMISSIONS.
- * @param tenantSlug Slug organisasi dari URL.
+ * @param tenantSlug Slug sekolah dari URL.
  * @returns Konteks otoritas + tenant aktif, atau notFound() bila ditolak.
  */
 export async function requireOrgRoute(

@@ -396,7 +396,7 @@ export function ManageUsersView({
         </div>
         <h2 className="text-lg font-medium tracking-tight">Kode Sekolah Belum Dihubungkan</h2>
         <p className="mt-2 mb-6 max-w-md text-sm text-muted-foreground">
-          Hubungkan Kode Sekolah dari basis data Jurnal Mengajar pada Pengaturan Organisasi untuk
+          Hubungkan Kode Sekolah dari basis data Jurnal Mengajar pada Pengaturan Sekolah untuk
           mengaktifkan fitur manajemen role dan pengguna.
         </p>
         <Button asChild>

@@ -69,7 +69,7 @@ export const updateTenantSchema = z
       })
       .optional(),
 
-    // Deskripsi & website organisasi
+    // Deskripsi & website sekolah
     description: z.string().max(1000).nullable().optional(),
     website: z
       .string()

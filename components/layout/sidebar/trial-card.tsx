@@ -113,7 +113,7 @@ export function TrialCard({
                 </button>
               </div>
               <p className="text-muted-foreground text-[11px] leading-relaxed">
-                Masa uji coba gratis organisasi Anda telah berakhir. Upgrade untuk memulihkan akses
+                Masa uji coba gratis sekolah Anda telah berakhir. Upgrade untuk memulihkan akses
                 fitur.
               </p>
               <Button

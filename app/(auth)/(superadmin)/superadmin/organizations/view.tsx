@@ -79,7 +79,7 @@ export function SuperadminOrganizationsPage({ data }: { data: SuperadminOrganiza
     planOptions,
     statusOptions,
     onRestored,
-    // Menggunakan state detail organisasi kustom
+    // Menggunakan state detail sekolah kustom
     activeOrgDetail,
     setActiveOrgDetail
   } = useAdminOrganizations(data);
@@ -142,7 +142,7 @@ export function SuperadminOrganizationsPage({ data }: { data: SuperadminOrganiza
         </DataGridContent>
       </DataGrid>
 
-      {/* Kontainer Slide-Over Detail Organisasi Menggunakan Sheet Shadcn */}
+      {/* Kontainer Slide-Over Detail Sekolah Menggunakan Sheet Shadcn */}
       <Sheet open={!!activeOrgDetail} onOpenChange={(open) => !open && setActiveOrgDetail(null)}>
         <SheetContent
           side={isRtl ? "left" : "right"}
@@ -169,7 +169,7 @@ export function SuperadminOrganizationsPage({ data }: { data: SuperadminOrganiza
                 </SheetTitle>
                 <SheetDescription className="text-muted-foreground text-xs">
                   {t("detailSubtitle") ||
-                    "Informasi lengkap mengenai profil dan konfigurasi organisasi."}
+                    "Informasi lengkap mengenai profil dan konfigurasi sekolah."}
                 </SheetDescription>
               </div>
             </div>
@@ -406,9 +406,9 @@ export function SuperadminOrganizationsPage({ data }: { data: SuperadminOrganiza
       <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus {selectedRows.length} organisasi terpilih?</AlertDialogTitle>
+            <AlertDialogTitle>Hapus {selectedRows.length} sekolah terpilih?</AlertDialogTitle>
             <AlertDialogDescription>
-              Tindakan ini akan melakukan soft-delete pada organisasi yang dipilih. Anda dapat
+              Tindakan ini akan melakukan soft-delete pada sekolah yang dipilih. Anda dapat
               memulihkan kembali data ini melalui menu Trash sewaktu-waktu.
             </AlertDialogDescription>
           </AlertDialogHeader>

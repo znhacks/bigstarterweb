@@ -213,7 +213,7 @@ export async function createJurnalUserAction(
       .eq("slug", tenantSlug)
       .maybeSingle();
 
-    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+    if (!tenant) return { error: "Sekolah tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
     if (!hasPermission(authority.permissions, PERMISSIONS.monitoringManageUsers)) {
@@ -276,7 +276,7 @@ export async function updateJurnalUserAction(
       .eq("slug", tenantSlug)
       .maybeSingle();
 
-    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+    if (!tenant) return { error: "Sekolah tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
     if (!hasPermission(authority.permissions, PERMISSIONS.monitoringManageUsers)) {
@@ -336,7 +336,7 @@ export async function deleteJurnalUserAction(
       .eq("slug", tenantSlug)
       .maybeSingle();
 
-    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+    if (!tenant) return { error: "Sekolah tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
     if (!hasPermission(authority.permissions, PERMISSIONS.monitoringManageUsers)) {

@@ -25,16 +25,16 @@ export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 export const ALL_PERMISSIONS: PermissionName[] = Object.values(PERMISSIONS);
 
 export const PERMISSION_DESCRIPTIONS: Record<PermissionName, string> = {
-  "organization.read": "View organization details",
-  "organization.update": "Update organization settings",
-  "organization.delete": "Delete the organization",
-  "members.read": "View organization members",
+  "organization.read": "View school details",
+  "organization.update": "Update school settings",
+  "organization.delete": "Delete the school",
+  "members.read": "View school members",
   "members.invite": "Invite new members",
   "members.manage": "Change member roles",
-  "members.remove": "Remove members from the organization",
+  "members.remove": "Remove members from the school",
   "billing.read": "View billing and transaction history",
   "billing.manage": "Manage subscription, cancel, resume, downgrade",
-  "dashboard.view": "Access the organization dashboard",
+  "dashboard.view": "Access the school dashboard",
 
   // Monitoring
   "monitoring.journals": "Access and monitor teacher learning journals",
@@ -50,7 +50,7 @@ export const PERMISSION_GROUPS: {
 }[] = [
     {
       domain: "organization",
-      label: "Organization",
+      label: "School",
       names: [
         PERMISSIONS.organizationRead,
         PERMISSIONS.organizationUpdate,

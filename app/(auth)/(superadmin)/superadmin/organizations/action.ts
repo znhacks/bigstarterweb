@@ -76,7 +76,7 @@ export async function getSuperadminOrganizations(): Promise<SuperadminOrganizati
 
     return {
       id: tenant.id,
-      name: tenant.name || "Unnamed Organization",
+      name: tenant.name || "Unnamed School",
       logo: tenant.logo || null,
       created_at: tenant.created_at,
       memberCount: tenant.memberships ? tenant.memberships.length : 0,

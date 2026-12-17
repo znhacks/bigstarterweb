@@ -37,8 +37,8 @@ export default async function CreateTenantPage() {
           <div className="w-full max-w-md space-y-4 rounded-md border bg-card p-8 text-center">
             <h1 className="text-2xl font-bold tracking-tight">Anda perlu diundang</h1>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              Pembuatan organisasi dinonaktifkan. Hubungi administrator untuk diundang
-              ke organisasi yang sudah ada, atau keluar dan masuk kembali dengan akun lain.
+              Pembuatan sekolah dinonaktifkan. Hubungi administrator untuk diundang
+              ke sekolah yang sudah ada, atau keluar dan masuk kembali dengan akun lain.
             </p>
           </div>
         </div>

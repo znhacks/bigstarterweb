@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
     if (redemption) {
       return NextResponse.json(
-        { error: "Organisasi Anda sudah pernah menggunakan kupon ini" },
+        { error: "Sekolah Anda sudah pernah menggunakan kupon ini" },
         { status: 400 }
       );
     }

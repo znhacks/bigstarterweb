@@ -80,7 +80,7 @@ export async function uploadOrganizationLogoAction(formData: FormData) {
     const file = formData.get("file") as File;
 
     if (!tenantId) {
-      return { error: "ID Organisasi tidak valid" };
+      return { error: "ID Sekolah tidak valid" };
     }
     if (!file || file.size === 0) {
       return { error: "File tidak ditemukan" };
@@ -105,7 +105,7 @@ export async function uploadOrganizationLogoAction(formData: FormData) {
         .maybeSingle();
 
       if (!membership) {
-        return { error: "Akses ditolak: Anda bukan anggota organisasi ini." };
+        return { error: "Akses ditolak: Anda bukan anggota sekolah ini." };
       }
     }
 
@@ -136,6 +136,6 @@ export async function uploadOrganizationLogoAction(formData: FormData) {
     return { success: true, publicUrl };
   } catch (err: any) {
     console.error("Gagal upload logo via server action:", err);
-    return { error: err.message || "Gagal mengunggah logo organisasi" };
+    return { error: err.message || "Gagal mengunggah logo sekolah" };
   }
 }

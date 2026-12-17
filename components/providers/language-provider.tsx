@@ -82,13 +82,13 @@ export const dictionaries: Record<LanguageType, TranslationSchema> = {
     sidebar: {
       dashboards: "Dashboards",
       classic: "Classic Dashboard",
-      organization: "Organization",
+      organization: "School",
       general: "General",
       member: "Member",
       billing: "Billing",
-      newOrg: "New Organization",
-      noOrg: "No organization",
-      loadingOrg: "Loading org..."
+      newOrg: "New School",
+      noOrg: "No school",
+      loadingOrg: "Loading school..."
     },
     userMenu: {
       upgrade: "Upgrade to Pro",
@@ -140,12 +140,12 @@ export const dictionaries: Record<LanguageType, TranslationSchema> = {
     sidebar: {
       dashboards: "Dashboard",
       classic: "Dashboard Klasik",
-      organization: "Organisasi",
+      organization: "Sekolah",
       general: "Umum",
       member: "Anggota",
       billing: "Tagihan",
-      newOrg: "Organisasi Baru",
-      noOrg: "Tidak ada organisasi",
+      newOrg: "Sekolah Baru",
+      noOrg: "Tidak ada sekolah",
       loadingOrg: "Memuat org..."
     },
     userMenu: {
@@ -198,13 +198,13 @@ export const dictionaries: Record<LanguageType, TranslationSchema> = {
     sidebar: {
       dashboards: "Tableros",
       classic: "Tablero Clásico",
-      organization: "Organización",
+      organization: "Escuela",
       general: "General",
       member: "Miembro",
       billing: "Facturación",
-      newOrg: "Nueva Organización",
-      noOrg: "Sin organización",
-      loadingOrg: "Cargando org..."
+      newOrg: "Nueva Escuela",
+      noOrg: "Sin escuela",
+      loadingOrg: "Cargando escuela..."
     },
     userMenu: {
       upgrade: "Actualizar a Pro",

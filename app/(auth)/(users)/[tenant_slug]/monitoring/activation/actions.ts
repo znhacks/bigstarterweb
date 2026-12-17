@@ -38,7 +38,7 @@ async function verifyActivationPermission(
     .maybeSingle();
 
   if (!tenant) {
-    return { user, tenant: null, authority: null, error: "Sekolah / Organisasi tidak ditemukan." };
+    return { user, tenant: null, authority: null, error: "Sekolah tidak ditemukan." };
   }
 
   const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
@@ -66,7 +66,7 @@ export async function generateJurnalActivationCode(
     }
     const dbClient = supabaseAdmin || supabase;
 
-    // 1.5 Cek langganan & batas kuota kode organisasi
+    // 1.5 Cek langganan & batas kuota kode sekolah
     const existingCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
     const currentCodeCount = existingCodes.length;
 
@@ -94,11 +94,11 @@ export async function generateJurnalActivationCode(
     if (requestedLevel > orgLevel) {
       return { 
         success: false, 
-        error: `Organisasi Anda saat ini berada di paket ${activeTier.toUpperCase()}. Silakan upgrade ke paket yang sesuai untuk membuat kode tier ${planType.toUpperCase()}.` 
+        error: `Sekolah Anda saat ini berada di paket ${activeTier.toUpperCase()}. Silakan upgrade ke paket yang sesuai untuk membuat kode tier ${planType.toUpperCase()}.` 
       };
     }
 
-    // Kuota kode berdasarkan paket organisasi
+    // Kuota kode berdasarkan paket sekolah
     if (activeTier === "free" && currentCodeCount >= 1) {
       return { success: false, error: "Paket Gratis hanya dapat membuat maksimal 1 kode sekolah. Upgrade ke Pro atau Ultra untuk menambah batas." };
     }
@@ -323,7 +323,7 @@ export async function updateCodeTierAction(
       : [];
 
     if (!tenantCodes.includes(codeToUpdate)) {
-      return { success: false, error: "Kode tidak valid untuk organisasi ini." };
+      return { success: false, error: "Kode tidak valid untuk sekolah ini." };
     }
 
     // 2. Cek apakah tenant berhak atas paket yang diminta
@@ -351,7 +351,7 @@ export async function updateCodeTierAction(
       if (requestedLevel > orgLevel) {
         return {
           success: false,
-          error: `Organisasi Anda saat ini berada di paket ${tenantTier.toUpperCase()}. Silakan upgrade untuk mengaktifkan kode ke tier ${targetPlan.toUpperCase()}.`
+          error: `Sekolah Anda saat ini berada di paket ${tenantTier.toUpperCase()}. Silakan upgrade untuk mengaktifkan kode ke tier ${targetPlan.toUpperCase()}.`
         };
       }
     }

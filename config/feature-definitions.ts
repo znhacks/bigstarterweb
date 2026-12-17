@@ -20,7 +20,7 @@ export const FEATURE_DEFINITIONS: FeatureDefinition[] = [
     label: "Max Team Members",
     type: "number",
     defaultValue: 1,
-    description: "Batas maksimal anggota tim yang dapat diundang ke dalam satu organisasi/tenant."
+    description: "Batas maksimal anggota tim yang dapat diundang ke dalam satu sekolah/tenant."
   },
   {
     key: "allowPdfFormat",

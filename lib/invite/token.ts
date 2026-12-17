@@ -29,7 +29,7 @@ export interface InviteTokenPayload {
   i: string;
   /** email undangan (lowercase)  -  dicocokkan dengan email sesi saat accept */
   e: string;
-  /** nama organisasi (display only) */
+  /** nama sekolah (display only) */
   o: string;
   /** nama role (display only) */
   r: string;

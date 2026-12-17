@@ -36,7 +36,7 @@ defineJob(CHECK_BILLING_EXPIRATIONS, async (_payload, ctx) => {
 
     const tenant = (sub as any).tenants;
     const tenantSlug = tenant?.slug || "";
-    const tenantName = tenant?.name || "Organisasi";
+    const tenantName = tenant?.name || "Sekolah";
 
     // Cari user pengelola (memberships)
     const { data: members } = await supabaseAdmin

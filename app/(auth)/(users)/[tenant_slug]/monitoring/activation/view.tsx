@@ -458,7 +458,7 @@ export function ActivationView({
         <div className="space-y-0.5">
           <h1 className="text-lg font-medium tracking-tight text-foreground">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
-            {t("description", { tenantName: currentTenantName || "organisasi ini" })}
+            {t("description", { tenantName: currentTenantName || "sekolah ini" })}
           </p>
         </div>
 

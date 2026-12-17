@@ -133,7 +133,7 @@ export function CreateTenantForm({ hasExistingTenant = false }: { hasExistingTen
           </Alert>
         )}
 
-        {/* Switcher Tipe Pendaftaran Organisasi */}
+        {/* Switcher Tipe Pendaftaran Sekolah */}
         <div className="space-y-2">
           <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             {tReg("registrationType")}

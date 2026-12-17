@@ -62,7 +62,7 @@ export function SchoolUsersView({
         </div>
         <h2 className="text-xl font-bold tracking-tight">Kode Sekolah Belum Dihubungkan</h2>
         <p className="text-muted-foreground text-sm max-w-md mt-2 mb-6">
-          Hubungkan Kode Sekolah dari basis data Jurnal Mengajar pada Pengaturan Organisasi untuk mengaktifkan pemantauan daftar pengguna dan guru.
+          Hubungkan Kode Sekolah dari basis data Jurnal Mengajar pada Pengaturan Sekolah untuk mengaktifkan pemantauan daftar pengguna dan guru.
         </p>
         <Button asChild>
           <Link href={`/${tenantSlug}/organization/general`}>

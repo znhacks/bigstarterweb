@@ -370,7 +370,7 @@ export async function updateJournalAction(
       .eq("slug", tenantSlug)
       .maybeSingle();
 
-    if (!tenant) return { error: "Sekolah / Organisasi tidak ditemukan." };
+    if (!tenant) return { error: "Sekolah tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
     const canManage =
@@ -449,7 +449,7 @@ export async function deleteJournalAction(
       .eq("slug", tenantSlug)
       .maybeSingle();
 
-    if (!tenant) return { error: "Sekolah / Organisasi tidak ditemukan." };
+    if (!tenant) return { error: "Sekolah tidak ditemukan." };
 
     const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
     const canManage =

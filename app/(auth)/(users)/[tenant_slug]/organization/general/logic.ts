@@ -70,7 +70,7 @@ export function useOrganizationGeneral() {
   const [alertMessage, setAlertMessage] = useState<AlertState | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  // Resolusi ID organisasi dari parameter URL (tenantSlug) atau localStorage
+  // Resolusi ID sekolah dari parameter URL (tenantSlug) atau localStorage
   useEffect(() => {
     async function resolveAndFetch() {
       setIsLoading(true);
@@ -81,7 +81,7 @@ export function useOrganizationGeneral() {
     resolveAndFetch();
   }, [tenantSlug]);
 
-  // Ambil data detail organisasi & Hak Akses Role dari Server Action
+  // Ambil data detail sekolah & Hak Akses Role dari Server Action
   const fetchOrgAndRoleDetails = async (orgIdOrSlug: string) => {
     setIsLoading(true);
     try {
@@ -89,7 +89,7 @@ export function useOrganizationGeneral() {
       const res = await getOrganizationDetailsAction(orgIdOrSlug);
 
       if (!res.tenant) {
-        throw new Error("Gagal memuat data organisasi.");
+        throw new Error("Gagal memuat data sekolah.");
       }
 
       if (res.tenant.id) {
@@ -180,7 +180,7 @@ export function useOrganizationGeneral() {
       const res = await uploadOrganizationLogoAction(formData);
 
       if (res.error || !res.publicUrl) {
-        throw new Error(res.error || "Gagal mengunggah logo organisasi.");
+        throw new Error(res.error || "Gagal mengunggah logo sekolah.");
       }
 
       setLogoPreview(res.publicUrl);
@@ -195,7 +195,7 @@ export function useOrganizationGeneral() {
       console.error("Gagal mengunggah logo:", error);
       setAlertMessage({
         title: "Upload Failed",
-        description: error.message || "Gagal mengunggah logo organisasi.",
+        description: error.message || "Gagal mengunggah logo sekolah.",
         variant: "destructive"
       });
     } finally {
@@ -224,7 +224,7 @@ export function useOrganizationGeneral() {
     } catch (error: any) {
       setAlertMessage({
         title: "Error",
-        description: error.message || "Gagal memperbarui nama organisasi.",
+        description: error.message || "Gagal memperbarui nama sekolah.",
         variant: "destructive"
       });
     } finally {
@@ -232,7 +232,7 @@ export function useOrganizationGeneral() {
     }
   };
 
-  // Simpan detail kontak, perpajakan, dan alamat organisasi.
+  // Simpan detail kontak, perpajakan, dan alamat sekolah.
   const handleSaveAdditionalDetails = async () => {
     if (!activeOrgId) return;
     setIsSaving(true);
@@ -292,7 +292,7 @@ export function useOrganizationGeneral() {
     } catch (error: any) {
       setAlertMessage({
         title: "Error",
-        description: error.message || "Gagal memperbarui pengaturan organisasi.",
+        description: error.message || "Gagal memperbarui pengaturan sekolah.",
         variant: "destructive"
       });
     } finally {
@@ -323,7 +323,7 @@ export function useOrganizationGeneral() {
     } catch (error: any) {
       setAlertMessage({
         title: "Error",
-        description: error.message || "Gagal menghapus organisasi.",
+        description: error.message || "Gagal menghapus sekolah.",
         variant: "destructive"
       });
       setIsDeleting(false);
@@ -367,7 +367,7 @@ export function useOrganizationGeneral() {
 
   // Read-only hanya jika BUKAN Superadmin/Owner dan permission organization.update tidak ada
   const isReadOnly = !isSuperadmin && !isOwnerOrAdmin && userPermissions !== null && !hasPermission(userPermissions, PERMISSIONS.organizationUpdate);
-  // Hapus organisasi hanya utk Superadmin atau Owner
+  // Hapus sekolah hanya utk Superadmin atau Owner
   const canDeleteOrg = isSuperadmin || isOwnerOrAdmin || hasPermission(userPermissions, PERMISSIONS.organizationDelete);
   return {
     t,

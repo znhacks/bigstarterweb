@@ -17,8 +17,8 @@ const createTenantInputSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "Nama organisasi minimal harus memiliki 2 karakter.")
-    .max(100, "Nama organisasi maksimal 100 karakter."),
+    .min(2, "Nama sekolah minimal harus memiliki 2 karakter.")
+    .max(100, "Nama sekolah maksimal 100 karakter."),
   plan: z.string().max(50).optional().nullable(),
   school_code: z.string().max(255).optional().nullable(),
   school_ids: z.string().max(4000).optional().nullable()
@@ -91,8 +91,8 @@ export async function createTenant(formData: FormData) {
     const tenantsRepo = await tenantRepository(supabaseAdmin);
     const membershipsRepo = await membershipRepository(supabaseAdmin);
 
-    // [SECURITY] Batasi pembuatan organisasi: 1 akun hanya boleh memiliki/membuat 1 organisasi (sebagai Owner).
-    // Pengguna tetap bisa bergabung sebagai member/admin di organisasi lain.
+    // [SECURITY] Batasi pembuatan sekolah: 1 akun hanya boleh memiliki/membuat 1 sekolah (sebagai Owner).
+    // Pengguna tetap bisa bergabung sebagai member/admin di sekolah lain.
     const { data: ownerRole } = await getRoleByName("Owner", "id", supabaseAdmin);
 
     if (ownerRole) {
@@ -103,7 +103,7 @@ export async function createTenant(formData: FormData) {
         .eq("role_id", ownerRole.id);
 
       if ((ownedTenantCount ?? 0) >= 1) {
-        return { error: "Akun Anda sudah memiliki 1 organisasi. 1 akun hanya dapat membuat 1 organisasi utama (namun Anda tetap dapat bergabung ke organisasi lain via undangan)." };
+        return { error: "Akun Anda sudah memiliki 1 sekolah. 1 akun hanya dapat membuat 1 sekolah utama (namun Anda tetap dapat bergabung ke sekolah lain via undangan)." };
       }
     }
 
@@ -145,7 +145,7 @@ export async function createTenant(formData: FormData) {
       .single();
 
     if (tenantError || !newTenant) {
-      return { error: tenantError?.message || "Gagal mendaftarkan organisasi baru." };
+      return { error: tenantError?.message || "Gagal mendaftarkan sekolah baru." };
     }
 
     // Sync to tenant_schools junction table
@@ -281,7 +281,7 @@ export async function setupRegistrationTenant(params: {
     if (regType === "create") {
       const name = (orgName || "").trim();
       if (name.length < 2) {
-        return { error: "Nama organisasi minimal harus 2 karakter." };
+        return { error: "Nama sekolah minimal harus 2 karakter." };
       }
 
       let slug = name
@@ -299,7 +299,7 @@ export async function setupRegistrationTenant(params: {
         .eq("user_id", userId);
 
       if ((existingCount ?? 0) >= 1) {
-        return { error: "Anda telah mencapai batas maksimum (1 organisasi) untuk paket Gratis." };
+        return { error: "Anda telah mencapai batas maksimum (1 sekolah) untuk paket Gratis." };
       }
       const { data: existingTenant } = await tenantsRepo
         .query()
@@ -328,7 +328,7 @@ export async function setupRegistrationTenant(params: {
         .single();
 
       if (tenantError || !newTenant) {
-        return { error: tenantError?.message || "Gagal membuat organisasi baru." };
+        return { error: tenantError?.message || "Gagal membuat sekolah baru." };
       }
 
       // Pastikan kode sekolah terdaftar di tabel schools agar aplikasi mobile guru langsung terhubung
@@ -414,7 +414,7 @@ export async function setupRegistrationTenant(params: {
       // JOIN OPTION
       const code = (inviteCode || "").trim();
       if (!code) {
-        return { error: "Silakan masukkan kode atau token organisasi." };
+        return { error: "Silakan masukkan kode atau token sekolah." };
       }
 
       const tenantsRepo = await tenantRepository(systemSupabase);
@@ -458,7 +458,7 @@ export async function setupRegistrationTenant(params: {
         }
       }
 
-      // 3. Cari berdasarkan nama organisasi (case-insensitive)
+      // 3. Cari berdasarkan nama sekolah (case-insensitive)
       if (!targetTenantId) {
         const { data: tenantByName } = await tenantsRepo
           .query()
@@ -504,17 +504,17 @@ export async function setupRegistrationTenant(params: {
       }
 
       if (!targetTenantId) {
-        return { error: "Kode atau token organisasi tidak valid atau tidak ditemukan." };
+        return { error: "Kode atau token sekolah tidak valid atau tidak ditemukan." };
       }
 
-      // ── Cek batas kuota anggota berdasarkan paket organisasi aktual ──
+      // ── Cek batas kuota anggota berdasarkan paket sekolah aktual ──
       const { checkSeatLimit } = await import("@/lib/billing/enforcer");
       const seatCheck = await checkSeatLimit(targetTenantId);
 
       if (isPrecheck) {
         if (!seatCheck.allowed) {
           return {
-            error: `Organisasi ini sudah mencapai batas maksimal ${seatCheck.max} anggota pada paket ${seatCheck.planName}. Silakan hubungi pemilik organisasi untuk meningkatkan paket.`
+            error: `Sekolah ini sudah mencapai batas maksimal ${seatCheck.max} anggota pada paket ${seatCheck.planName}. Silakan hubungi pemilik sekolah untuk meningkatkan paket.`
           };
         }
         return { success: true };
@@ -531,7 +531,7 @@ export async function setupRegistrationTenant(params: {
       if (!existingMembership) {
         if (!seatCheck.allowed) {
           return {
-            error: `Organisasi ini sudah mencapai batas maksimal ${seatCheck.max} anggota pada paket ${seatCheck.planName}. Silakan hubungi pemilik organisasi untuk meningkatkan paket.`
+            error: `Sekolah ini sudah mencapai batas maksimal ${seatCheck.max} anggota pada paket ${seatCheck.planName}. Silakan hubungi pemilik sekolah untuk meningkatkan paket.`
           };
         }
 
@@ -542,7 +542,7 @@ export async function setupRegistrationTenant(params: {
         });
 
         if (memErr) {
-          return { error: memErr.message || "Gagal bergabung ke organisasi." };
+          return { error: memErr.message || "Gagal bergabung ke sekolah." };
         }
       }
 
@@ -572,7 +572,7 @@ export async function setupRegistrationTenant(params: {
     }
   } catch (err: any) {
     console.error("Error pada setupRegistrationTenant:", err);
-    return { error: err?.message || "Gagal memproses pendaftaran organisasi." };
+    return { error: err?.message || "Gagal memproses pendaftaran sekolah." };
   }
 }
 
@@ -610,7 +610,7 @@ export async function syncTenantSchools(tenantId: string, schoolCodesOrIds: stri
 }
 
 /**
- * Server Action untuk mengambil daftar organisasi milik user aktif (Bypasses browser RLS issues).
+ * Server Action untuk mengambil daftar sekolah milik user aktif (Bypasses browser RLS issues).
  */
 export async function getUserOrganizationsAction() {
   try {
@@ -1049,7 +1049,7 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
     }
 
     if (!tenant) {
-      return { error: "Organisasi tidak ditemukan." };
+      return { error: "Sekolah tidak ditemukan." };
     }
 
     // 2. Cari membership user ini di tenant tersebut
@@ -1061,7 +1061,7 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
       .maybeSingle();
 
     if (!myMembership) {
-      return { error: "Anda bukan anggota dari organisasi ini." };
+      return { error: "Anda bukan anggota dari sekolah ini." };
     }
 
     const roleName = ((myMembership as any)?.roles?.name || "").toLowerCase();
@@ -1084,13 +1084,13 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
         if ((ownerCount ?? 1) <= 1) {
           return {
             error:
-              "Sebagai satu-satunya Pemilik (Owner), Anda tidak dapat Keluar dari Sekolah ini. Silakan transfer kepemilikan ke anggota lain terlebih dahulu, atau hapus organisasi jika sudah tidak digunakan."
+              "Sebagai satu-satunya Pemilik (Owner), Anda tidak dapat Keluar dari Sekolah ini. Silakan transfer kepemilikan ke anggota lain terlebih dahulu, atau hapus sekolah jika sudah tidak digunakan."
           };
         }
       }
     }
 
-    // 4. Hapus keanggotaan user dari organisasi
+    // 4. Hapus keanggotaan user dari sekolah
     const { error: delErr } = await dbClient
       .from("memberships")
       .delete()
@@ -1118,7 +1118,7 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
       console.warn("Gagal mencatat audit log saat member keluar:", auditErr);
     }
 
-    // 6. Cari organisasi lain yang masih dimiliki / diikuti oleh user
+    // 6. Cari sekolah lain yang masih dimiliki / diikuti oleh user
     const { data: otherMemberships } = await dbClient
       .from("memberships")
       .select("tenant_id, tenants(id, slug, status)")

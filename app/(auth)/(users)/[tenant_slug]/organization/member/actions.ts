@@ -236,7 +236,7 @@ export async function getInvitationLinkAction(
 
     if (!invite) return { error: "Undangan tidak ditemukan." };
 
-    const orgName = (invite.tenants as any)?.name || "Organisasi";
+    const orgName = (invite.tenants as any)?.name || "Sekolah";
     const roleName = (invite.roles as any)?.name || "Member";
     const { signInviteToken } = await import("@/lib/invite/token");
     const token = signInviteToken(invite.id, invite.email, orgName, roleName);
@@ -249,7 +249,7 @@ export async function getInvitationLinkAction(
   }
 }
 
-/** Regenerate / perbarui kode undangan organisasi (slug tenant). Wajib permission members.invite atau organization.update. */
+/** Regenerate / perbarui kode undangan sekolah (slug tenant). Wajib permission members.invite atau organization.update. */
 export async function regenerateInviteCodeAction(
   tenantId: string
 ): Promise<{ success?: boolean; newSlug?: string; error?: string }> {
@@ -273,7 +273,7 @@ export async function regenerateInviteCodeAction(
       .eq("id", tenantId)
       .single();
 
-    if (!tenant) return { error: "Organisasi tidak ditemukan." };
+    if (!tenant) return { error: "Sekolah tidak ditemukan." };
 
     // Buat kode undangan / slug acak yang kuat namun ringkas (8 karakter aman tanpa karakter membingungkan)
     const { randomBytes } = await import("crypto");

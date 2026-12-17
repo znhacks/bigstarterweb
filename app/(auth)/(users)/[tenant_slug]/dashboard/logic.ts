@@ -50,7 +50,7 @@ export function useUserWorkspaceDashboard() {
   const [tenantTransactions, setTenantTransactions] = useState<any[]>([]);
   const [tenantSchools, setTenantSchools] = useState<any[]>([]);
 
-  // 1. Memuat data profil pengguna & daftar keanggotaan organisasi
+  // 1. Memuat data profil pengguna & daftar keanggotaan sekolah
   const loadUserAndMemberships = useCallback(async () => {
     setIsLoading(true);
     try {
