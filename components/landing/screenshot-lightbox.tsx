@@ -284,7 +284,7 @@ export function ScreenshotLightbox({
         showCloseButton={false}
         className="top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-slate-950/95 p-0 text-white shadow-none backdrop-blur-sm sm:max-w-none"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-6">
+        <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-6">
           <div className="min-w-0 text-left">
             <DialogTitle className="truncate text-base font-semibold text-white sm:text-lg">
               {current.title}
