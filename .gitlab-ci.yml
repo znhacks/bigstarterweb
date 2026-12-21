@@ -56,10 +56,9 @@ install:
     - test -d node_modules/.prisma/client
     - echo "Prisma Client OK"
 
-  artifacts:
-    paths:
-      - node_modules/
-    expire_in: 1 hour
+  # node_modules TIDAK diunggah sebagai artifact: ukurannya >1 GB dan
+  # ditolak GitLab dengan 413 Payload Too Large. Antar-job memakai cache
+  # global (key bun.lock); job lain menjalankan bun install bila cache kosong.
 
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
@@ -76,13 +75,13 @@ lint:
   allow_failure: true
 
   needs:
-    - job: install
-      artifacts: true
+    - install
 
   before_script:
     - curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.2"
     - export PATH="$HOME/.bun/bin:$PATH"
     - bun --version
+    - bun install --frozen-lockfile
 
   script:
     - bun run lint
@@ -99,13 +98,13 @@ typecheck:
   stage: typecheck
 
   needs:
-    - job: install
-      artifacts: true
+    - install
 
   before_script:
     - curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.2"
     - export PATH="$HOME/.bun/bin:$PATH"
     - bun --version
+    - bun install --frozen-lockfile
 
   script:
     - bun run typecheck
@@ -122,8 +121,7 @@ build:
   stage: build
 
   needs:
-    - job: install
-      artifacts: true
+    - install
     - job: lint
     - job: typecheck
 
@@ -131,6 +129,7 @@ build:
     - curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.2"
     - export PATH="$HOME/.bun/bin:$PATH"
     - bun --version
+    - bun install --frozen-lockfile
 
   script:
     - echo "=== Preparing production environment ==="
@@ -150,7 +149,6 @@ build:
   artifacts:
     paths:
       - .next/
-      - node_modules/
       - ecosystem.config.js
       - public/
       - messages/
@@ -172,6 +170,16 @@ deploy:
   image: $ALPINE_IMAGE
   resource_group: production-deploy
   timeout: 30m
+
+  # node_modules diambil dari cache runner (sama seperti install/build),
+  # bukan artifact build, supaya upload artifact tetap kecil.
+  cache:
+    key:
+      files:
+        - bun.lock
+    paths:
+      - node_modules/
+    policy: pull
   retry:
     max: 1
     when:
