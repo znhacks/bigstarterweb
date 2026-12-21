@@ -608,7 +608,7 @@ export function OrganizationMembers() {
                   aria-label="Cari nama atau email"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-10 bg-background pr-9 pl-9 text-sm"
+                  className="h-10 bg-background pr-9 pl-9 text-sm [&::-webkit-search-cancel-button]:appearance-none"
                 />
                 {searchQuery && (
                   <button

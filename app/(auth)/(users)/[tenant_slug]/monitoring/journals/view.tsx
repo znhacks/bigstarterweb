@@ -935,7 +935,7 @@ export function JournalLogsView({
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari guru, kelas, atau topik"
                 aria-label="Cari guru, kelas, atau topik"
-                className="h-10 bg-background pr-9 pl-9 text-sm sm:h-9"
+                className="h-10 bg-background pr-9 pl-9 text-sm sm:h-9 [&::-webkit-search-cancel-button]:appearance-none"
               />
               {searchInput && (
                 <button
