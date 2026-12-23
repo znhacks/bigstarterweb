@@ -7,16 +7,33 @@ import "server-only";
 import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { otpCodeRepository } from "@/supabase/repositories/otp-codes";
-import { OTP_CONFIG, isOtpChannelEnabled, type OtpChannel, type OtpPurpose } from "@/config/otp";
+import {
+  OTP_CONFIG,
+  isOtpChannelEnabled,
+  isOtpPurpose,
+  normalizeOtpTarget,
+  type OtpChannel,
+  type OtpPurpose
+} from "@/config/otp";
 import { getOtpProvider } from "./provider";
 
 const hashCode = (code: string, salt: string) =>
   crypto.createHash("sha256").update(`${code}:${salt}`).digest("hex");
 
+const safeEqualHex = (a: string, b: string): boolean => {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(a, "hex");
+  const bufB = Buffer.from(b, "hex");
+  if (bufA.length === 0 || bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+};
+
 const genCode = (len: number) =>
   String(crypto.randomInt(0, Math.pow(10, len))).padStart(len, "0");
 
 const genSalt = () => crypto.randomBytes(16).toString("hex");
+
+const GENERIC_VERIFY_ERROR = "Kode OTP tidak valid atau sudah kedaluwarsa.";
 
 export interface IssueResult {
   ok: boolean;
@@ -35,10 +52,18 @@ export async function issueOtp(
   ip?: string | null
 ): Promise<IssueResult> {
   if (!isOtpChannelEnabled(channel)) {
-    return { ok: false, error: `Channel '${channel}' tidak diaktifkan.` };
+    return { ok: false, error: "Channel OTP tidak diaktifkan." };
   }
   const ch = channel as OtpChannel;
-  const targetKey = target.trim().toLowerCase();
+
+  if (!isOtpPurpose(purpose)) {
+    return { ok: false, error: "Tujuan OTP tidak valid." };
+  }
+
+  const targetKey = normalizeOtpTarget(ch, target);
+  if (!targetKey) {
+    return { ok: false, error: "Target OTP tidak valid." };
+  }
 
   const now = Date.now();
   const since = (ms: number) => new Date(now - ms).toISOString();
@@ -99,10 +124,10 @@ export async function issueOtp(
 
   // Kirim via provider
   try {
-    await getOtpProvider(ch).send({ target: target, code, purpose });
+    await getOtpProvider(ch).send({ target: targetKey, code, purpose });
   } catch (e: any) {
     console.error("OTP send failed:", e?.message);
-    return { ok: false, error: e?.message || "Gagal mengirim kode." };
+    return { ok: false, error: "Gagal mengirim kode." };
   }
 
   return { ok: true, expiresAt };
@@ -123,7 +148,23 @@ export async function verifyOtp(
   purpose: OtpPurpose,
   code: string
 ): Promise<VerifyResult> {
-  const targetKey = target.trim().toLowerCase();
+  if (!isOtpChannelEnabled(channel)) {
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
+  }
+  const ch = channel as OtpChannel;
+
+  if (!isOtpPurpose(purpose)) {
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
+  }
+
+  const targetKey = normalizeOtpTarget(ch, target);
+  if (!targetKey) {
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
+  }
+
+  if (typeof code !== "string" || !new RegExp(`^\\d{${OTP_CONFIG.codeLength}}$`).test(code.trim())) {
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
+  }
 
   const otpCodeRepo = await otpCodeRepository(supabaseAdmin);
 
@@ -132,7 +173,7 @@ export async function verifyOtp(
     .query()
     .select("id, code_hash, code_salt, attempts, expires_at, verified_at")
     .eq("target", targetKey)
-    .eq("channel", channel)
+    .eq("channel", ch)
     .eq("purpose", purpose)
     .is("consumed_at", null)
     .order("created_at", { ascending: false })
@@ -140,35 +181,43 @@ export async function verifyOtp(
     .maybeSingle();
 
   if (!row) {
-    return { ok: false, valid: false, error: "Kode tidak ditemukan atau sudah dipakai." };
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
   }
   if (row.verified_at) {
-    return { ok: false, valid: false, error: "Kode sudah dipakai." };
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
   }
   if (new Date(row.expires_at).getTime() < Date.now()) {
-    return { ok: false, valid: false, error: "Kode kedaluwarsa. Minta kode baru." };
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
   }
-  if (row.attempts >= OTP_CONFIG.maxAttempts) {
-    return { ok: false, valid: false, error: "Terlalu banyak percobaan salah. Minta kode baru." };
+  if ((row.attempts ?? 0) >= OTP_CONFIG.maxAttempts) {
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
   }
 
-  const matches = hashCode(code.trim(), row.code_salt) === row.code_hash;
+  const matches = safeEqualHex(hashCode(code.trim(), row.code_salt), row.code_hash);
 
   if (!matches) {
     await otpCodeRepo
       .query()
       .update({ attempts: (row.attempts ?? 0) + 1 })
-      .eq("id", row.id);
-    return { ok: true, valid: false, error: "Kode salah." };
+      .eq("id", row.id)
+      .eq("attempts", row.attempts ?? 0)
+      .lt("attempts", OTP_CONFIG.maxAttempts);
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
   }
 
-  // Sukses: tandai verified & consumed
-  const { error: upErr } = await otpCodeRepo
+  // Sukses: tandai verified & consumed secara atomik (hanya bila belum dipakai).
+  const nowIso = new Date().toISOString();
+  const { data: consumed, error: upErr } = await otpCodeRepo
     .query()
-    .update({ verified_at: new Date().toISOString(), consumed_at: new Date().toISOString() })
-    .eq("id", row.id);
-  if (upErr) {
-    return { ok: false, valid: false, error: "Gagal memverifikasi." };
+    .update({ verified_at: nowIso, consumed_at: nowIso })
+    .eq("id", row.id)
+    .is("consumed_at", null)
+    .is("verified_at", null)
+    .select("id")
+    .maybeSingle();
+
+  if (upErr || !consumed) {
+    return { ok: true, valid: false, error: GENERIC_VERIFY_ERROR };
   }
 
   return { ok: true, valid: true };
@@ -180,7 +229,9 @@ export async function consumeActiveOtp(
   channel: string,
   purpose: OtpPurpose
 ) {
-  const targetKey = target.trim().toLowerCase();
+  if (!isOtpChannelEnabled(channel) || !isOtpPurpose(purpose)) return;
+  const targetKey = normalizeOtpTarget(channel, target);
+  if (!targetKey) return;
   const otpCodeRepo = await otpCodeRepository(supabaseAdmin);
   await otpCodeRepo
     .query()

@@ -26,7 +26,10 @@ export async function POST(req: NextRequest) {
     keys: body.keys,
     user_agent: body.userAgent ?? null
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error("[push/subscribe] push subscription error:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }
@@ -46,7 +49,10 @@ export async function DELETE(req: NextRequest) {
     .delete()
     .eq("endpoint", body.endpoint)
     .eq("user_id", user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error("[push/subscribe] push subscription error:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }

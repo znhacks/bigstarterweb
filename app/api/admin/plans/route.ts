@@ -70,9 +70,11 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ success: true, plans, prices });
   } catch (error: any) {
+    console.error("Admin Plans Fetch Error:", error);
+    const status = getErrorStatus(String(error?.message || ""));
     return NextResponse.json(
-      { error: error.message || "Internal Server Error" },
-      { status: getErrorStatus(error.message || "") }
+      { error: status === 403 ? "Forbidden: Hanya Superadmin yang diizinkan" : "Internal Server Error" },
+      { status }
     );
   }
 }
@@ -202,9 +204,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Admin Plans Save Error:", error);
+    const status = getErrorStatus(String(error?.message || ""));
     return NextResponse.json(
-      { error: error.message || "Internal Server Error" },
-      { status: getErrorStatus(error.message || "") }
+      { error: status === 403 ? "Forbidden: Hanya Superadmin yang diizinkan" : "Internal Server Error" },
+      { status }
     );
   }
 }
@@ -257,9 +260,10 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Admin Plans Delete Error:", error);
+    const status = getErrorStatus(String(error?.message || ""));
     return NextResponse.json(
-      { error: error.message || "Internal Server Error" },
-      { status: getErrorStatus(error.message || "") }
+      { error: status === 403 ? "Forbidden: Hanya Superadmin yang diizinkan" : "Internal Server Error" },
+      { status }
     );
   }
 }

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { PaymentFactory } from "@/services/payment/factory";
-import { isTenantMember } from "@/lib/billing/tenant-auth";
+import { canManageBilling } from "@/lib/billing/tenant-auth";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { planPriceRepository } from "@/supabase/repositories/plan-pices";
 import { planRepository } from "@/supabase/repositories/plans";
 import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 import { couponRepository } from "@/supabase/repositories/coupons";
+import { couponRedemptionRepository } from "@/supabase/repositories/coupon-redemptions";
 import { paymentOrderRepository } from "@/supabase/repositories/payment-orders";
 import { convertToIdr } from "@/services/exchange-rate";
 import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
@@ -48,9 +49,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
-    const isMember = await isTenantMember(supabaseAdmin, user.id, tenantId);
-    if (!isMember) {
-      return NextResponse.json({ error: "Forbidden: bukan anggota tenant" }, { status: 403 });
+    if (typeof tenantId !== "string" || !tenantId.trim()) {
+      return NextResponse.json({ error: "Tenant ID wajib diisi" }, { status: 400 });
+    }
+
+    const allowed = await canManageBilling(supabaseAdmin, user.id, tenantId);
+    if (!allowed) {
+      return NextResponse.json({ error: "Forbidden: tidak memiliki izin billing" }, { status: 403 });
     }
 
     const planPriceRepo = await planPriceRepository(supabaseAdmin);
@@ -150,29 +155,42 @@ export async function POST(req: Request) {
     let finalChargeIdr = chargeAmountIdr - credit;
 
     let discountAmount = 0;
-    if (couponCode) {
+    let appliedCouponCode: string | null = null;
+    if (typeof couponCode === "string" && couponCode.trim()) {
       const formattedCode = couponCode.trim();
 
-      const { data: coupon } = await (
-        await couponRepository(supabaseAdmin)
-      )
-        .query()
-        .select("*")
-        .ilike("code", formattedCode)
-        .maybeSingle();
+      if (/^[A-Za-z0-9_-]{2,50}$/.test(formattedCode)) {
+        const { data: coupon } = await (
+          await couponRepository(supabaseAdmin)
+        )
+          .query()
+          .select("*")
+          .ilike("code", formattedCode)
+          .maybeSingle();
 
-      if (coupon) {
-        const isValidDate = !coupon.valid_until || new Date() < new Date(coupon.valid_until);
-        const isValidQuota =
-          coupon.max_redemptions === null || coupon.redeemed_count < coupon.max_redemptions;
+        if (coupon) {
+          const isValidDate = !coupon.valid_until || new Date() < new Date(coupon.valid_until);
+          const isValidQuota =
+            coupon.max_redemptions === null || coupon.redeemed_count < coupon.max_redemptions;
+          const { data: existingRedemption } = await (
+            await couponRedemptionRepository(supabaseAdmin)
+          )
+            .query()
+            .select("id")
+            .eq("coupon_id", coupon.id)
+            .eq("tenant_id", tenantId)
+            .maybeSingle();
 
-        if (isValidDate && isValidQuota) {
-          if (coupon.discount_type === "percentage") {
-            discountAmount = (parseFloat(coupon.discount_value) / 100) * finalChargeIdr;
-          } else if (coupon.discount_type === "fixed_amount") {
-            discountAmount = parseFloat(coupon.discount_value);
+          if (isValidDate && isValidQuota && !existingRedemption) {
+            if (coupon.discount_type === "percentage") {
+              discountAmount = (parseFloat(coupon.discount_value) / 100) * finalChargeIdr;
+            } else if (coupon.discount_type === "fixed_amount") {
+              discountAmount = parseFloat(coupon.discount_value);
+            }
+            discountAmount = Math.max(0, Math.min(discountAmount, finalChargeIdr));
+            finalChargeIdr = finalChargeIdr - discountAmount;
+            appliedCouponCode = coupon.code;
           }
-          finalChargeIdr = finalChargeIdr - discountAmount;
         }
       }
     }
@@ -197,7 +215,7 @@ export async function POST(req: Request) {
       currency: "IDR",
       customPrice: breakdown.totalBuyerPays,
       providerPriceId: providerPriceId || undefined,
-      couponCode: couponCode ? couponCode.trim() : undefined,
+      couponCode: appliedCouponCode || undefined,
       successUrl: successUrl || `${req.headers.get("origin")}/dashboard/pricing?success=true`,
       cancelUrl: cancelUrl || `${req.headers.get("origin")}/dashboard/pricing?canceled=true`
     });
@@ -225,7 +243,7 @@ export async function POST(req: Request) {
         plan_amount: breakdown.baseAmount,
         plan_currency: planCurrency,
         amount_in_idr: breakdown.totalBuyerPays,
-        coupon_code: couponCode ? couponCode.trim() : null,
+        coupon_code: appliedCouponCode || null,
         status: "pending"
       });
     } catch (orderErr: any) {
@@ -235,10 +253,9 @@ export async function POST(req: Request) {
     return NextResponse.json(session);
   } catch (error: any) {
     console.error("Checkout API Error:", error);
-    const safeError =
-      process.env.NODE_ENV === "production"
-        ? "Gagal memproses sesi checkout. Silakan coba kembali."
-        : error.message || "Internal Server Error";
-    return NextResponse.json({ error: safeError }, { status: 500 });
+    return NextResponse.json(
+      { error: "Gagal memproses sesi checkout. Silakan coba kembali." },
+      { status: 500 }
+    );
   }
 }

@@ -184,14 +184,6 @@ export class PayPalAdapter implements PaymentProvider {
     headers: Headers,
     token: string
   ): Promise<boolean> {
-    const isDevelopment = process.env.NODE_ENV === "development";
-    if (this.mode !== "live" && isDevelopment && !this.webhookId) {
-      console.warn(
-        "[paypal] Local development & no PAYPAL_WEBHOOK_ID. Webhook signature verification bypassed for local testing only."
-      );
-      return true;
-    }
-
     if (!this.webhookId) {
       throw new Error(
         "[paypal] PAYPAL_WEBHOOK_ID belum diset  -  verifikasi signature webhook WAJIB. SET env ini sebelum menerima webhook."

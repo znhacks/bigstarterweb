@@ -76,9 +76,15 @@ async function resolveSessionAuth(req: Request): Promise<Extract<Auth, { kind: "
             .filter(Boolean)
             .map((c) => {
               const idx = c.indexOf("=");
-              return idx === -1
-                ? { name: c, value: "" }
-                : { name: c.slice(0, idx), value: decodeURIComponent(c.slice(idx + 1)) };
+              if (idx === -1) return { name: c, value: "" };
+              const rawValue = c.slice(idx + 1);
+              let value = rawValue;
+              try {
+                value = decodeURIComponent(rawValue);
+              } catch {
+                value = rawValue;
+              }
+              return { name: c.slice(0, idx), value };
             });
         },
         // Read-only here: API handlers never set auth cookies.

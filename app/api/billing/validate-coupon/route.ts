@@ -2,17 +2,54 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { couponRepository } from "@/supabase/repositories/coupons";
 import { couponRedemptionRepository } from "@/supabase/repositories/coupon-redemptions";
+import { canManageBilling } from "@/lib/billing/tenant-auth";
+import { checkRateLimitPersistent, getClientIp } from "@/lib/rate-limit";
+import { extractBearerToken } from "@/lib/security/secret";
+
+const COUPON_CODE_PATTERN = /^[A-Za-z0-9_-]{2,50}$/;
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { code, tenantId } = body;
+    const clientIp = getClientIp(req);
+    const rateLimit = await checkRateLimitPersistent(`validate-coupon:${clientIp}`, {
+      limit: 20,
+      windowMs: 60_000
+    });
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        { error: "Terlalu banyak percobaan. Silakan tunggu 1 menit." },
+        { status: 429 }
+      );
+    }
 
-    if (!code || !tenantId) {
+    const token = extractBearerToken(req.headers.get("authorization"));
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const {
+      data: { user },
+      error: authError
+    } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) {
+      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const { code, tenantId } = body || {};
+
+    if (typeof code !== "string" || !code.trim() || typeof tenantId !== "string" || !tenantId.trim()) {
       return NextResponse.json({ error: "Kode kupon dan Tenant ID wajib diisi" }, { status: 400 });
     }
 
+    const allowed = await canManageBilling(supabaseAdmin, user.id, tenantId);
+    if (!allowed) {
+      return NextResponse.json({ error: "Forbidden: tidak memiliki izin billing" }, { status: 403 });
+    }
+
     const formattedCode = code.trim();
+    if (!COUPON_CODE_PATTERN.test(formattedCode)) {
+      return NextResponse.json({ error: "Kode kupon tidak valid" }, { status: 404 });
+    }
 
     const { data: coupon, error: couponError } = await (
       await couponRepository(supabaseAdmin)
@@ -34,7 +71,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Kuota penukaran kupon sudah habis" }, { status: 400 });
     }
 
-    const { data: redemption, error: redemptionError } = await (
+    const { data: redemption } = await (
       await couponRedemptionRepository(supabaseAdmin)
     )
       .query()

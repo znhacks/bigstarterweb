@@ -134,6 +134,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, endsAt: ends.toISOString() });
   } catch (error: any) {
     console.error("Trial API Error:", error);
-    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: "Terjadi kesalahan saat memproses trial." }, { status: 500 });
   }
 }

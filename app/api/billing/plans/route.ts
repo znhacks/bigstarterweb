@@ -75,6 +75,6 @@ export async function GET() {
     return NextResponse.json({ success: true, plans: [...formattedPlans, ...virtualPlans] });
   } catch (error: any) {
     console.error("Failed to fetch dynamic plans:", error);
-    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memuat daftar paket." }, { status: 500 });
   }
 }

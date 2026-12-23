@@ -45,16 +45,23 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ success: true, inquiries });
   } catch (error: any) {
+    const message = String(error?.message || "");
+    const status =
+      message === "Unauthorized" || message === "Invalid token"
+        ? 401
+        : message.includes("Hanya Superadmin")
+          ? 403
+          : 500;
     return NextResponse.json(
-      { error: error.message || "Internal Server Error" },
       {
-        status:
-          error.message === "Unauthorized"
-            ? 401
-            : error.message.includes("Hanya Superadmin")
-              ? 403
-              : 500
-      }
+        error:
+          status === 401
+            ? "Unauthorized"
+            : status === 403
+              ? "Forbidden: Hanya Superadmin yang diizinkan"
+              : "Internal Server Error"
+      },
+      { status }
     );
   }
 }

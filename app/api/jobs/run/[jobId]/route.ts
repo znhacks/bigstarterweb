@@ -4,22 +4,15 @@
 // Dipanggil oleh lib/jobs/providers/vercel.ts (enqueue). Dilindungi JOBS_SECRET.
 
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
 import "@/lib/jobs/handlers"; // side-effect: registrasi handler
 import { runJob } from "@/lib/jobs/registry";
 import { vercelJobsConfig } from "@/config/jobs";
+import { timingSafeEqualString, extractBearerToken } from "@/lib/security/secret";
 
 function authorized(req: NextRequest) {
   const secret = vercelJobsConfig.secret;
-  if (!secret) return false;
-  const authHeader = req.headers.get("authorization") || "";
-  const expectedHeader = `Bearer ${secret}`;
-
-  const authBuf = Buffer.from(authHeader);
-  const expBuf = Buffer.from(expectedHeader);
-
-  if (authBuf.length !== expBuf.length) return false;
-  return crypto.timingSafeEqual(authBuf, expBuf);
+  const token = extractBearerToken(req.headers.get("authorization"));
+  return Boolean(secret) && timingSafeEqualString(token, secret);
 }
 
 export async function POST(
@@ -35,10 +28,8 @@ export async function POST(
     const result = await runJob(jobId, body?.payload);
     return NextResponse.json({ ok: true, result });
   } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "failed" },
-      { status: 500 }
-    );
+    console.error("[jobs/run] job failed:", e);
+    return NextResponse.json({ error: "failed" }, { status: 500 });
   }
 }
 
@@ -54,9 +45,7 @@ export async function GET(
     const result = await runJob(jobId);
     return NextResponse.json({ ok: true, result });
   } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "failed" },
-      { status: 500 }
-    );
+    console.error("[jobs/run] job failed:", e);
+    return NextResponse.json({ error: "failed" }, { status: 500 });
   }
 }

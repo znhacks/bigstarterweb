@@ -8,11 +8,13 @@ import "@/lib/jobs/handlers"; // side-effect: registrasi handler
 import { runJob } from "@/lib/jobs/registry";
 import { CHECK_BILLING_EXPIRATIONS } from "@/lib/jobs/handlers/billing-reminders";
 import { vercelJobsConfig } from "@/config/jobs";
+import { timingSafeEqualString, extractBearerToken } from "@/lib/security/secret";
 
 export async function GET(req: NextRequest) {
   const secret = vercelJobsConfig.secret;
   const auth = req.headers.get("authorization");
-  if (secret && auth !== `Bearer ${secret}`) {
+  const token = extractBearerToken(auth);
+  if (!secret || !timingSafeEqualString(token, secret)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -20,9 +22,7 @@ export async function GET(req: NextRequest) {
     const result = await runJob(CHECK_BILLING_EXPIRATIONS);
     return NextResponse.json({ ok: true, result });
   } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "failed" },
-      { status: 500 }
-    );
+    console.error("[Cron BillingReminders] Failed:", e);
+    return NextResponse.json({ error: "failed" }, { status: 500 });
   }
 }

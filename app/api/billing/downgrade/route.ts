@@ -77,6 +77,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Downgrade API Error:", error);
-    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: "Terjadi kesalahan saat memproses penurunan paket." }, { status: 500 });
   }
 }

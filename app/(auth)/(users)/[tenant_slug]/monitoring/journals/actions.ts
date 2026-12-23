@@ -7,6 +7,8 @@ import { jurnalMengajarSupabaseAdmin } from "@/lib/jurnalmengajar-supabase";
 import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
 import { PERMISSIONS, hasPermission } from "@/modules/rbac/shared";
 import { recordAuditLog } from "@/lib/audit";
+import { requireTenantAccessBySlug } from "@/lib/authz";
+import { getTenantSchoolCodes, resolveTenantMonitoredSchools } from "@/lib/monitoring/scope";
 
 export interface JournalLogItem {
   id: string;
@@ -68,17 +70,8 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
   canManage: boolean;
 }> {
   try {
-    const supabase = await createClient();
-    const dbClient = supabaseAdmin || supabase;
-
-    // 1. Ambil data tenant dari Bigstarter DB via dbClient
-    const { data: tenant } = await (await tenantRepository(dbClient))
-      .query()
-      .select("id, name, school_code")
-      .eq("slug", tenantSlug)
-      .maybeSingle();
-
-    if (!tenant) {
+    const access = await requireTenantAccessBySlug(tenantSlug, PERMISSIONS.monitoringJournals);
+    if (!access.ok) {
       return {
         schoolCode: null,
         tenantName: null,
@@ -89,6 +82,9 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
         canManage: false
       };
     }
+
+    const { tenant, authority } = access.data;
+    const dbClient = supabaseAdmin;
 
     // Periksa paket langganan tenant apakah berhak ekspor data (Pro / Ultra / Enterprise)
     const { data: subscription } = await dbClient
@@ -108,88 +104,18 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
       }
     }
 
-    // Ambil dari junction table tenant_schools & user_schools
-    const [ { data: tSchools }, { data: { user } } ] = await Promise.all([
-      dbClient.from("tenant_schools").select("school_id, school_code").eq("tenant_id", tenant.id),
-      supabase.auth.getUser()
-    ]);
+    const schoolCodes = await getTenantSchoolCodes(dbClient, tenant);
 
-    const schoolCodeSet = new Set<string>();
-    if (tenant.school_code) {
-      tenant.school_code.split(",").forEach((c: string) => {
-        if (c.trim()) schoolCodeSet.add(c.trim());
-      });
-    }
-
-    (tSchools || []).forEach((ts: any) => {
-      if (ts.school_id) schoolCodeSet.add(ts.school_id.toString());
-      if (ts.school_code) schoolCodeSet.add(ts.school_code.toString());
-    });
-
-    if (user) {
-      const { data: uSchools } = await dbClient
-        .from("user_schools")
-        .select("school_id, school_code")
-        .eq("user_id", user.id);
-
-      (uSchools || []).forEach((us: any) => {
-        if (us.school_id) schoolCodeSet.add(us.school_id.toString());
-        if (us.school_code) schoolCodeSet.add(us.school_code.toString());
-      });
-    }
-
-    const schoolCodes = Array.from(schoolCodeSet);
-
-    let canManage = false;
-    if (user && tenant) {
-      const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
-      canManage =
-        authority.isSuperadmin ||
-        (authority.hierarchy ?? 0) >= 50 ||
-        authority.roleName === "Admin" ||
-        authority.roleName === "Owner" ||
-        hasPermission(authority.permissions, PERMISSIONS.membersManage) ||
-        hasPermission(authority.permissions, PERMISSIONS.organizationUpdate);
-    }
+    const canManage =
+      authority.isSuperadmin ||
+      (authority.hierarchy ?? 0) >= 50 ||
+      authority.roleName === "Admin" ||
+      authority.roleName === "Owner" ||
+      hasPermission(authority.permissions, PERMISSIONS.membersManage) ||
+      hasPermission(authority.permissions, PERMISSIONS.organizationUpdate);
 
     // 2. Cari data sekolah di DB Jurnal Mengajar berdasar `schoolCodes` (hanya yang terhubung)
-    const { data: schools } = await jurnalMengajarSupabaseAdmin
-      .from("schools")
-      .select("id, name, code, npsn");
-
-    const tenantNameLower = (tenant.name || "").trim().toLowerCase();
-
-    const matchedSchoolsRaw = (schools || []).filter((s: any) => {
-      const sCode = (s.code || "").trim().toLowerCase();
-      const sId = (s.id || "").toString().trim().toLowerCase();
-      const sNpsn = (s.npsn || "").toString().trim().toLowerCase();
-      const sName = (s.name || "").trim().toLowerCase();
-      const sCodes = sCode.split(",").map((c: string) => c.trim()).filter(Boolean);
-
-      const codeMatch = schoolCodes.some((code: string) => {
-        const cLower = code.trim().toLowerCase();
-        if (!cLower) return false;
-        const cTokens = cLower.split(",").map((t: string) => t.trim()).filter(Boolean);
-        return cTokens.some((token) =>
-          token === sCode ||
-          sCodes.includes(token) ||
-          token === sId ||
-          (sNpsn && token === sNpsn) ||
-          (sName && (sName === token || sName.includes(token)))
-        );
-      });
-
-      const nameMatch = Boolean(
-        tenantNameLower &&
-        sName &&
-        (sName === tenantNameLower || sName.includes(tenantNameLower) || tenantNameLower.includes(sName))
-      );
-
-      return codeMatch || nameMatch;
-    });
-
-    const namedSchools = matchedSchoolsRaw.filter((s: any) => s.name && s.name.trim() !== "");
-    const matchedSchools = namedSchools.length > 0 ? namedSchools : matchedSchoolsRaw;
+    const matchedSchools = await resolveTenantMonitoredSchools(tenant.name || "", schoolCodes);
 
     const schoolIds = matchedSchools.map((s: any) => s.id);
     const tenantNameDisplay = matchedSchools.map((s: any) => s.name).filter(Boolean).join(", ") || tenant.name;
@@ -323,22 +249,41 @@ export async function getJournalLogsData(tenantSlug: string): Promise<{
   }
 }
 
+async function getConnectedSchoolIdSet(tenant: any): Promise<Set<string>> {
+  const schoolCodes = await getTenantSchoolCodes(supabaseAdmin, tenant);
+  const matched = await resolveTenantMonitoredSchools(tenant.name || "", schoolCodes);
+  return new Set(matched.map((s: any) => String(s.id)));
+}
+
 export async function getJournalEditOptionsAction(
   tenantSlug: string,
   schoolId?: string
 ): Promise<JournalEditOptions> {
   try {
+    const access = await requireTenantAccessBySlug(tenantSlug, PERMISSIONS.monitoringJournals);
+    if (!access.ok) {
+      return { classes: [], subjects: [], teachers: [] };
+    }
+
+    const allowedIds = Array.from(await getConnectedSchoolIdSet(access.data.tenant));
+    if (allowedIds.length === 0) {
+      return { classes: [], subjects: [], teachers: [] };
+    }
+    if (schoolId && !allowedIds.includes(String(schoolId))) {
+      return { classes: [], subjects: [], teachers: [] };
+    }
+    const targetSchoolIds = schoolId ? [String(schoolId)] : allowedIds;
+
     const [classesRes, subjectsRes, teachersRes] = await Promise.all([
-      schoolId
-        ? jurnalMengajarSupabaseAdmin.from("classes").select("id, name").eq("school_id", schoolId)
-        : jurnalMengajarSupabaseAdmin.from("classes").select("id, name").limit(100),
+      jurnalMengajarSupabaseAdmin
+        .from("classes")
+        .select("id, name")
+        .in("school_id", targetSchoolIds),
       jurnalMengajarSupabaseAdmin.from("subjects").select("id, name").limit(100),
-      schoolId
-        ? jurnalMengajarSupabaseAdmin
-            .from("users")
-            .select("id, full_name")
-            .eq("school_id", schoolId)
-        : jurnalMengajarSupabaseAdmin.from("users").select("id, full_name").limit(100)
+      jurnalMengajarSupabaseAdmin
+        .from("users")
+        .select("id, full_name")
+        .in("school_id", targetSchoolIds)
     ]);
 
     return {
@@ -383,6 +328,16 @@ export async function updateJournalAction(
 
     if (!canManage) {
       return { error: "Akses ditolak: Hanya Admin Sekolah (Admin/Owner) yang dapat mengubah data atau status jurnal." };
+    }
+
+    const allowedSchools = await getConnectedSchoolIdSet(tenant);
+    const { data: targetJournal } = await jurnalMengajarSupabaseAdmin
+      .from("journals")
+      .select("id, school_id")
+      .eq("id", journalId)
+      .maybeSingle();
+    if (!targetJournal || !allowedSchools.has(String(targetJournal.school_id))) {
+      return { error: "Akses ditolak: jurnal tidak terdaftar di sekolah tenant ini." };
     }
 
     const statusDb =
@@ -462,6 +417,16 @@ export async function deleteJournalAction(
 
     if (!canManage) {
       return { error: "Akses ditolak: Hanya Admin Sekolah (Admin/Owner) yang dapat menghapus data jurnal." };
+    }
+
+    const allowedSchools = await getConnectedSchoolIdSet(tenant);
+    const { data: targetJournal } = await jurnalMengajarSupabaseAdmin
+      .from("journals")
+      .select("id, school_id")
+      .eq("id", journalId)
+      .maybeSingle();
+    if (!targetJournal || !allowedSchools.has(String(targetJournal.school_id))) {
+      return { error: "Akses ditolak: jurnal tidak terdaftar di sekolah tenant ini." };
     }
 
     const { error: delErr } = await jurnalMengajarSupabaseAdmin

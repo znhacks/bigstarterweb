@@ -165,17 +165,20 @@ export function getClientIp(req: Request | Headers | { get(name: string): string
   };
 
   const cfConnectingIp = getHeader("cf-connecting-ip");
-  if (cfConnectingIp) return cfConnectingIp.trim();
+  if (cfConnectingIp) return cfConnectingIp.split(",").pop()?.trim() || "127.0.0.1";
 
   const vercelForwardedFor = getHeader("x-vercel-forwarded-for");
   if (vercelForwardedFor) return vercelForwardedFor.split(",")[0].trim();
 
   const realIp = getHeader("x-real-ip");
-  if (realIp) return realIp.trim();
+  if (realIp) return realIp.split(",").pop()?.trim() || "127.0.0.1";
 
   const forwarded = getHeader("x-forwarded-for");
   if (forwarded) {
-    return forwarded.split(",")[0].trim();
+    // Entri terakhir adalah hop yang paling dekat dengan proxy tepercaya;
+    // entri paling kiri dapat dipalsukan oleh klien.
+    const hops = forwarded.split(",").map((h) => h.trim()).filter(Boolean);
+    if (hops.length > 0) return hops[hops.length - 1];
   }
 
   return "127.0.0.1";

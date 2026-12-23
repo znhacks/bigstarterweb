@@ -4,14 +4,23 @@ import { NextResponse } from "next/server";
 import { ensureProfile } from "@/lib/auth";
 import { profileRepository } from "@/supabase/repositories/profiles";
 
+function getSafeNextPath(raw: string | null, origin: string): string {
+  if (!raw) return "/";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/";
+  if (raw.includes("\\") || /[\r\n]/.test(raw)) return "/";
+  try {
+    const parsed = new URL(raw, origin);
+    if (parsed.origin !== origin) return "/";
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return "/";
+  }
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  let next = searchParams.get("next") ?? "/";
-
-  if (next.startsWith("http://") || next.startsWith("https://") || next.startsWith("//")) {
-    next = "/";
-  }
+  const next = getSafeNextPath(searchParams.get("next"), origin);
 
   if (code) {
     const cookieStore = await cookies();

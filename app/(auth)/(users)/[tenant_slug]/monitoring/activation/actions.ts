@@ -7,6 +7,7 @@ import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
 import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
 import { PERMISSIONS, hasPermission } from "@/modules/rbac/shared";
 import { recordAuditLog } from "@/lib/audit";
+import { tenantHasExactSchoolCode } from "@/lib/authz";
 import crypto from "crypto";
 
 export type CodeTier = "free" | "pro" | "ultra";
@@ -31,8 +32,8 @@ async function verifyActivationPermission(
     return { user: null, tenant: null, authority: null, error: "Tidak terautentikasi." };
   }
 
-  const { data: tenant } = await (await tenantRepository(supabase))
-    .query()
+  const { data: tenant } = await supabaseAdmin
+    .from("tenants")
     .select("id, name, school_code")
     .eq("slug", tenantSlug)
     .maybeSingle();
@@ -171,17 +172,11 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
 }> {
   try {
     const supabase = await createClient();
-    const dbClient = supabaseAdmin || supabase;
-
-    const { data: tenant } = await (await tenantRepository(dbClient))
-      .query()
-      .select("id, name, school_code")
-      .eq("slug", tenantSlug)
-      .single();
-
-    if (!tenant) {
+    const { tenant, error: authError } = await verifyActivationPermission(supabase, tenantSlug);
+    if (authError || !tenant) {
       return { codes: [], tenantName: "", tenantId: "", rawSchoolCode: "", hasPro: false, tenantTier: "free" };
     }
+    const dbClient = supabaseAdmin;
 
     const { data: subscription } = await dbClient
       .from("subscriptions")
@@ -203,15 +198,6 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
 
     let allCodes = tenant.school_code ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean) : [];
     const codesList = allCodes;
-
-    // Auto-downgrade in schools table if subscription is expired
-    if (!hasPaidPlan && codesList.length > 0) {
-      await dbClient
-        .from("schools")
-        .update({ subscription_plan: "free", max_teachers: 30 })
-        .in("code", codesList)
-        .neq("subscription_plan", "free");
-    }
 
     // Fetch statuses and plan info from schools table
     let codes: { code: string; status: boolean; isPro: boolean; tier: CodeTier; isUsed: boolean; schoolName: string | null }[] = [];
@@ -268,17 +254,15 @@ export async function getJurnalActivationCodeData(tenantSlug: string): Promise<{
 export async function toggleJurnalActivationCode(tenantSlug: string, codeToToggle: string, isActive: boolean): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient();
-    const dbClient = supabaseAdmin || supabase;
-    
-    // Verifikasi tenant
-    const { data: tenant } = await (await tenantRepository(dbClient))
-      .query()
-      .select("id, school_code")
-      .eq("slug", tenantSlug)
-      .single();
+    const { tenant, error: authError } = await verifyActivationPermission(supabase, tenantSlug);
+    if (authError || !tenant) {
+      return { success: false, error: authError || "Izin ditolak." };
+    }
+    const dbClient = supabaseAdmin;
 
-    if (!tenant) return { success: false, error: "Tenant not found." };
-    if (!tenant.school_code?.includes(codeToToggle)) return { success: false, error: "Invalid code." };
+    if (!tenantHasExactSchoolCode(tenant, codeToToggle)) {
+      return { success: false, error: "Invalid code." };
+    }
 
     const newStatus = isActive ? "active" : "inactive";
     const updatePayload: any = { status: newStatus };
@@ -318,11 +302,7 @@ export async function updateCodeTierAction(
     }
     const dbClient = supabaseAdmin || supabase;
 
-    const tenantCodes = tenant.school_code
-      ? tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean)
-      : [];
-
-    if (!tenantCodes.includes(codeToUpdate)) {
+    if (!tenantHasExactSchoolCode(tenant, codeToUpdate)) {
       return { success: false, error: "Kode tidak valid untuk sekolah ini." };
     }
 
@@ -413,7 +393,10 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
     if (authError || !tenant) {
       return { success: false, error: authError || "Izin ditolak." };
     }
-    const dbClient = supabaseAdmin || supabase;
+    if (!tenantHasExactSchoolCode(tenant, codeToDelete)) {
+      return { success: false, error: "Kode tidak valid untuk sekolah ini." };
+    }
+    const dbClient = supabaseAdmin;
 
     // 2. Putuskan hubungan di database Jurnal Mengajarku (kosongkan kodenya, JANGAN hapus sekolahnya!)
     const { data: allSchools } = await dbClient
@@ -450,8 +433,53 @@ export async function deleteJurnalActivationCode(tenantSlug: string, codeToDelet
   }
 }
 
+async function authorizeSchoolCode(
+  code: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Tidak terautentikasi." };
+
+  const { data: profile } = await supabaseAdmin
+    .from("profiles")
+    .select("is_superadmin")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profile?.is_superadmin === true || user.app_metadata?.role === "superadmin") {
+    return { ok: true };
+  }
+
+  const { data: mems } = await supabaseAdmin
+    .from("memberships")
+    .select("tenant_id")
+    .eq("user_id", user.id);
+  const tenantIds = (mems || []).map((m: any) => m.tenant_id).filter(Boolean);
+  if (tenantIds.length === 0) return { ok: false, error: "Akses ditolak." };
+
+  const { data: tenants } = await supabaseAdmin
+    .from("tenants")
+    .select("id, school_code")
+    .in("id", tenantIds);
+
+  for (const tenant of tenants || []) {
+    if (!tenantHasExactSchoolCode(tenant, code)) continue;
+    const authority = await resolveTenantAuthorityFull(supabase, user.id, tenant.id);
+    if (hasPermission(authority.permissions, PERMISSIONS.monitoringActivation)) {
+      return { ok: true };
+    }
+  }
+  return { ok: false, error: "Akses ditolak: Anda tidak memiliki izin untuk mengelola kode aktivasi sekolah." };
+}
+
 export async function getSchoolDataAction(code: string) {
   try {
+    const authz = await authorizeSchoolCode(code);
+    if (!authz.ok) {
+      return { success: false, error: authz.error };
+    }
+
     const { data: allSchools, error } = await supabaseAdmin
       .from("schools")
       .select("id, name, address, phone, max_teachers, code");
@@ -461,7 +489,7 @@ export async function getSchoolDataAction(code: string) {
       return { success: false, error: "Gagal memuat data sekolah." };
     }
 
-    const cLower = code.trim().toLowerCase();
+    const cLower = (code || "").trim().toLowerCase();
     const matches = (allSchools || []).filter((s: any) => {
       const sCodes = (s.code || "").split(",").map((c: string) => c.trim().toLowerCase()).filter(Boolean);
       return sCodes.includes(cLower) || (s.code && s.code.toLowerCase() === cLower);
@@ -472,17 +500,23 @@ export async function getSchoolDataAction(code: string) {
     return { success: true, data: target || null };
   } catch (error: any) {
     console.error("Exception fetching school data:", error);
-    return { success: false, error: error.message || "Terjadi kesalahan sistem." };
+    return { success: false, error: "Terjadi kesalahan sistem." };
   }
 }
 
 export async function updateSchoolDataAction(code: string, payload: { name: string; address: string; phone: string; max_teachers: number }) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return { success: false, error: "Tidak terautentikasi." };
+    const authz = await authorizeSchoolCode(code);
+    if (!authz.ok) {
+      return { success: false, error: authz.error };
     }
+
+    const safePayload = {
+      name: typeof payload?.name === "string" ? payload.name.trim().slice(0, 200) : "",
+      address: typeof payload?.address === "string" ? payload.address.trim().slice(0, 500) : "",
+      phone: typeof payload?.phone === "string" ? payload.phone.trim().slice(0, 50) : "",
+      max_teachers: Number.isFinite(payload?.max_teachers) ? Math.max(0, Math.floor(payload.max_teachers)) : 0
+    };
 
     const { data: allSchools } = await supabaseAdmin
       .from("schools")
@@ -499,7 +533,7 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
     const plan = (school?.subscription_plan || "free").toLowerCase();
     const maxLimit = plan === "ultra" ? 150 : plan === "pro" ? 50 : 30;
 
-    if (payload.max_teachers > maxLimit) {
+    if (safePayload.max_teachers > maxLimit) {
       return { 
         success: false, 
         error: `Maksimal ${maxLimit} guru untuk paket ${plan.toUpperCase()}. Silakan upgrade ke paket berbayar untuk menambah kuota.` 
@@ -509,7 +543,7 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
     if (school) {
       const { error } = await supabaseAdmin
         .from("schools")
-        .update(payload)
+        .update(safePayload)
         .eq("id", school.id);
 
       if (error) {
@@ -519,8 +553,8 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
     } else {
       const { error } = await supabaseAdmin
         .from("schools")
-        .update(payload)
-        .eq("code", code);
+        .update(safePayload)
+        .eq("code", code.trim());
 
       if (error) {
         console.error("Error updating school data:", error);
@@ -531,7 +565,7 @@ export async function updateSchoolDataAction(code: string, payload: { name: stri
     return { success: true };
   } catch (error: any) {
     console.error("Exception updating school data:", error);
-    return { success: false, error: error.message || "Terjadi kesalahan sistem." };
+    return { success: false, error: "Terjadi kesalahan sistem." };
   }
 }
 

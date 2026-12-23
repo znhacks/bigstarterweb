@@ -111,16 +111,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
     }
 
     const tenantId = paymentOrder?.tenant_id || rawTenantId;
-    const planId = paymentOrder?.plan_id || rawPlanId;
-    const interval = paymentOrder?.interval || rawInterval;
-    const couponCode = paymentOrder?.coupon_code || rawCouponCode;
-
-    if (!paymentOrder && tenantId && planId) {
-      const { data: pending } = await (
-        await paymentOrderRepository(supabaseAdmin)
-      ).findPendingByContext(providerName, tenantId, planId);
-      if (pending) paymentOrder = pending;
-    }
+    const planId = paymentOrder ? paymentOrder.plan_id : rawPlanId;
+    const interval = paymentOrder ? paymentOrder.interval : rawInterval;
+    const couponCode = paymentOrder ? paymentOrder.coupon_code : rawCouponCode;
 
     if (!tenantId) {
       return NextResponse.json(
@@ -138,7 +131,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
       : "tenant_id";
     const billId: string = billOwner ? ownerFilter(billOwner).value : tenantId;
 
-    const normalizedStatus = status.toLowerCase().trim();
+    const normalizedStatus = String(status || "").toLowerCase().trim();
     let finalPlanId = planId;
 
     const subscriptionRepo = await subscriptionRepository(supabaseAdmin);
@@ -158,6 +151,31 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
     }
 
     if (eventType === "subscription.created" || eventType === "subscription.updated") {
+      const allowedSubscriptionStatuses = new Set([
+        "active",
+        "trialing",
+        "past_due",
+        "paused",
+        "canceled",
+        "expired",
+        "incomplete",
+        "incomplete_expired",
+        "unpaid",
+        "on_hold",
+        "pending",
+        "approval_pending"
+      ]);
+      if (!allowedSubscriptionStatuses.has(normalizedStatus)) {
+        console.warn(
+          `[webhook] subscription event ditolak: status provider tidak dikenal (${normalizedStatus})`
+        );
+        return NextResponse.json({
+          received: true,
+          ignored: true,
+          reason: "Status langganan tidak dikenal."
+        });
+      }
+
       if (normalizedStatus === "approval_pending" || normalizedStatus === "pending") {
         console.log(
           `[Webhook Ignored] Status masih pending (${normalizedStatus}) untuk tenant: ${tenantId}`
@@ -169,6 +187,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
         });
       }
 
+      if (!finalPlanId) {
+        return NextResponse.json({
+          received: true,
+          ignored: true,
+          reason: "Paket langganan tidak ditemukan."
+        });
+      }
+
       const { data: existingSub } = await subscriptionRepo.query()
         .select("id")
         .eq(billCol, billId)
@@ -176,7 +202,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
 
       const subPayload = {
         [billCol]: billId,
-        plan_id: finalPlanId || null,
+        plan_id: finalPlanId,
         status: normalizedStatus,
         starts_at: startsAt || new Date().toISOString(),
         ends_at: endsAt || null,
@@ -212,8 +238,71 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
         throw new Error(`Database Delete Subscription Failed: ${deleteError.message}`);
       }
     } else if (eventType === "payment.succeeded") {
-      const grossAmount = amount || 0;
-      const activeCurrency = currency || "IDR";
+      const paidStatuses = new Set([
+        "paid",
+        "captured",
+        "completed",
+        "settlement",
+        "success",
+        "succeeded",
+        "active"
+      ]);
+      if (!paidStatuses.has(normalizedStatus)) {
+        console.warn(
+          `[webhook] payment.succeeded ditolak: status provider tidak valid (${normalizedStatus})`
+        );
+        return NextResponse.json({
+          received: true,
+          ignored: true,
+          reason: "Status pembayaran belum lunas."
+        });
+      }
+
+      if (!paymentOrder) {
+        console.warn(
+          `[webhook] payment.succeeded tanpa payment_order untuk order ${orderId || "-"}`
+        );
+        return NextResponse.json({
+          received: true,
+          ignored: true,
+          reason: "Order pembayaran tidak ditemukan."
+        });
+      }
+
+      const grossAmount = Number(amount);
+      const activeCurrency = String(currency || "IDR").toUpperCase();
+      if (!Number.isFinite(grossAmount) || grossAmount <= 0) {
+        return NextResponse.json({ error: "Nominal pembayaran tidak valid." }, { status: 400 });
+      }
+
+      const expectedAmount = Number(paymentOrder.amount_in_idr ?? paymentOrder.amount);
+      const expectedCurrency = String(paymentOrder.charge_currency || "IDR").toUpperCase();
+      let amountMatches = false;
+
+      if (Number.isFinite(expectedAmount) && expectedAmount > 0) {
+        if (activeCurrency === expectedCurrency) {
+          const tolerance = expectedCurrency === "IDR" ? 1 : 0.01;
+          amountMatches = Math.abs(grossAmount - expectedAmount) <= tolerance;
+        } else if (expectedCurrency === "IDR") {
+          try {
+            const conv = await convertToIdr(grossAmount, activeCurrency);
+            const tolerance = Math.max(1, expectedAmount * 0.02);
+            amountMatches = Math.abs(conv.amountInIdr - expectedAmount) <= tolerance;
+          } catch {
+            amountMatches = false;
+          }
+        }
+      }
+
+      if (!amountMatches) {
+        console.warn(
+          `[webhook] Nominal/currency tidak cocok untuk order ${paymentOrder.id}: expected ${expectedAmount} ${expectedCurrency}, received ${grossAmount} ${activeCurrency}`
+        );
+        return NextResponse.json(
+          { error: "Nominal atau mata uang pembayaran tidak sesuai." },
+          { status: 400 }
+        );
+      }
 
       const calculatedFee =
         feeAmount !== undefined
@@ -412,7 +501,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
 
     return NextResponse.json({ received: true });
   } catch (error: any) {
-    console.error(`Webhook Error [${providerName}]:`, error.message || error);
-    return NextResponse.json({ error: error.message || "Webhook Handler Error" }, { status: 500 });
+    console.error(`Webhook Error [${providerName}]:`, error?.message || error);
+    return NextResponse.json({ error: "Webhook Handler Error" }, { status: 500 });
   }
 }

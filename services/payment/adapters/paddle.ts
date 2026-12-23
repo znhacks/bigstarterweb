@@ -192,24 +192,9 @@ export class PaddleAdapter implements PaymentProvider {
     // Konversi Unix timestamp (detik dari Paddle) ke milidetik
     const tsMs = Number(ts) * 1000;
 
-    // --- BYPASS REPLAY DEFENSE UNTUK LOCALHOST ATAU SANDBOX (testing) ---
-    const isDevelopment = process.env.NODE_ENV !== "production";
-    const isSandbox = this.mode !== "live";
-
-    if (!isDevelopment && !isSandbox) {
-      // Proteksi Replay Attack hanya aktif ketat di server produksi (Live Mode)
-      if (!Number.isFinite(tsMs) || Math.abs(Date.now() - tsMs) > 5 * 60 * 1000) {
-        const diffMinutes = Math.abs(Date.now() - tsMs) / (60 * 1000);
-        throw new Error(
-          `Paddle webhook stale (replay ditolak). Selisih waktu jam server Anda dengan Paddle: ${diffMinutes.toFixed(2)} menit.`
-        );
-      }
-    } else {
-      const diffMinutes = Math.abs(Date.now() - tsMs) / (60 * 1000);
-      console.warn(
-        `[paddle] Webhook stale check bypassed (isDevelopment: ${isDevelopment}, isSandbox: ${isSandbox}). ` +
-          `Selisih waktu saat ini: ${diffMinutes.toFixed(2)} menit.`
-      );
+    // Tolak webhook kedaluwarsa/replay di semua mode.
+    if (!Number.isFinite(tsMs) || Math.abs(Date.now() - tsMs) > 5 * 60 * 1000) {
+      throw new Error("Paddle webhook stale (replay ditolak).");
     }
 
     // Hitung ulang HMAC menggunakan secret yang telah dibersihkan
@@ -223,26 +208,13 @@ export class PaddleAdapter implements PaymentProvider {
       crypto.timingSafeEqual(sigBuf, expBuf);
 
     if (!ok) {
-      console.error("[paddle] Sig verify FAILED:", {
+      console.error("[paddle] Sig verify FAILED", {
         mode: this.mode,
-        secretLength: secret.length,
-        secretPrefix: secret.length > 6 ? secret.substring(0, 6) + "..." : "(too short)",
         tsLength: ts.length,
         bodyLength: rawBody.length,
-        expectedH1Prefix: expected.substring(0, 16) + "...",
-        receivedH1Prefix: h1.substring(0, 16) + "...",
-        h1Length: h1.length,
-        expectedLength: expected.length,
         lengthsMatch: h1.length === expected.length
       });
-      // Di sandbox/dev, log hex lengkap utk perbandingan manual.
-      if (isDevelopment || isSandbox) {
-        console.warn("[paddle] DEV/SANDBOX  -  expected:", expected);
-        console.warn("[paddle] DEV/SANDBOX  -  received:", h1);
-      }
-      throw new Error(
-        "Invalid Paddle signature. Pastikan PADDLE_WEBHOOK_SECRET benar (Paddle Dashboard → Developer Tools → Notifications → Preview, BUKAN API key). Sandbox & live punya secret berbeda."
-      );
+      throw new Error("Invalid Paddle signature.");
     }
 
     const payload = JSON.parse(rawBody);

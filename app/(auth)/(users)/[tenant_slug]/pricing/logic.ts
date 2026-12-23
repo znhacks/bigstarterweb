@@ -784,9 +784,17 @@ export function useOrganizationBilling(initialProviders?: string[]) {
     setCouponError(null);
 
     try {
+      const {
+        data: { session }
+      } = await supabase.auth.getSession();
+      if (!session) throw new Error("Silakan masuk terlebih dahulu");
+
       const response = await fetch("/api/billing/validate-coupon", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`
+        },
         body: JSON.stringify({
           code: couponCodeInput,
           tenantId: activeOrgId

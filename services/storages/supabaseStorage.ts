@@ -24,12 +24,12 @@ export class SupabaseStorageService implements IStorageService {
     const client = this.getClient();
 
     try {
-      // Pastikan bucket ada dan bersifat publik
+      // Pastikan bucket ada tanpa memaksa akses publik
       const { data: buckets } = await client.storage.listBuckets();
       const bucketExists = buckets?.some((b) => b.name === bucket);
       if (!bucketExists) {
         await client.storage.createBucket(bucket, {
-          public: true,
+          public: false,
           fileSizeLimit: 5242880 // 5MB limit
         });
       }
@@ -39,7 +39,7 @@ export class SupabaseStorageService implements IStorageService {
 
     const { error } = await client.storage
       .from(bucket)
-      .upload(finalPath, fileBuffer, { contentType, upsert: true });
+      .upload(finalPath, fileBuffer, { contentType, upsert: false });
 
     if (error) throw error;
 

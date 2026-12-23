@@ -4,7 +4,8 @@ import { paymentOrderRepository } from "@/supabase/repositories/payment-orders";
 import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 import { planRepository } from "@/supabase/repositories/plans";
 import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
-import { isTenantMember } from "@/lib/billing/tenant-auth";
+import { canManageBilling } from "@/lib/billing/tenant-auth";
+import { extractBearerToken } from "@/lib/security/secret";
 
 function computeEndsAt(interval?: string, provided?: string): string {
   if (provided) return provided;
@@ -31,12 +32,11 @@ async function redeemCouponIfPresent(
 
 export async function POST(req: Request) {
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
+    const token = extractBearerToken(req.headers.get("Authorization"));
+    if (!token) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const token = authHeader.replace("Bearer ", "");
     const {
       data: { user },
       error: authError
@@ -52,9 +52,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "tenantId wajib disertakan" }, { status: 400 });
     }
 
-    const isMember = await isTenantMember(supabaseAdmin, user.id, tenantId);
-    if (!isMember) {
-      return NextResponse.json({ error: "Forbidden: bukan anggota tenant" }, { status: 403 });
+    const allowed = await canManageBilling(supabaseAdmin, user.id, tenantId);
+    if (!allowed) {
+      return NextResponse.json({ error: "Forbidden: tidak memiliki izin billing" }, { status: 403 });
     }
 
     const orderRepo = await paymentOrderRepository(supabaseAdmin);
@@ -78,6 +78,7 @@ export async function POST(req: Request) {
 
       let isPaid = false;
       let finalGrossAmount = order.amount || 0;
+      let providerCurrency = String(order.charge_currency || "IDR").toUpperCase();
 
       // 1. Cek status ke Midtrans jika provider = midtrans
       if (order.provider === "midtrans") {
@@ -107,6 +108,7 @@ export async function POST(req: Request) {
             ) {
               isPaid = true;
               if (data.gross_amount) finalGrossAmount = parseFloat(data.gross_amount);
+              if (data.currency) providerCurrency = String(data.currency).toUpperCase();
             }
           }
         } catch (mErr) {
@@ -132,6 +134,7 @@ export async function POST(req: Request) {
             if (data.status === "PAID" || data.status === "SETTLED") {
               isPaid = true;
               if (data.amount) finalGrossAmount = data.amount;
+              if (data.currency) providerCurrency = String(data.currency).toUpperCase();
             }
           }
         } catch (xErr) {
@@ -139,8 +142,22 @@ export async function POST(req: Request) {
         }
       }
 
-      // 3. Bila terkonfirmasi bayar, mutasikan database
+      // 3. Bila terkonfirmasi bayar, verifikasi nominal & mata uang lalu mutasikan database
       if (isPaid) {
+        const expectedAmount = Number(order.amount || 0);
+        const expectedCurrency = String(order.charge_currency || "IDR").toUpperCase();
+        const paidAmount = Number(finalGrossAmount);
+        if (
+          !Number.isFinite(paidAmount) ||
+          providerCurrency !== expectedCurrency ||
+          Math.abs(paidAmount - expectedAmount) > 0.01
+        ) {
+          console.warn(
+            `[sync-pending] Nominal/mata uang tidak cocok untuk order ${order.id}; transaksi diabaikan.`
+          );
+          continue;
+        }
+
         await orderRepo.markStatus(order.id, "paid", {
           paid_at: new Date().toISOString()
         });
@@ -244,6 +261,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, updatedCount });
   } catch (error: any) {
     console.error("[sync-pending] Error:", error);
-    return NextResponse.json({ error: error?.message || "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { runAuditAnalyzer } from "@/scripts/audit-analyzer";
+import { timingSafeEqualString, extractBearerToken } from "@/lib/security/secret";
 
 /**
  * Scheduled Cron Endpoint untuk Audit Analyzer
@@ -9,9 +10,10 @@ export async function GET(request: NextRequest) {
   try {
     const authHeader = request.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
+    const token = extractBearerToken(authHeader);
 
-    // Verifikasi cron secret jika diset di environment
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+    // Fail-closed: secret wajib diset dan harus cocok.
+    if (!cronSecret || !timingSafeEqualString(token, cronSecret)) {
       return NextResponse.json(
         { success: false, error: "Unauthorized cron execution" },
         { status: 401 }
@@ -19,7 +21,8 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const windowMinutes = parseInt(searchParams.get("window") || "60", 10);
+    const rawWindow = parseInt(searchParams.get("window") || "60", 10);
+    const windowMinutes = Number.isFinite(rawWindow) ? Math.min(Math.max(rawWindow, 1), 24 * 60) : 60;
 
     const result = await runAuditAnalyzer({ windowMinutes });
 
@@ -30,7 +33,7 @@ export async function GET(request: NextRequest) {
   } catch (error: any) {
     console.error("[Cron AuditAnalyzer] Failed:", error);
     return NextResponse.json(
-      { success: false, error: error?.message || "Internal server error" },
+      { success: false, error: "Internal server error" },
       { status: 500 }
     );
   }

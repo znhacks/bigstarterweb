@@ -6,9 +6,11 @@ import { createServerClient } from "@supabase/ssr";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { profileRepository } from "@/supabase/repositories/profiles";
 import { getLocale } from "next-intl/server";
+import { requireSuperadmin } from "@/lib/auth";
 import { User } from "./view";
 
 export async function getSuperadminUsers(): Promise<User[]> {
+  await requireSuperadmin();
   const cookieStore = await cookies();
   const locale = await getLocale();
 

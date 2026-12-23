@@ -11,6 +11,8 @@ import { tenantRepository } from "@/supabase/repositories/tenants";
 import { membershipRepository } from "@/supabase/repositories/memberships";
 import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
 import { generateUniqueTenantCode } from "@/lib/tenant";
+import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
+import { PERMISSIONS, hasPermission } from "@/modules/rbac/shared";
 import { z } from "zod";
 
 const createTenantInputSchema = z.object({
@@ -66,14 +68,13 @@ export async function createTenant(formData: FormData) {
       return { error: validated.error.issues[0]?.message || "Input form tidak valid." };
     }
 
-    const { name, plan: requestedPlan, school_code: schoolCode, school_ids: schoolIdsRaw } = validated.data;
+    const { name } = validated.data;
 
+    // Plan tidak boleh ditentukan oleh klien: semua tenant baru memakai model shared & paket free.
     const config = bigstarterConfig.database.multiTenancy;
-    let finalModel: "SHARED" | "ISOLATED" = requestedPlan === "ENTERPRISE" ? "ISOLATED" : "SHARED";
+    let finalModel: "SHARED" | "ISOLATED" = config.forceModelGlobally || "SHARED";
 
-    if (config.forceModelGlobally) {
-      finalModel = config.forceModelGlobally;
-    } else {
+    if (!config.forceModelGlobally) {
       if (finalModel === "SHARED" && !config.allowModel1Shared) {
         return { error: "Registrasi Model 1 (Shared) sedang dinonaktifkan." };
       }
@@ -118,21 +119,9 @@ export async function createTenant(formData: FormData) {
       slug = `${slug}-${suffix}`;
     }
 
-    let schoolList: string[] = [];
-    if (schoolIdsRaw) {
-      try {
-        schoolList = JSON.parse(schoolIdsRaw);
-      } catch {
-        schoolList = schoolCode ? schoolCode.split(",") : [];
-      }
-    } else if (schoolCode) {
-      schoolList = schoolCode.split(",");
-    }
-
-    const finalSchoolCode =
-      schoolCode && schoolCode.trim().length > 0
-        ? schoolCode.trim()
-        : await generateUniqueTenantCode(requestedPlan || "FREE", supabaseAdmin);
+    // Kode sekolah selalu dibuat server-side agar tidak bisa membajak kode sekolah lain.
+    const finalSchoolCode = await generateUniqueTenantCode("FREE", supabaseAdmin);
+    const schoolList = finalSchoolCode ? [finalSchoolCode] : [];
 
     const { data: newTenant, error: tenantError } = await tenantsRepo
       .insert({
@@ -145,12 +134,13 @@ export async function createTenant(formData: FormData) {
       .single();
 
     if (tenantError || !newTenant) {
-      return { error: tenantError?.message || "Gagal mendaftarkan sekolah baru." };
+      console.error("createTenant: gagal insert tenant:", tenantError);
+      return { error: "Gagal mendaftarkan sekolah baru." };
     }
 
     // Sync to tenant_schools junction table
     if (schoolList.length > 0) {
-      await syncTenantSchools(newTenant.id, schoolList);
+      await syncTenantSchoolsInternal(newTenant.id, schoolList, supabaseAdmin);
     }
 
     // Pastikan kode sekolah terdaftar di tabel schools agar aplikasi mobile guru langsung terhubung
@@ -161,7 +151,7 @@ export async function createTenant(formData: FormData) {
           {
             name: name.trim(),
             code: finalSchoolCode,
-            subscription_plan: (requestedPlan || "free").toLowerCase(),
+            subscription_plan: "free",
             status: "active",
             max_teachers: 30
           },
@@ -179,7 +169,8 @@ export async function createTenant(formData: FormData) {
     });
 
     if (membershipError) {
-      return { error: membershipError.message || "Gagal membuat akses membership." };
+      console.error("createTenant: gagal insert membership:", membershipError);
+      return { error: "Gagal membuat akses membership." };
     }
 
     // Buat langganan trial 1 tahun otomatis tepat setelah tenant dibuat
@@ -188,21 +179,10 @@ export async function createTenant(formData: FormData) {
       const endsAt = new Date(now);
       endsAt.setFullYear(endsAt.getFullYear() + 1);
 
-      // Cek apakah plan_id ada di database plans (jika tidak, isi null agar tidak kena foreign key error)
-      let finalPlanId: string | null = null;
-      if (requestedPlan) {
-        const { data: validPlan } = await supabaseAdmin
-          .from("plans")
-          .select("id")
-          .eq("id", requestedPlan)
-          .maybeSingle();
-        if (validPlan) finalPlanId = validPlan.id;
-      }
-
       const { error: subInsertErr } = await supabaseAdmin.from("subscriptions").insert({
         tenant_id: newTenant.id,
         user_id: user.id,
-        plan_id: finalPlanId,
+        plan_id: null,
         status: "trialing",
         provider: "trial",
         starts_at: now.toISOString(),
@@ -223,8 +203,9 @@ export async function createTenant(formData: FormData) {
       });
 
       if (rpcError) {
+        console.error("createTenant: gagal menyiapkan schema tenant:", rpcError);
         return {
-          error: `Tenant terdaftar, namun gagal menyiapkan ruang penyimpanan data: ${rpcError.message}`
+          error: "Tenant terdaftar, namun gagal menyiapkan ruang penyimpanan data. Silakan hubungi dukungan."
         };
       }
     }
@@ -242,7 +223,7 @@ export async function createTenant(formData: FormData) {
   } catch (error: any) {
     console.error("Error pada server action createTenant:", error);
     return {
-      error: error?.message || "Terjadi kesalahan internal pada server saat memproses data."
+      error: "Terjadi kesalahan internal pada server saat memproses data."
     };
   }
 }
@@ -257,23 +238,20 @@ export async function setupRegistrationTenant(params: {
   inviteCode?: string;
   schoolCode?: string;
 }) {
-  let { userId, regType, orgName, inviteCode, schoolCode } = params;
+  const { regType, orgName, inviteCode } = params;
 
-  if (!userId) {
-    const defaultSupabase = await createServerClient();
-    const {
-      data: { user }
-    } = await defaultSupabase.auth.getUser();
-    if (user) {
-      userId = user.id;
-    }
-  }
+  const defaultSupabase = await createServerClient();
+  const {
+    data: { user },
+    error: authError
+  } = await defaultSupabase.auth.getUser();
 
-  const isPrecheck = userId === "precheck";
-
-  if (!userId && !isPrecheck) {
+  if (authError || !user) {
     return { error: "Pengguna tidak terautentikasi." };
   }
+
+  const userId = user.id;
+  const sessionEmail = (user.email || "").trim().toLowerCase();
 
   try {
     const cookieStore = await cookies();
@@ -312,10 +290,7 @@ export async function setupRegistrationTenant(params: {
         slug = `${slug}-${suffix}`;
       }
 
-      const finalSchoolCode =
-        schoolCode && schoolCode.trim().length > 0
-          ? schoolCode.trim()
-          : await generateUniqueTenantCode("FREE", supabaseAdmin);
+      const finalSchoolCode = await generateUniqueTenantCode("FREE", supabaseAdmin);
 
       const { data: newTenant, error: tenantError } = await tenantsRepo
         .insert({
@@ -328,7 +303,8 @@ export async function setupRegistrationTenant(params: {
         .single();
 
       if (tenantError || !newTenant) {
-        return { error: tenantError?.message || "Gagal membuat sekolah baru." };
+        console.error("setupRegistrationTenant: gagal insert tenant:", tenantError);
+        return { error: "Gagal membuat sekolah baru." };
       }
 
       // Pastikan kode sekolah terdaftar di tabel schools agar aplikasi mobile guru langsung terhubung
@@ -359,7 +335,8 @@ export async function setupRegistrationTenant(params: {
       });
 
       if (membershipError) {
-        return { error: membershipError.message || "Gagal membuat keanggotaan." };
+        console.error("setupRegistrationTenant: gagal insert membership:", membershipError);
+        return { error: "Gagal membuat keanggotaan." };
       }
 
       cookieStore.set("active_tenant_id", newTenant.id, {
@@ -411,7 +388,7 @@ export async function setupRegistrationTenant(params: {
 
       return { success: true, tenantSlug: newTenant.slug, tenantId: newTenant.id };
     } else {
-      // JOIN OPTION
+      // JOIN OPTION: hanya menerima signed invite token (HMAC) yang terikat ke email undangan.
       const code = (inviteCode || "").trim();
       if (!code) {
         return { error: "Silakan masukkan kode atau token sekolah." };
@@ -425,100 +402,50 @@ export async function setupRegistrationTenant(params: {
       let targetRoleId: string | null = null;
       let invitationIdToDelete: string | null = null;
 
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code);
-
-      // 1. Cek apakah ini signed invite token (HMAC)
       const tokenPayload = verifyInviteToken(code);
-      if (tokenPayload) {
-        const { data: invite } = await invitationsRepo
-          .query()
-          .select("id, tenant_id, role_id")
-          .eq("id", tokenPayload.i)
-          .maybeSingle();
-
-        if (invite) {
-          targetTenantId = invite.tenant_id;
-          targetRoleId = invite.role_id;
-          invitationIdToDelete = invite.id;
-        }
+      if (!tokenPayload) {
+        return { error: "Kode atau token sekolah tidak valid atau tidak ditemukan." };
       }
 
-      // 2. Cari berdasarkan slug (case-insensitive)
-      if (!targetTenantId) {
-        const { data: tenantBySlug } = await tenantsRepo
-          .query()
-          .select("id, slug")
-          .ilike("slug", code)
-          .maybeSingle();
-
-        if (tenantBySlug) {
-          targetTenantId = tenantBySlug.id;
-          const { data: memberRole } = await getRoleByName("Member", "id", systemSupabase);
-          targetRoleId = memberRole?.id ?? null;
-        }
+      if (!sessionEmail || sessionEmail !== tokenPayload.e.toLowerCase()) {
+        return { error: "Token undangan tidak sesuai dengan akun Anda." };
       }
 
-      // 3. Cari berdasarkan nama sekolah (case-insensitive)
-      if (!targetTenantId) {
-        const { data: tenantByName } = await tenantsRepo
-          .query()
-          .select("id, slug")
-          .ilike("name", code)
-          .maybeSingle();
+      const { data: invite } = await invitationsRepo
+        .query()
+        .select("id, tenant_id, role_id, email")
+        .eq("id", tokenPayload.i)
+        .maybeSingle();
 
-        if (tenantByName) {
-          targetTenantId = tenantByName.id;
-          const { data: memberRole } = await getRoleByName("Member", "id", systemSupabase);
-          targetRoleId = memberRole?.id ?? null;
-        }
+      if (!invite) {
+        return { error: "Kode atau token sekolah tidak valid atau tidak ditemukan." };
       }
 
-      // 4. Jika format UUID, cari berdasarkan ID tenant
-      if (!targetTenantId && isUuid) {
-        const { data: tenantById } = await tenantsRepo
-          .query()
-          .select("id, slug")
-          .eq("id", code)
-          .maybeSingle();
-
-        if (tenantById) {
-          targetTenantId = tenantById.id;
-          const { data: memberRole } = await getRoleByName("Member", "id", systemSupabase);
-          targetRoleId = memberRole?.id ?? null;
-        }
+      if ((invite.email || "").trim().toLowerCase() !== sessionEmail) {
+        return { error: "Token undangan tidak sesuai dengan akun Anda." };
       }
 
-      // 5. Jika format UUID, cari di tabel invitations berdasarkan ID undangan
-      if (!targetTenantId && isUuid) {
-        const { data: inviteById } = await invitationsRepo
-          .query()
-          .select("id, tenant_id, role_id")
-          .eq("id", code)
-          .maybeSingle();
-
-        if (inviteById) {
-          targetTenantId = inviteById.tenant_id;
-          targetRoleId = inviteById.role_id;
-          invitationIdToDelete = inviteById.id;
-        }
-      }
+      targetTenantId = invite.tenant_id;
+      targetRoleId = invite.role_id;
+      invitationIdToDelete = invite.id;
 
       if (!targetTenantId) {
+        return { error: "Kode atau token sekolah tidak valid atau tidak ditemukan." };
+      }
+
+      const { data: targetTenant } = await tenantsRepo
+        .query()
+        .select("id, slug, status")
+        .eq("id", targetTenantId)
+        .maybeSingle();
+
+      if (!targetTenant || targetTenant.status === "deleted") {
         return { error: "Kode atau token sekolah tidak valid atau tidak ditemukan." };
       }
 
       // ── Cek batas kuota anggota berdasarkan paket sekolah aktual ──
       const { checkSeatLimit } = await import("@/lib/billing/enforcer");
       const seatCheck = await checkSeatLimit(targetTenantId);
-
-      if (isPrecheck) {
-        if (!seatCheck.allowed) {
-          return {
-            error: `Sekolah ini sudah mencapai batas maksimal ${seatCheck.max} anggota pada paket ${seatCheck.planName}. Silakan hubungi pemilik sekolah untuk meningkatkan paket.`
-          };
-        }
-        return { success: true };
-      }
 
       // Cek apakah membership sudah ada
       const { data: existingMembership } = await membershipsRepo
@@ -542,19 +469,14 @@ export async function setupRegistrationTenant(params: {
         });
 
         if (memErr) {
-          return { error: memErr.message || "Gagal bergabung ke sekolah." };
+          console.error("setupRegistrationTenant: gagal join membership:", memErr);
+          return { error: "Gagal bergabung ke sekolah." };
         }
       }
 
       if (invitationIdToDelete) {
         await invitationsRepo.query().delete().eq("id", invitationIdToDelete);
       }
-
-      const { data: joinedTenant } = await tenantsRepo
-        .query()
-        .select("slug")
-        .eq("id", targetTenantId)
-        .single();
 
       cookieStore.set("active_tenant_id", targetTenantId, {
         path: "/",
@@ -566,13 +488,70 @@ export async function setupRegistrationTenant(params: {
 
       return {
         success: true,
-        tenantSlug: joinedTenant?.slug || "",
+        tenantSlug: targetTenant.slug || "",
         tenantId: targetTenantId
       };
     }
   } catch (err: any) {
     console.error("Error pada setupRegistrationTenant:", err);
-    return { error: err?.message || "Gagal memproses pendaftaran sekolah." };
+    return { error: "Gagal memproses pendaftaran sekolah." };
+  }
+}
+
+async function userIsTenantMember(
+  supabase: any,
+  userId: string,
+  tenantId: string
+): Promise<boolean> {
+  if (!userId || !tenantId) return false;
+  try {
+    const authority = await resolveTenantAuthorityFull(supabase, userId, tenantId);
+    if (authority.isSuperadmin || authority.roleName) return true;
+  } catch {
+    // fall through to explicit membership check
+  }
+  try {
+    const { data } = await supabaseAdmin
+      .from("memberships")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    return Boolean(data);
+  } catch {
+    return false;
+  }
+}
+
+async function syncTenantSchoolsInternal(
+  tenantId: string,
+  schoolCodesOrIds: string[],
+  dbClient: any
+) {
+  if (!tenantId) return;
+  try {
+    const cleanList = (schoolCodesOrIds || [])
+      .flatMap((c) => (typeof c === "string" ? c.split(",") : []))
+      .map((c) => c.trim())
+      .filter(Boolean);
+
+    // Hapus relasi lama
+    await dbClient.from("tenant_schools").delete().eq("tenant_id", tenantId);
+
+    if (cleanList.length > 0) {
+      const records = Array.from(new Set(cleanList)).map((codeOrId) => ({
+        tenant_id: tenantId,
+        school_id: codeOrId,
+        school_code: codeOrId
+      }));
+
+      const { error } = await dbClient.from("tenant_schools").insert(records);
+      if (error) {
+        console.warn("Notice inserting tenant_schools:", error.message);
+      }
+    }
+  } catch (err) {
+    console.error("Error pada syncTenantSchools:", err);
   }
 }
 
@@ -581,32 +560,18 @@ export async function setupRegistrationTenant(params: {
   */
 export async function syncTenantSchools(tenantId: string, schoolCodesOrIds: string[]) {
   if (!tenantId) return;
-  try {
-    const defaultSupabase = await createServerClient();
+  const supabase = await createServerClient();
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
+  if (!user) return;
 
-    const cleanList = (schoolCodesOrIds || [])
-      .flatMap((c) => (typeof c === "string" ? c.split(",") : []))
-      .map((c) => c.trim())
-      .filter(Boolean);
-
-    // Hapus relasi lama
-    await defaultSupabase.from("tenant_schools").delete().eq("tenant_id", tenantId);
-
-    if (cleanList.length > 0) {
-      const records = cleanList.map((codeOrId) => ({
-        tenant_id: tenantId,
-        school_id: codeOrId,
-        school_code: codeOrId
-      }));
-
-      const { error } = await defaultSupabase.from("tenant_schools").insert(records);
-      if (error) {
-        console.warn("Notice inserting tenant_schools:", error.message);
-      }
-    }
-  } catch (err) {
-    console.error("Error pada syncTenantSchools:", err);
+  const authority = await resolveTenantAuthorityFull(supabase, user.id, tenantId);
+  if (!hasPermission(authority.permissions, PERMISSIONS.organizationUpdate)) {
+    return;
   }
+
+  await syncTenantSchoolsInternal(tenantId, schoolCodesOrIds, supabaseAdmin);
 }
 
 /**
@@ -667,7 +632,7 @@ export async function getUserSchoolsAction(tenantSlug?: string) {
     } = await supabase.auth.getUser();
     if (!user) return [];
 
-    const dbClient = systemSupabase || supabase;
+    const dbClient = supabaseAdmin;
     const list: any[] = [];
     const addedIds = new Set<string>();
 
@@ -693,6 +658,7 @@ export async function getUserSchoolsAction(tenantSlug?: string) {
     });
 
     // 2. Ambil tenant aktif (dari parameter tenantSlug atau cookie active_tenant_id)
+    // hanya jika user terverifikasi sebagai anggota tenant tersebut.
     let targetTenant: any = null;
     if (tenantSlug) {
       const { data: tData } = await dbClient
@@ -700,6 +666,11 @@ export async function getUserSchoolsAction(tenantSlug?: string) {
         .select("id, name, school_code")
         .ilike("slug", tenantSlug)
         .maybeSingle();
+
+      if (!tData) return list;
+
+      const isMember = await userIsTenantMember(supabase, user.id, tData.id);
+      if (!isMember) return list;
       targetTenant = tData;
     }
 
@@ -712,7 +683,9 @@ export async function getUserSchoolsAction(tenantSlug?: string) {
           .select("id, name, school_code")
           .eq("id", activeId)
           .maybeSingle();
-        targetTenant = tData;
+        if (tData && (await userIsTenantMember(supabase, user.id, tData.id))) {
+          targetTenant = tData;
+        }
       }
     }
 
@@ -769,11 +742,17 @@ export async function getTenantDashboardDataAction(
   schoolCode?: string | null
 ) {
   try {
+    const supabase = await createServerClient();
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+    if (!user) return { members: [], subscription: null, transactions: [] };
+
     let resolvedTenantId = tenantId || null;
     let targetTenant: any = null;
 
     if (resolvedTenantId && resolvedTenantId !== "fallback" && !resolvedTenantId.startsWith("direct-")) {
-      const { data: t } = await systemSupabase
+      const { data: t } = await supabaseAdmin
         .from("tenants")
         .select("id, name, slug, school_code")
         .eq("id", resolvedTenantId)
@@ -782,7 +761,7 @@ export async function getTenantDashboardDataAction(
     }
 
     if (!targetTenant && tenantSlug) {
-      const { data: t } = await systemSupabase
+      const { data: t } = await supabaseAdmin
         .from("tenants")
         .select("id, name, slug, school_code")
         .ilike("slug", tenantSlug)
@@ -791,15 +770,11 @@ export async function getTenantDashboardDataAction(
     }
 
     if (!targetTenant) {
-      const { data: firstT } = await systemSupabase
-        .from("tenants")
-        .select("id, name, slug, school_code")
-        .limit(1)
-        .maybeSingle();
-      targetTenant = firstT;
+      return { members: [], subscription: null, transactions: [] };
     }
 
-    if (!targetTenant) {
+    const isMember = await userIsTenantMember(supabase, user.id, targetTenant.id);
+    if (!isMember) {
       return { members: [], subscription: null, transactions: [] };
     }
 
@@ -935,16 +910,35 @@ export async function getTenantDashboardDataAction(
 }
 
 export async function getTenantSubscriptionStatusAction(tenantSlug: string) {
+  const inactive = {
+    ok: false,
+    status: "inactive",
+    endsAt: null as string | null,
+    isExpired: false,
+    isActive: false
+  };
   try {
+    const supabase = await createServerClient();
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+    if (!user) return inactive;
+
+    const slug = (tenantSlug || "").trim();
+    if (!slug) return inactive;
+
     const { data: tenant } = await supabaseAdmin
       .from("tenants")
       .select("id, name, slug")
-      .ilike("slug", tenantSlug)
+      .ilike("slug", slug)
       .maybeSingle();
 
     if (!tenant) {
-      return { ok: true, isExpired: false, isActive: true };
+      return inactive;
     }
+
+    const isMember = await userIsTenantMember(supabase, user.id, tenant.id);
+    if (!isMember) return inactive;
 
     let { data: sub } = await supabaseAdmin
       .from("subscriptions")
@@ -978,7 +972,13 @@ export async function getTenantSubscriptionStatusAction(tenantSlug: string) {
     }
 
     if (!sub) {
-      return { ok: true, isExpired: false, isActive: true };
+      return {
+        ok: true,
+        status: "none",
+        endsAt: null as string | null,
+        isExpired: false,
+        isActive: true
+      };
     }
 
     const endsAt = sub.ends_at ? new Date(sub.ends_at) : null;
@@ -995,7 +995,7 @@ export async function getTenantSubscriptionStatusAction(tenantSlug: string) {
     };
   } catch (err: any) {
     console.error("Error in getTenantSubscriptionStatusAction:", err);
-    return { ok: true, isExpired: false, isActive: true };
+    return inactive;
   }
 }
 
@@ -1097,7 +1097,8 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
       .eq("id", myMembership.id);
 
     if (delErr) {
-      return { error: delErr.message || "Gagal Keluar dari Sekolah." };
+      console.error("leaveTenantAction: gagal hapus membership:", delErr);
+      return { error: "Gagal Keluar dari Sekolah." };
     }
 
     // 5. Catat audit log
@@ -1146,7 +1147,7 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
     }
   } catch (err: any) {
     console.error("Error pada leaveTenantAction:", err);
-    return { error: err?.message || "Terjadi kesalahan internal pada server." };
+    return { error: "Terjadi kesalahan internal pada server." };
   }
 }
 

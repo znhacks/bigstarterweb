@@ -1,5 +1,17 @@
 import { NextResponse } from "next/server";
 import { sendEmail } from "@/lib/mail/dispatcher";
+import { createClient } from "@/lib/supabase/server";
+import { timingSafeEqualString } from "@/lib/security/secret";
+import { escapeHtml } from "@/lib/security/html";
+import { checkRateLimitPersistent, getClientIp } from "@/lib/rate-limit";
+
+function isValidEmail(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+  );
+}
 
 function extractWelcomePayload(payload: any) {
   if (payload?.record?.email) {
@@ -23,23 +35,63 @@ function extractWelcomePayload(payload: any) {
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    const rateLimit = await checkRateLimitPersistent(`welcome-mail:${clientIp}`, {
+      limit: 10,
+      windowMs: 60_000
+    });
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        { error: "Terlalu banyak permintaan. Silakan tunggu 1 menit." },
+        { status: 429 }
+      );
+    }
+
     const authHeader = request.headers.get("x-webhook-secret");
-    if (authHeader && process.env.WEBHOOK_SECRET && authHeader !== process.env.WEBHOOK_SECRET) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    let isWebhookRequest = false;
+
+    if (authHeader !== null) {
+      const expectedSecret = process.env.WEBHOOK_SECRET;
+      if (!timingSafeEqualString(authHeader, expectedSecret)) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      isWebhookRequest = true;
     }
 
     const payload = await request.json().catch(() => ({}));
-    const welcomePayload = extractWelcomePayload(payload);
 
-    if (!welcomePayload?.email) {
-      return NextResponse.json({ error: "No email provided" }, { status: 400 });
+    let email: string | null = null;
+    let fullName = "Pengguna";
+
+    if (isWebhookRequest) {
+      const welcomePayload = extractWelcomePayload(payload);
+      email = welcomePayload?.email || null;
+      fullName = welcomePayload?.fullName || "Pengguna";
+    } else {
+      // Mode aplikasi: hanya boleh mengirim welcome mail untuk akun yang sedang login.
+      const supabase = await createClient();
+      const {
+        data: { user }
+      } = await supabase.auth.getUser();
+      if (!user || !user.email) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      email = user.email;
+      const metaName = user.user_metadata?.full_name || user.user_metadata?.name;
+      if (typeof metaName === "string" && metaName.trim()) {
+        fullName = metaName.trim();
+      }
     }
 
-    const { email, fullName } = welcomePayload;
+    if (!isValidEmail(email)) {
+      return NextResponse.json({ error: "Email tidak valid." }, { status: 400 });
+    }
+
+    const safeName = escapeHtml(String(fullName || "Pengguna").trim().slice(0, 120) || "Pengguna");
 
     const htmlContent = `
       <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 8px;">
-        <h2 style="color: #111;">Halo, ${fullName}!</h2>
+        <h2 style="color: #111;">Halo, ${safeName}!</h2>
         <p>Terima kasih telah mendaftar di platform kami. Akun Anda berhasil dibuat.</p>
         <p>Kami senang Anda bergabung. Jika ada pertanyaan, jangan ragu untuk menghubungi tim dukungan kami.</p>
         <br />
@@ -57,6 +109,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, message: "Welcome email sent" });
   } catch (error: any) {
     console.error("Webhook Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

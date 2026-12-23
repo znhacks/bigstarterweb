@@ -3,6 +3,23 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { profileRepository } from "@/supabase/repositories/profiles";
 
+function isPublicApiPath(path: string): boolean {
+  return (
+    path.startsWith("/api/public") ||
+    path.startsWith("/api/webhooks") ||
+    path.startsWith("/api/cron") ||
+    path.startsWith("/api/billing/webhook") ||
+    path.startsWith("/api/monitoring/webhook") ||
+    path.startsWith("/api/welcome-mail") ||
+    path.startsWith("/api/csp-report") ||
+    path.startsWith("/api/contact") ||
+    path.startsWith("/api/otp") ||
+    path.startsWith("/api/theme") ||
+    path.startsWith("/api/v1") ||
+    path.startsWith("/api/rpc")
+  );
+}
+
 export async function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   const path = request.nextUrl.pathname;
@@ -65,10 +82,7 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
 
     // Rute API Publik & Webhooks
-    const isPublicApi =
-      path.startsWith("/api/public") ||
-      path.startsWith("/api/webhooks") ||
-      path.startsWith("/api/cron");
+    const isPublicApi = isPublicApiPath(path);
 
     // Endpoint API dilindungi
     const isProtectedApi = path.startsWith("/api/") && !isPublicApi;
@@ -181,8 +195,12 @@ export async function middleware(request: NextRequest) {
       }
     }
 
-    // (c) RBAC: Protect /superadmin routes dari non-superadmin
-    if (path.startsWith("/superadmin") || path.startsWith("/api/superadmin")) {
+    // (c) RBAC: Protect /superadmin & /api-docs routes dari non-superadmin
+    if (
+      path.startsWith("/superadmin") ||
+      path.startsWith("/api/superadmin") ||
+      path.startsWith("/api-docs")
+    ) {
       if (!isSuperadmin) {
         if (isProtectedApi) {
           return NextResponse.json(
@@ -224,11 +242,14 @@ export async function middleware(request: NextRequest) {
       path.startsWith("/daftarsekolah");
 
     if (!isPublic) {
-      if (path.startsWith("/api/")) {
+      if (path.startsWith("/api/") && !isPublicApiPath(path)) {
         return NextResponse.json(
           { success: false, error: "Terjadi kesalahan verifikasi autentikasi." },
           { status: 401 }
         );
+      }
+      if (isPublicApiPath(path)) {
+        return response;
       }
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
@@ -240,6 +261,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api-docs|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|css|js|map)$).*)"
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|css|js|map)$).*)"
   ]
 };

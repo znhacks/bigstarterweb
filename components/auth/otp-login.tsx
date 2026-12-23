@@ -22,6 +22,10 @@ export function OtpLoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const nextTarget = searchParams.get("next");
+  const safeNextTarget =
+    nextTarget && nextTarget.startsWith("/") && !nextTarget.startsWith("//")
+      ? nextTarget
+      : null;
 
   const sendCode = async () => {
     if (!email) return;
@@ -60,7 +64,7 @@ export function OtpLoginForm() {
       if (data.tokenHash) {
         const loginRes = await completeOtpLogin(data.tokenHash);
         if (!loginRes.ok) throw new Error(loginRes.error || t("verifyError"));
-        router.push(nextTarget || "/");
+        router.push(safeNextTarget || "/");
       } else {
         window.location.reload();
       }

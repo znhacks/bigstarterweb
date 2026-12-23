@@ -6,9 +6,11 @@ import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { planRepository } from "@/supabase/repositories/plans";
 import { planPriceRepository } from "@/supabase/repositories/plan-pices";
+import { requireSuperadmin } from "@/lib/auth";
 import { SuperadminOrganization } from "./logic";
 
 export async function getSuperadminOrganizations(): Promise<SuperadminOrganization[]> {
+  await requireSuperadmin();
   const cookieStore = await cookies();
 
   const { data: tenants, error } = await (

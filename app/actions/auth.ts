@@ -231,7 +231,7 @@ export async function registerAction(input: RegisterInput) {
           reason: authError.message
         }
       });
-      return { error: authError.message };
+      return { error: formatAuthErrorMessage(authError, "Gagal memproses pendaftaran.") };
     }
 
     const newUser = authData.user;
@@ -258,7 +258,7 @@ export async function registerAction(input: RegisterInput) {
     };
   } catch (err: any) {
     console.error("[RegisterAction] Unexpected error:", err);
-    return { error: err?.message || "Gagal memproses pendaftaran." };
+    return { error: "Gagal memproses pendaftaran." };
   }
 }
 
@@ -272,29 +272,24 @@ export async function logoutAction(params?: { email?: string; userId?: string })
       data: { user }
     } = await supabase.auth.getUser();
 
-    const targetUserId = user?.id || params?.userId || null;
-    const targetEmail = user?.email || params?.email || null;
+    // Hanya identitas dari sesi server yang sah; parameter klien tidak dipercaya.
+    if (user?.id) {
+      const { data: prof } = await supabaseAdmin
+        .from("profiles")
+        .select("is_superadmin")
+        .eq("id", user.id)
+        .maybeSingle();
 
-    if (targetUserId || targetEmail) {
-      let role = "user";
-      if (targetUserId) {
-        const { data: prof } = await supabaseAdmin
-          .from("profiles")
-          .select("is_superadmin")
-          .eq("id", targetUserId)
-          .maybeSingle();
-
-        role = prof?.is_superadmin ? "superadmin" : "user";
-      }
+      const role = prof?.is_superadmin ? "superadmin" : "user";
 
       await recordAuditLog({
         action: "LOGOUT",
         resource: "auth",
-        resourceId: targetUserId,
-        userId: targetUserId,
+        resourceId: user.id,
+        userId: user.id,
         userRole: role,
         status: "SUCCESS",
-        payloadDiff: { email: targetEmail }
+        payloadDiff: { email: user.email ?? null }
       });
     }
 
@@ -302,7 +297,7 @@ export async function logoutAction(params?: { email?: string; userId?: string })
     return { success: true };
   } catch (err: any) {
     console.error("[LogoutAction] Error:", err);
-    return { error: err?.message || "Gagal mencatat logout." };
+    return { error: "Gagal mencatat logout." };
   }
 }
 

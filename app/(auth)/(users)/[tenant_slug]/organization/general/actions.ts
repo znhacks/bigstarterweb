@@ -10,9 +10,35 @@ import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
 import { PERMISSIONS } from "@/modules/rbac/shared";
 import { hasPermission } from "@/modules/rbac/shared";
 import { tenantRepository } from "@/supabase/repositories/tenants";
+import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 import { syncTenantSchools } from "@/app/actions/tenant";
+import { updateTenantSchema } from "@/lib/validations/tenants";
 
 type Result = { error?: string };
+
+const TENANT_DETAIL_FIELDS =
+  "id, name, slug, logo, description, website, address_line1, address_line2, city, state_province, postal_code, country_code, kecamatan, desa, business_email, phone_number, tax_id, default_locale, timezone, currency, school_code";
+
+const ALLOWED_TENANT_UPDATE_FIELDS = [
+  "name",
+  "logo",
+  "description",
+  "website",
+  "address_line1",
+  "address_line2",
+  "city",
+  "state_province",
+  "postal_code",
+  "country_code",
+  "kecamatan",
+  "desa",
+  "business_email",
+  "phone_number",
+  "tax_id",
+  "default_locale",
+  "timezone",
+  "currency"
+] as const;
 
 /** Soft-delete sekolah (status=deleted). Wajib permission organization.delete. */
 export async function deleteOrganizationAction(tenantId: string): Promise<Result> {
@@ -29,23 +55,32 @@ export async function deleteOrganizationAction(tenantId: string): Promise<Result
     }
 
     const tenantRepo = await tenantRepository(supabaseAdmin);
-    
+
     // Ambil data tenant untuk mendapatkan school_code
-    const { data: tenant } = await tenantRepo.query().select("school_code").eq("id", tenantId).single();
+    const { data: tenant } = await tenantRepo
+      .query()
+      .select("id, school_code")
+      .eq("id", tenantId)
+      .maybeSingle();
+
+    if (!tenant) return { error: "Sekolah tidak ditemukan." };
 
     const { error } = await tenantRepo
       .query()
       .update({ status: "deleted", deleted_at: new Date().toISOString() })
       .eq("id", tenantId);
-    if (error) return { error: error.message };
+    if (error) return { error: "Gagal menghapus sekolah." };
 
     // Hapus dari tabel schools di database Jurnal Mengajarku jika ada school_code
     if (tenant?.school_code) {
-      const codes = tenant.school_code.split(",").map((c: string) => c.trim()).filter(Boolean);
+      const codes = tenant.school_code
+        .split(",")
+        .map((c: string) => c.trim())
+        .filter(Boolean);
       if (codes.length > 0) {
         try {
-          const { jurnalMengajarSupabase } = await import("@/lib/jurnalmengajar-supabase");
-          await jurnalMengajarSupabase.from("schools").delete().in("code", codes);
+          const { jurnalMengajarSupabaseAdmin } = await import("@/lib/jurnalmengajar-supabase");
+          await jurnalMengajarSupabaseAdmin.from("schools").delete().in("code", codes);
         } catch (jErr) {
           console.warn("Gagal menghapus data dari jurnalMengajarSupabase:", jErr);
         }
@@ -54,12 +89,16 @@ export async function deleteOrganizationAction(tenantId: string): Promise<Result
 
     return {};
   } catch (e: any) {
-    return { error: e?.message || "Gagal menghapus sekolah." };
+    console.error("Error pada deleteOrganizationAction:", e);
+    return { error: "Gagal menghapus sekolah." };
   }
 }
 
 /** Update Detail Sekolah (Nama, Deskripsi, Alamat, dll). Bypass RLS via supabaseAdmin. */
-export async function updateOrganizationDetailsAction(tenantId: string, payload: Record<string, any>): Promise<Result> {
+export async function updateOrganizationDetailsAction(
+  tenantId: string,
+  payload: Record<string, any>
+): Promise<Result> {
   try {
     const supabase = await createClient();
     const {
@@ -67,19 +106,51 @@ export async function updateOrganizationDetailsAction(tenantId: string, payload:
     } = await supabase.auth.getUser();
     if (!user) return { error: "Tidak terautentikasi." };
 
+    const authority = await resolveTenantAuthorityFull(supabase, user.id, tenantId);
+    if (!hasPermission(authority.permissions, PERMISSIONS.organizationUpdate)) {
+      return { error: "Akses ditolak: Anda tidak memiliki izin untuk memperbarui data sekolah." };
+    }
+
+    if (!payload || typeof payload !== "object") {
+      return { error: "Payload tidak valid." };
+    }
+
+    const allowlisted: Record<string, any> = {};
+    for (const key of ALLOWED_TENANT_UPDATE_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(payload, key)) {
+        allowlisted[key] = payload[key];
+      }
+    }
+
+    const parsed = updateTenantSchema.safeParse(allowlisted);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message || "Data tidak valid." };
+    }
+
+    const updatePayload: Record<string, any> = {};
+    for (const key of ALLOWED_TENANT_UPDATE_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(parsed.data, key)) {
+        const value = (parsed.data as Record<string, any>)[key];
+        if (value !== undefined) updatePayload[key] = value;
+      }
+    }
+
+    if (Object.keys(updatePayload).length === 0) {
+      return {};
+    }
+
     const { error } = await (await tenantRepository(supabaseAdmin))
       .query()
-      .update(payload)
+      .update(updatePayload)
       .eq("id", tenantId);
 
-    if (error) return { error: error.message };
+    if (error) return { error: "Gagal memperbarui data sekolah." };
     return {};
   } catch (e: any) {
-    return { error: e?.message || "Gagal memperbarui data sekolah." };
+    console.error("Error pada updateOrganizationDetailsAction:", e);
+    return { error: "Gagal memperbarui data sekolah." };
   }
 }
-
-import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 
 /** Update Kode Sekolah (school_code) untuk koneksi Jurnal Mengajar. Wajib permission organization.update. */
 export async function updateSchoolCodeAction(tenantId: string, schoolCode: string): Promise<Result> {
@@ -95,7 +166,15 @@ export async function updateSchoolCodeAction(tenantId: string, schoolCode: strin
       return { error: "Akses ditolak: Anda tidak memiliki izin untuk memperbarui Kode Sekolah." };
     }
 
-    const codes = schoolCode
+    const tenantRepo = await tenantRepository(supabaseAdmin);
+    const { data: existingTenant } = await tenantRepo
+      .query()
+      .select("id")
+      .eq("id", tenantId)
+      .maybeSingle();
+    if (!existingTenant) return { error: "Sekolah tidak ditemukan." };
+
+    const codes = String(schoolCode || "")
       .split(",")
       .map((c: string) => c.trim());
 
@@ -120,18 +199,19 @@ export async function updateSchoolCodeAction(tenantId: string, schoolCode: strin
 
     const formattedCode = nonEmptyCodes.length === 0 ? "" : nonEmptyCodes.join(",");
 
-    const { error } = await (await tenantRepository(supabaseAdmin))
+    const { error } = await tenantRepo
       .query()
       .update({ school_code: formattedCode })
       .eq("id", tenantId);
-    if (error) return { error: error.message };
+    if (error) return { error: "Gagal memperbarui Kode Sekolah." };
 
     // Sync to tenant_schools junction table
     await syncTenantSchools(tenantId, nonEmptyCodes);
 
     return {};
   } catch (e: any) {
-    return { error: e?.message || "Gagal memperbarui Kode Sekolah." };
+    console.error("Error pada updateSchoolCodeAction:", e);
+    return { error: "Gagal memperbarui Kode Sekolah." };
   }
 }
 
@@ -139,75 +219,82 @@ export async function updateSchoolCodeAction(tenantId: string, schoolCode: strin
  * Server Action untuk membaca detail sekolah & hak akses user (bypasses browser RLS issues).
  */
 export async function getOrganizationDetailsAction(tenantIdOrSlug: string) {
+  const emptyResult = {
+    success: false,
+    tenant: null as any,
+    isPaid: false,
+    isSuperadmin: false,
+    isOwnerOrAdmin: false,
+    permissions: [] as string[]
+  };
+
   try {
     const supabase = await createClient();
-    let user: any = null;
-    try {
-      const authRes = await supabase.auth.getUser();
-      user = authRes.data?.user || null;
-    } catch {
-      user = null;
-    }
+    const authRes = await supabase.auth.getUser();
+    const user = authRes.data?.user || null;
+    if (!user) return emptyResult;
 
-    const isSuperadmin = !!(user && user.app_metadata?.role === "superadmin");
+    const identifier = (tenantIdOrSlug || "").trim();
+    if (!identifier) return emptyResult;
 
-    // 1. Ambil data tenant (bisa berdasar id atau slug, fallback ke main tenant)
+    // 1. Ambil data tenant (berdasar id atau slug; tanpa fallback tenant lain)
     let tenantData: any = null;
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantIdOrSlug);
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      identifier
+    );
 
-    if (supabaseAdmin) {
-      try {
-        const repo = await tenantRepository(supabaseAdmin);
-        const fields = "id, name, slug, logo, description, website, address_line1, address_line2, city, state_province, postal_code, country_code, kecamatan, desa, business_email, phone_number, tax_id, default_locale, timezone, currency, school_code";
-
-        if (isUuid) {
-          const { data: t } = await repo.query().select(fields).eq("id", tenantIdOrSlug).maybeSingle();
-          tenantData = t;
-        } else {
-          const { data: t } = await repo.query().select(fields).ilike("slug", tenantIdOrSlug).maybeSingle();
-          tenantData = t;
-        }
-
-        if (!tenantData) {
-          const { data: firstT } = await repo.query().select(fields).limit(1).maybeSingle();
-          tenantData = firstT;
-        }
-      } catch (tErr) {
-        console.warn("Error fetching tenantData:", tErr);
+    try {
+      const repo = await tenantRepository(supabaseAdmin);
+      if (isUuid) {
+        const { data: t } = await repo
+          .query()
+          .select(TENANT_DETAIL_FIELDS)
+          .eq("id", identifier)
+          .maybeSingle();
+        tenantData = t;
+      } else {
+        const { data: t } = await repo
+          .query()
+          .select(TENANT_DETAIL_FIELDS)
+          .ilike("slug", identifier)
+          .maybeSingle();
+        tenantData = t;
       }
+    } catch (tErr) {
+      console.warn("Error fetching tenantData:", tErr);
     }
 
-    // Direct Supabase query fallback if repo query failed
-    if (!tenantData && supabaseAdmin) {
-      try {
-        const { data: directT } = await supabaseAdmin.from("tenants").select("*").limit(1).maybeSingle();
-        tenantData = directT;
-      } catch (dErr) {
-        console.warn("Direct tenant fetch error:", dErr);
-      }
-    }
-
-    if (!tenantData) {
-      tenantData = {
-        id: "default-tenant-id",
-        name: "Jurnal Mengajar",
-        slug: "jurnal-mengajar",
-        logo: null,
-        description: "",
-        website: "",
-        school_code: ""
-      };
-    }
+    if (!tenantData) return emptyResult;
 
     const resolvedTenantId = tenantData.id;
 
-    // 2. Ambil subscription status (default false untuk paket Free)
+    // 2. Verifikasi keanggotaan & otoritas user di tenant ini
+    const authority = await resolveTenantAuthorityFull(supabase, user.id, resolvedTenantId);
+    let membershipExists = false;
+    try {
+      const { data: membership } = await supabaseAdmin
+        .from("memberships")
+        .select("id")
+        .eq("tenant_id", resolvedTenantId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      membershipExists = Boolean(membership);
+    } catch {
+      membershipExists = false;
+    }
+
+    const isMember = authority.isSuperadmin || membershipExists;
+    if (!isMember) return emptyResult;
+
+    const isSuperadmin = authority.isSuperadmin;
+
+    // 3. Ambil subscription status (default false untuk paket Free)
     let isPaid = false;
     try {
       const subRepo = await subscriptionRepository(supabaseAdmin);
       const { data: subData } = await subRepo
         .query()
-        .select("status")
+        .select("status, plan_id")
         .eq("tenant_id", resolvedTenantId)
         .maybeSingle();
       if (subData) {
@@ -217,36 +304,15 @@ export async function getOrganizationDetailsAction(tenantIdOrSlug: string) {
       isPaid = false;
     }
 
-    // 3. Ambil role & permissions
-    let isOwnerOrAdmin = true;
-    let permissions: any[] = Object.values(PERMISSIONS);
+    const roleName = (authority.roleName || "").toLowerCase();
+    const isOwnerOrAdmin =
+      isSuperadmin ||
+      roleName.includes("owner") ||
+      roleName.includes("admin") ||
+      roleName.includes("pengelola") ||
+      (authority.hierarchy ?? 0) >= 50;
 
-    if (user?.id && supabaseAdmin) {
-      try {
-        const { membershipRepository } = await import("@/supabase/repositories/memberships");
-        const { data: mData } = await (await membershipRepository(supabaseAdmin))
-          .query()
-          .select("roles(name, role_permissions(permissions(name)))")
-          .eq("tenant_id", resolvedTenantId)
-          .eq("user_id", user.id)
-          .maybeSingle();
-
-        if (mData?.roles) {
-          const roleName = ((mData.roles as any)?.name || "").toLowerCase();
-          if (roleName.includes("owner") || roleName.includes("admin") || roleName.includes("pengelola") || isSuperadmin) {
-            isOwnerOrAdmin = true;
-          }
-          const rawPerms = ((mData.roles as any).role_permissions ?? [])
-            .map((rp: any) => rp?.permissions?.name)
-            .filter((n: any): n is string => typeof n === "string");
-          if (rawPerms.length > 0) {
-            permissions = rawPerms;
-          }
-        }
-      } catch (mErr) {
-        console.warn("Error fetching membership roles:", mErr);
-      }
-    }
+    const permissions = authority.permissions || [];
 
     return {
       success: true,
@@ -258,18 +324,6 @@ export async function getOrganizationDetailsAction(tenantIdOrSlug: string) {
     };
   } catch (e: any) {
     console.error("Error pada getOrganizationDetailsAction:", e);
-    return {
-      success: true,
-      tenant: {
-        id: "default-tenant-id",
-        name: "Jurnal Mengajar",
-        slug: "jurnal-mengajar",
-        logo: null
-      },
-      isPaid: false,
-      isSuperadmin: false,
-      isOwnerOrAdmin: true,
-      permissions: Object.values(PERMISSIONS)
-    };
+    return emptyResult;
   }
 }
