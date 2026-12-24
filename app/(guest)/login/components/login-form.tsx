@@ -75,6 +75,7 @@ export function LoginForm() {
   }, [reason]);
 
   const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   const [isLoading, setIsLoading] = useState(false);
@@ -99,6 +100,13 @@ export function LoginForm() {
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedIdentifier = identifier.trim();
+    if (!trimmedIdentifier) {
+      setErrorMsg(t("identifierInvalid"));
+      return;
+    }
+
+    const isEmailIdentifier = trimmedIdentifier.includes("@");
     setIsLoading(true);
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -106,7 +114,11 @@ export function LoginForm() {
     // Pertama, coba via Server Action (lebih stabil di Vercel & server-side cookies)
     try {
       const { loginAction } = await import("@/app/actions/auth");
-      const serverRes = await loginAction({ email, password });
+      const serverRes = await loginAction(
+        isEmailIdentifier
+          ? { email: trimmedIdentifier, password }
+          : { phone: trimmedIdentifier, password }
+      );
 
       if (!serverRes.error && serverRes.success) {
         setSuccessMsg(t("logsucces"));
@@ -126,10 +138,16 @@ export function LoginForm() {
       console.warn("Server action login fallback to client:", serverErr);
     }
 
-    // Fallback kedua: Client-side login via Supabase SDK
+    // Fallback kedua: Client-side login via Supabase SDK (khusus email)
+    if (!isEmailIdentifier) {
+      setErrorMsg(t("wronginput"));
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: trimmedIdentifier,
         password
       });
 
@@ -340,14 +358,15 @@ export function LoginForm() {
         <TabsContent value="password" className="mt-0 focus-visible:outline-none">
           <form onSubmit={handlePasswordLogin} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email-password">{t("email")}</Label>
+              <Label htmlFor="identifier-password">{t("identifier")}</Label>
               <Input
-                id="email-password"
-                type="email"
-                placeholder="nama@jurnal.com"
+                id="identifier-password"
+                type="text"
+                autoComplete="username"
+                placeholder={t("identifierPlaceholder")}
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
                 disabled={isLoading}
                 className="border-border/80 h-10"
               />

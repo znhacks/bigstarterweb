@@ -6,7 +6,7 @@ import { getAllSchools } from "@/lib/schools";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date().toISOString().split("T")[0];
 
-  const staticRoutes = ["", "/about", "/contact", "/daftarsekolah"].map((route) => ({
+  const staticRoutes = ["", "/about", "/contact", "/pricing", "/daftarsekolah"].map((route) => ({
     url: `${siteConfig.url}${route}`,
     lastModified
   }));

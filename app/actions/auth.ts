@@ -8,6 +8,7 @@ import { checkRateLimitPersistent, clearRateLimitPersistent, getClientIp } from 
 import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from "@/lib/validations/auth";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import { formatAuthErrorMessage } from "@/lib/auth-error";
+import { normalizePhoneNumber } from "@/lib/i18n/phone";
 
 /**
  * Deterministic Login Action
@@ -26,10 +27,17 @@ export async function loginAction(input: LoginInput) {
         error: validation.error.issues[0]?.message || "Payload login tidak valid."
       };
     }
-    const { email, password, turnstileToken } = validation.data;
+    const { email, phone, password, turnstileToken } = validation.data;
 
     const headersList = await headers();
     const rawIp = getClientIp(headersList);
+
+    const inputEmail = (email || "").trim().toLowerCase();
+    const normalizedPhone = inputEmail ? null : normalizePhoneNumber(phone || "");
+    if (!inputEmail && !normalizedPhone) {
+      return { error: "Format nomor telepon tidak valid." };
+    }
+    const loginIdentifier = inputEmail || normalizedPhone!;
 
     // 2. Cloudflare Turnstile Verification
     const turnstileCheck = await verifyTurnstileToken(turnstileToken, rawIp);
@@ -39,7 +47,7 @@ export async function loginAction(input: LoginInput) {
         resource: "auth",
         status: "FAILED",
         payloadDiff: {
-          email,
+          email: loginIdentifier,
           reason: turnstileCheck.error || "Turnstile verification failed"
         }
       });
@@ -49,8 +57,7 @@ export async function loginAction(input: LoginInput) {
     }
 
     // 3. Brute Force Protection (Maks 5 kegagalan dalam 10 menit)
-    const normalizedEmail = email.toLowerCase().trim();
-    const failKey = `login_fail:${rawIp}:${normalizedEmail}`;
+    const failKey = `login_fail:${rawIp}:${loginIdentifier}`;
     const rateCheck = await checkRateLimitPersistent(failKey, {
       limit: 6,
       windowMs: 10 * 60 * 1000
@@ -64,7 +71,7 @@ export async function loginAction(input: LoginInput) {
         resource: "auth",
         status: "FAILED",
         payloadDiff: {
-          email: normalizedEmail,
+          email: loginIdentifier,
           attempts: 5,
           blocked_minutes: waitMinutes
         }
@@ -76,9 +83,49 @@ export async function loginAction(input: LoginInput) {
     }
 
     // 4. Supabase Auth Execution
+    let loginEmail = inputEmail;
+    if (!loginEmail && normalizedPhone) {
+      const { data: profileRows, error: phoneLookupError } = await supabaseAdmin
+        .from("profiles")
+        .select("id")
+        .eq("phone", normalizedPhone)
+        .limit(1);
+
+      const matchedProfile = profileRows?.[0];
+      if (phoneLookupError || !matchedProfile) {
+        await recordAuditLog({
+          action: "LOGIN_FAILED",
+          resource: "auth",
+          status: "FAILED",
+          payloadDiff: {
+            phone: normalizedPhone,
+            reason: "Phone not registered"
+          }
+        });
+        return { error: "Email atau password salah." };
+      }
+
+      const { data: authUser, error: userLookupError } = await supabaseAdmin.auth.admin.getUserById(
+        matchedProfile.id
+      );
+      if (userLookupError || !authUser?.user?.email) {
+        await recordAuditLog({
+          action: "LOGIN_FAILED",
+          resource: "auth",
+          status: "FAILED",
+          payloadDiff: {
+            phone: normalizedPhone,
+            reason: "Failed to resolve phone account"
+          }
+        });
+        return { error: "Email atau password salah." };
+      }
+      loginEmail = authUser.user.email;
+    }
+
     const supabase = await createServerClient();
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
+      email: loginEmail,
       password
     });
 
@@ -93,7 +140,7 @@ export async function loginAction(input: LoginInput) {
         resource: "auth",
         status: "FAILED",
         payloadDiff: {
-          email,
+          email: loginEmail,
           reason: formattedError
         }
       });
@@ -143,7 +190,7 @@ export async function loginAction(input: LoginInput) {
         resourceId: data.user.id,
         status: "SUCCESS",
         payloadDiff: {
-          email: data.user.email || email,
+          email: data.user.email || loginEmail,
           method: "password"
         }
       });
@@ -210,6 +257,10 @@ export async function registerAction(input: RegisterInput) {
     }
 
     const fullName = `${data.firstName} ${data.lastName}`.trim();
+    const normalizedPhone = normalizePhoneNumber(data.phone);
+    if (!normalizedPhone) {
+      return { error: "Format nomor telepon tidak valid." };
+    }
 
     // 4. Supabase Auth Registration
     const supabase = await createServerClient();
@@ -217,7 +268,7 @@ export async function registerAction(input: RegisterInput) {
       email: data.email,
       password: data.password,
       options: {
-        data: { full_name: fullName }
+        data: { full_name: fullName, phone: normalizedPhone }
       }
     });
 
@@ -236,6 +287,18 @@ export async function registerAction(input: RegisterInput) {
 
     const newUser = authData.user;
     if (newUser) {
+      const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
+        {
+          id: newUser.id,
+          full_name: fullName,
+          phone: normalizedPhone
+        },
+        { onConflict: "id" }
+      );
+      if (profileError) {
+        console.error("[RegisterAction] Gagal menyimpan profil:", profileError.message);
+      }
+
       // Catat Sukses Registrasi ke Audit Log
       await recordAuditLog({
         userId: newUser.id,

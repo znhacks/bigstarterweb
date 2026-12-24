@@ -152,10 +152,12 @@ export async function ensureProfile(user: {
 
   const meta = (user.user_metadata ?? {}) as Record<string, any>;
   const fullName = meta.full_name || meta.name || user.email?.split("@")[0] || "User";
+  const { normalizePhoneNumber } = await import("@/lib/i18n/phone");
+  const phone = typeof meta.phone === "string" ? normalizePhoneNumber(meta.phone) : null;
 
   const { data, error } = await profileRepo
     .query()
-    .insert({ id: user.id, full_name: fullName, status: "active" })
+    .insert({ id: user.id, full_name: fullName, status: "active", ...(phone ? { phone } : {}) })
     .select("id, address_country")
     .maybeSingle();
 

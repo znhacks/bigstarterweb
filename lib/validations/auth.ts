@@ -1,19 +1,36 @@
 import { z } from "zod";
+import { normalizePhoneNumber } from "@/lib/i18n/phone";
+
+const phoneNumberSchema = z
+  .string({ message: "Nomor telepon wajib diisi" })
+  .trim()
+  .min(1, "Nomor telepon wajib diisi")
+  .refine((value) => normalizePhoneNumber(value) !== null, {
+    message: "Format nomor telepon tidak valid"
+  });
 
 /**
  * Deterministic Zod Schema untuk Login (Kompatibel Zod v4)
+ * Mendukung login memakai email atau nomor telepon.
  */
-export const loginSchema = z.object({
-  email: z
-    .string({ message: "Email wajib diisi" })
-    .trim()
-    .toLowerCase()
-    .email("Format email tidak valid"),
-  password: z
-    .string({ message: "Password wajib diisi" })
-    .min(6, "Password minimal 6 karakter"),
-  turnstileToken: z.string().optional()
-});
+export const loginSchema = z
+  .object({
+    email: z
+      .union([
+        z.string().trim().toLowerCase().email("Format email tidak valid"),
+        z.literal("")
+      ])
+      .optional(),
+    phone: z.union([phoneNumberSchema, z.literal("")]).optional(),
+    password: z
+      .string({ message: "Password wajib diisi" })
+      .min(6, "Password minimal 6 karakter"),
+    turnstileToken: z.string().optional()
+  })
+  .refine((data) => Boolean(data.email?.trim() || data.phone?.trim()), {
+    message: "Email atau nomor telepon wajib diisi",
+    path: ["email"]
+  });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 
@@ -37,6 +54,7 @@ export const registerSchema = z.object({
     .trim()
     .toLowerCase()
     .email("Format email tidak valid"),
+  phone: phoneNumberSchema,
   password: z
     .string({ message: "Password wajib diisi" })
     .min(8, "Password minimal 8 karakter")

@@ -12,10 +12,13 @@ import {
   CardTitle
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CheckCircle2, Loader2, AlertCircle, ArrowRight, Ban, XCircle, X } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import { normalizePhoneNumber } from "@/lib/i18n/phone";
 import { peekInviteToken } from "@/lib/invite/token-client";
 import { acceptInvitation, declineInvitation } from "./actions";
 import { useTranslations } from "next-intl";
@@ -28,6 +31,7 @@ export function JoinOrganization() {
 
   const [peek, setPeek] = useState<{ o: string; r: string } | null>(null);
   const [activeUser, setActiveUser] = useState<any>(null);
+  const [phone, setPhone] = useState("");
 
   const [isInviteValid, setIsInviteValid] = useState<boolean | null>(null);
 
@@ -46,6 +50,14 @@ export function JoinOrganization() {
       } = await supabase.auth.getUser();
       if (user) {
         setActiveUser(user);
+        const { data: profileData } = await supabase
+          .from("profiles")
+          .select("phone")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (profileData?.phone) {
+          setPhone(profileData.phone);
+        }
       }
 
       const decoded = peekInviteToken(token);
@@ -66,16 +78,22 @@ export function JoinOrganization() {
     e.preventDefault();
     if (!activeUser || !token) return;
 
+    if (!normalizePhoneNumber(phone)) {
+      setErrorMsg(t("invalidPhone"));
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMsg(null);
 
-    const res = await acceptInvitation(token);
+    const res = await acceptInvitation(token, phone);
 
     if (!res.ok) {
       const codeMap: Record<string, string> = {
         auth: t("failedprocess"),
         invalid: t("invalidinvite"),
         email_mismatch: t("invalidinvite"),
+        invalid_phone: t("invalidPhone"),
         failed: t("failedprocess")
       };
       setErrorMsg(codeMap[res.code] || t("failedprocess"));
@@ -193,6 +211,20 @@ export function JoinOrganization() {
                   <AlertDescription>{errorMsg}</AlertDescription>
                 </Alert>
               )}
+
+              <div className="grid gap-2">
+                <Label htmlFor="join-phone">{t("phone")}</Label>
+                <Input
+                  id="join-phone"
+                  type="tel"
+                  required
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder={t("phonePlaceholder")}
+                  disabled={isSubmitting}
+                />
+              </div>
 
               <div className="border-border/80 bg-muted/30 space-y-3 rounded-xl border p-4">
                 <div className="flex items-center justify-between text-sm">

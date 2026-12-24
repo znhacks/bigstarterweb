@@ -18,6 +18,7 @@ import { countryRepository } from "@/supabase/repositories/countries";
 import { AUTH_FEATURES, hasSocialAuth } from "@/config/auth";
 import { profileRepository } from "@/supabase/repositories/profiles";
 import { setupRegistrationTenant } from "@/app/actions/tenant";
+import { normalizePhoneNumber } from "@/lib/i18n/phone";
 
 const COOKIE_OPTS = "path=/;max-age=31536000;SameSite=Lax";
 const setCookie = (name: string, value: string) => {
@@ -36,6 +37,7 @@ export function RegisterForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
 
   // Options: "create" (Buat Tenant) vs "join" (Join dengan Kode)
@@ -68,6 +70,13 @@ export function RegisterForm() {
       return;
     }
 
+    const normalizedPhone = normalizePhoneNumber(phone);
+    if (!normalizedPhone) {
+      setErrorMsg(t("phoneInvalid"));
+      setIsLoading(false);
+      return;
+    }
+
     const fullName = `${firstName} ${lastName}`.trim();
 
     try {
@@ -93,7 +102,7 @@ export function RegisterForm() {
         email,
         password,
         options: {
-          data: { full_name: fullName },
+          data: { full_name: fullName, phone: normalizedPhone },
           emailRedirectTo: redirectUrl
         }
       });
@@ -109,6 +118,7 @@ export function RegisterForm() {
         await profilesRepo.insert({
           id: data.user.id,
           full_name: fullName,
+          phone: normalizedPhone,
           address_country: "ID",
           preferred_language: locale,
           timezone,
@@ -306,6 +316,19 @@ export function RegisterForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="email@jurnal.com"
+            disabled={isLoading}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="phone">{t("phone")}</Label>
+          <Input
+            id="phone"
+            type="tel"
+            required
+            autoComplete="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder={t("phonePlaceholder")}
             disabled={isLoading}
           />
         </div>

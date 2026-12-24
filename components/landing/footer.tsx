@@ -53,7 +53,7 @@ export function LandingFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#pricing" className="hover:text-foreground transition-colors">
+                  <Link href="/pricing" className="hover:text-foreground transition-colors">
                     {t("nav.pricing")}
                   </Link>
                 </li>

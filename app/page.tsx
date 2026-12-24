@@ -1,6 +1,6 @@
+import { createClient } from "@/lib/supabase/server";
 import { getServerSession } from "@/lib/session";
 import { getUserTenants } from "@/services/tenant";
-import { createClient } from "@/lib/supabase/server";
 import { LandingHeader } from "@/components/landing/header";
 import { HeroSection } from "@/components/landing/hero-section";
 import { SchoolLogosSection } from "@/components/landing/school-logos-section";
@@ -8,7 +8,7 @@ import { PromoSection } from "@/components/landing/promo-section";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { ScreenshotsSection } from "@/components/landing/screenshots-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
-import { PricingSection } from "@/components/landing/pricing-section";
+import { FreePlanSection } from "@/components/landing/free-plan-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { CtaSection } from "@/components/landing/cta-section";
 import { LandingFooter } from "@/components/landing/footer";
@@ -28,16 +28,13 @@ export default async function LandingPage() {
     }
   }
 
-  // Fetch pricing data from Supabase
   const supabase = await createClient();
-  const { data: plans } = await supabase
+  const { data: freePlan } = await supabase
     .from("plans")
-    .select("id, name, description, display_features, is_enterprise, is_recommended, sort_order")
+    .select("id, name, description, display_features")
+    .eq("id", "free")
     .eq("is_active", true)
-    .order("sort_order");
-  const { data: planPrices } = await supabase
-    .from("plan_prices")
-    .select("plan_id, interval, amount, currency");
+    .maybeSingle();
 
   return (
     <main className="landing-editorial min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/15 selection:text-primary">
@@ -49,9 +46,8 @@ export default async function LandingPage() {
         <ScreenshotsSection />
         <HowItWorksSection />
         <FeaturesSection />
-        <PricingSection 
-          plans={plans ?? []} 
-          planPrices={planPrices ?? []} 
+        <FreePlanSection
+          plan={freePlan}
           isAuthenticated={!!session}
           dashboardUrl={dashboardUrl}
         />

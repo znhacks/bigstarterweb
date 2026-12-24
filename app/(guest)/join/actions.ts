@@ -6,14 +6,18 @@ import { verifyInviteToken } from "@/lib/invite/token";
 import { invitationRepository } from "@/supabase/repositories/invitations";
 import { membershipRepository } from "@/supabase/repositories/memberships";
 import { tenantRepository } from "@/supabase/repositories/tenants";
+import { normalizePhoneNumber } from "@/lib/i18n/phone";
 
 export type AcceptResult =
   | { ok: true; id: string; slug: string; already?: boolean }
-  | { ok: false; code: "auth" | "invalid" | "email_mismatch" | "failed" };
+  | { ok: false; code: "auth" | "invalid" | "email_mismatch" | "invalid_phone" | "failed" };
 
-export async function acceptInvitation(token: string): Promise<AcceptResult> {
+export async function acceptInvitation(token: string, phone?: string): Promise<AcceptResult> {
   const user = await getUser();
   if (!user) return { ok: false, code: "auth" };
+
+  const normalizedPhone = normalizePhoneNumber(phone || "");
+  if (!normalizedPhone) return { ok: false, code: "invalid_phone" };
 
   const payload = verifyInviteToken(token);
   if (!payload) return { ok: false, code: "invalid" };
@@ -44,6 +48,16 @@ export async function acceptInvitation(token: string): Promise<AcceptResult> {
   if (!tenant) return { ok: false, code: "invalid" };
 
   const memberships = await membershipRepository(supabaseAdmin);
+  const { error: phoneError } = await supabaseAdmin
+    .from("profiles")
+    .update({ phone: normalizedPhone })
+    .eq("id", user.id);
+
+  if (phoneError) {
+    console.error("[acceptInvitation] update phone gagal:", phoneError.message);
+    return { ok: false, code: "failed" };
+  }
+
   const { data: existing } = await memberships
     .query()
     .select("id")

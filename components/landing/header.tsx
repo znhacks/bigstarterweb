@@ -103,7 +103,12 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
     },
   ];
 
-  const helpItems: NavItem[] = [
+  const communityItems: NavItem[] = [
+    {
+      label: t("nav.pricing"),
+      description: "Paket langganan dan harga",
+      href: "/pricing",
+    },
     {
       label: "Panduan",
       description: "Petunjuk penggunaan aplikasi",
@@ -144,13 +149,10 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
         {/* Desktop Navigation */}
         <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-7 text-sm font-medium text-muted-foreground">
           <NavMenu label={t("nav.features")} items={productItems} />
-          <Link href="/#pricing" className="hover:text-foreground transition-colors">
-            {t("nav.pricing")}
-          </Link>
           <Link href="/daftarsekolah" className="hover:text-foreground transition-colors">
             {t("nav.schools")}
           </Link>
-          <NavMenu label="Bantuan" items={helpItems} />
+          <NavMenu label="Komunitas" items={communityItems} />
           <Link href="/about" className="hover:text-foreground transition-colors">
             {t("nav.about")}
           </Link>
@@ -216,14 +218,6 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             >
               Screenshot
             </Link>
-            <Link
-              href="/#pricing"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
-            >
-              {t("nav.pricing")}
-            </Link>
-
             <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
               {t("nav.schools")}
             </p>
@@ -236,8 +230,15 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
             </Link>
 
             <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
-              Bantuan
+              Komunitas
             </p>
+            <Link
+              href="/pricing"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
+            >
+              {t("nav.pricing")}
+            </Link>
             <a
               href="https://tutorial.jurnalmengajar.com"
               target="_blank"
