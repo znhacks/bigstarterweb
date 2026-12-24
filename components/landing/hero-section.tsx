@@ -10,7 +10,7 @@ import { StoreButtons } from "@/components/landing/store-buttons";
 import { PhoneFrame } from "@/components/landing/phone-frame";
 import { VideoDemoDialog } from "@/components/landing/video-demo-dialog";
 import heroBgImg from "@/assets/hero-bg.jpg";
-import dasborGuruImg from "@/assets/dasbor_guru.png";
+import dasborGuruImg from "@/assets/dasbor_guru.webp";
 import laporanJurnalImg from "@/assets/download_jurnal.png";
 
 export function HeroSection({ isAuthenticated, dashboardUrl }: { isAuthenticated?: boolean, dashboardUrl?: string }) {
