@@ -13,9 +13,11 @@ type FreePlan = {
 };
 
 const FALLBACK_FEATURES = [
-  "Kontrol 1 sekolah",
-  "30 Guru di Jurnal Mengajar",
-  "1 admin dasbor sekolah"
+  "1 sekolah terdaftar",
+  "Hingga 30 guru",
+  "1 admin sekolah",
+  "Jurnal mengajar, presensi & monitoring kelas",
+  "Kode aktivasi paket Gratis"
 ];
 
 export function FreePlanSection({

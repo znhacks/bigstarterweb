@@ -122,6 +122,8 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
             const activePrice = price ?? fallbackPrice;
 
             const planName = plan.name[locale] ?? plan.name["en"] ?? plan.id;
+            const planDescription =
+              plan.description?.[locale] ?? plan.description?.["en"] ?? "";
             const features: string[] =
               plan.display_features?.[locale] ??
               plan.display_features?.["en"] ??
@@ -165,6 +167,11 @@ export function PricingSection({ plans, planPrices, isAuthenticated, dashboardUr
                     </span>
                   )}
                 </div>
+                {planDescription && (
+                  <p className="text-sm leading-relaxed text-muted-foreground mb-5">
+                    {planDescription}
+                  </p>
+                )}
                 <div className="mb-6">
                   {hasDiscount && originalPriceLabel && (
                     <div className="mb-1.5">

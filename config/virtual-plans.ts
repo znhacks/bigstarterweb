@@ -5,27 +5,30 @@ export const VIRTUAL_PLANS_CONFIG = {
       id: "free",
       name: { en: "Free", id: "Gratis", ar: "مجاني" },
       description: {
-        en: "Basic plan for small schools",
-        id: "Paket dasar untuk sekolah kecil",
-        ar: "خطة أساسية للمدارس الصغيرة"
+        en: "Free plan for small schools starting their digital teaching journal journey.",
+        id: "Paket gratis untuk sekolah kecil yang baru memulai digitalisasi jurnal mengajar.",
+        ar: "خطة مجانية للمدارس الصغيرة التي تبدأ رحلة السجلات التعليمية الرقمية."
       },
       displayFeatures: {
         en: [
-          "Control 1 school",
-          "30 Teachers in Jurnal Mengajarku",
-          "1 Admin user",
-          "Free tier activation code"
+          "1 registered school",
+          "Up to 30 teachers",
+          "1 school administrator",
+          "Teaching journals, attendance & classroom monitoring",
+          "Free plan activation code"
         ],
         id: [
-          "Kontrol 1 sekolah",
-          "30 Guru di Jurnal Mengajarku",
-          "1 Pengurus sekolah",
-          "Kode aktivasi tier Gratis"
+          "1 sekolah terdaftar",
+          "Hingga 30 guru",
+          "1 admin sekolah",
+          "Jurnal mengajar, presensi & monitoring kelas",
+          "Kode aktivasi paket Gratis"
         ],
         ar: [
-          "تحكم في مدرسة واحدة",
-          "30 معلمًا في Jurnal Mengajarku",
-          "مستخدم واحد في المنظمة",
+          "مدرسة واحدة مسجلة",
+          "حتى 30 معلمًا",
+          "مسؤول واحد للمدرسة",
+          "سجلات التدريس والحضور ومراقبة الفصول",
           "رمز تفعيل الخطة المجانية"
         ]
       }
@@ -37,28 +40,34 @@ export const VIRTUAL_PLANS_CONFIG = {
       id: "enterprise",
       name: { en: "Enterprise", id: "Enterprise", ar: "Enterprise" },
       description: {
-        en: "Custom solutions for large school networks",
-        id: "Solusi khusus untuk jaringan sekolah besar",
-        ar: "حلول مخصصة لشبكات المدارس الكبيرة"
+        en: "Custom solution for large school networks with flexible capacity and licensing.",
+        id: "Solusi khusus untuk jaringan sekolah besar dengan kapasitas dan lisensi yang dapat disesuaikan.",
+        ar: "حل مخصص لشبكات المدارس الكبيرة مع سعة وترخيص مرنين."
       },
       displayFeatures: {
         en: [
-          "Unlimited schools control",
+          "Unlimited schools",
           "Custom teacher capacity",
           "Unlimited school administrators",
+          "Teaching journals, attendance & classroom monitoring",
+          "Full journal data export (CSV/Excel)",
           "Custom activation codes & licensing"
         ],
         id: [
-          "Kontrol sekolah tanpa batas",
+          "Sekolah tanpa batas",
           "Kapasitas guru kustom",
-          "Pengurus sekolah tanpa batas",
+          "Admin sekolah tanpa batas",
+          "Jurnal mengajar, presensi & monitoring kelas",
+          "Ekspor data jurnal lengkap (CSV/Excel)",
           "Kode aktivasi kustom & lisensi khusus"
         ],
         ar: [
-          "تحكم غير محدود في المدارس",
-          "سعة معلمين مخصصة",
-          "مستخدمين غير محدودين في المنظمة",
-          "رموز تفعيل وترخيص مخصص"
+          "عدد غير محدود من المدارس",
+          "سعة معلمين مخصصة (حتى 9,999)",
+          "مسؤولون غير محدودون للمدرسة",
+          "سجلات التدريس والحضور ومراقبة الفصول",
+          "تصدير كامل لبيانات السجلات (CSV/Excel)",
+          "رموز تفعيل وترخيص مخصصة"
         ]
       }
     }
