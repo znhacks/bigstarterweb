@@ -1,7 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
+﻿import { createClient } from "@supabase/supabase-js";
 
-const url = "https://egcxjuudphnbjwqhhbra.supabase.co";
-const key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnY3hqdXVkcGhuYmp3cWhoYnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyNTIzNDAsImV4cCI6MjA5NjgyODM0MH0.cmSDtVTxAcouchEt38uNZXyKvR860fzsa9TKxVhfVtw";
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 
 const supabase = createClient(url, key);
 
@@ -15,9 +15,9 @@ async function recreateCleanUsers() {
   });
 
   if (err1) {
-    console.error("❌ Failed to create jordy@bigstarter.com:", err1.message);
+    console.error("âŒ Failed to create jordy@bigstarter.com:", err1.message);
   } else {
-    console.log("✅ Created jordy@bigstarter.com with ID:", user1.user?.id);
+    console.log("âœ… Created jordy@bigstarter.com with ID:", user1.user?.id);
 
     if (user1.user?.id) {
       const uId = user1.user.id;
@@ -55,9 +55,9 @@ async function recreateCleanUsers() {
   });
 
   if (err2) {
-    console.error("❌ Failed to create admin11mlg@jurnal.com:", err2.message);
+    console.error("âŒ Failed to create admin11mlg@jurnal.com:", err2.message);
   } else {
-    console.log("✅ Created admin11mlg@jurnal.com with ID:", user2.user?.id);
+    console.log("âœ… Created admin11mlg@jurnal.com with ID:", user2.user?.id);
 
     if (user2.user?.id) {
       const uId = user2.user.id;
@@ -91,9 +91,9 @@ async function recreateCleanUsers() {
   });
 
   if (loginRes.error) {
-    console.error("❌ Login failed:", loginRes.error.message);
+    console.error("âŒ Login failed:", loginRes.error.message);
   } else {
-    console.log("🎉 LOGIN SUCCESSFUL FOR JORDY!", loginRes.data.user?.email);
+    console.log("ðŸŽ‰ LOGIN SUCCESSFUL FOR JORDY!", loginRes.data.user?.email);
   }
 }
 

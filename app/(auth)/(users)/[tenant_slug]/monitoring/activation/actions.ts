@@ -117,7 +117,7 @@ export async function generateJurnalActivationCode(
     let attempts = 0;
 
     while (!isUnique && attempts < 15) {
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      const randomNum = crypto.randomInt(1000, 10000);
       const candidate = `${prefix}-${randomNum}`;
 
       const { data: existingSchool } = await dbClient
@@ -134,7 +134,7 @@ export async function generateJurnalActivationCode(
     }
 
     if (!generatedCode) {
-      const fallbackNum = Math.floor(10000 + Math.random() * 90000);
+      const fallbackNum = crypto.randomInt(10000, 100000);
       generatedCode = `${prefix}-${fallbackNum}`;
     }
 

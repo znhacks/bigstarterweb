@@ -58,7 +58,7 @@ async function redeemCouponIfPresent(
   try {
     const { data: redeemResult, error: redeemErr } = await supabaseAdmin.rpc("redeem_coupon", {
       p_code: couponCode,
-      p_tenant: tenantId
+      p_tenant_id: tenantId
     });
     if (redeemErr) {
       console.error(`[webhook] redeem_coupon error: ${redeemErr.message}`);

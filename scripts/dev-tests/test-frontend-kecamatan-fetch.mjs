@@ -1,8 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
+﻿import { createClient } from "@supabase/supabase-js";
 
 // Anon key used in frontend lib/supabase.ts
-const destUrl = "https://egcxjuudphnbjwqhhbra.supabase.co";
-const destAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnY3hqdXVkcGhuYmp3cWhoYnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyNTIzNDAsImV4cCI6MjA5NjgyODM0MH0.cmSDtVTxAcouchEt38uNZXyKvR860fzsa9TKxVhfVtw";
+const destUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+const destAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 
 const supabase = createClient(destUrl, destAnonKey);
 
@@ -11,7 +11,7 @@ async function testFrontendFetch() {
 
   // 1. Test count of kecamatan
   const { count, error: countErr } = await supabase.from("kecamatan").select("*", { count: "exact", head: true });
-  console.log("Kecamatan total count via anon key:", countErr ? `❌ ${countErr.message}` : `${count} rows`);
+  console.log("Kecamatan total count via anon key:", countErr ? `âŒ ${countErr.message}` : `${count} rows`);
 
   // 2. Fetch sample cities in East Java (Jawa Timur state_id = 1827)
   const { data: cities } = await supabase.from("cities").select("id, name").eq("state_id", 1827).order("name", { ascending: true });
@@ -26,7 +26,7 @@ async function testFrontendFetch() {
         .order("nama_kecamatan", { ascending: true })
         .range(0, 2000);
       
-      console.log(`  City '${city.name}' (id=${city.id}): ${kecErr ? `❌ ${kecErr.message}` : `${kecs?.length} kecamatan`}`);
+      console.log(`  City '${city.name}' (id=${city.id}): ${kecErr ? `âŒ ${kecErr.message}` : `${kecs?.length} kecamatan`}`);
       if (kecs && kecs.length > 0) {
         console.log(`    -> Sample: ${kecs.slice(0, 3).map(k => k.nama_kecamatan).join(", ")}`);
       }
@@ -45,7 +45,7 @@ async function testFrontendFetch() {
         .order("nama_kecamatan", { ascending: true })
         .range(0, 2000);
       
-      console.log(`  City '${city.name}' (id=${city.id}): ${kecErr ? `❌ ${kecErr.message}` : `${kecs?.length} kecamatan`}`);
+      console.log(`  City '${city.name}' (id=${city.id}): ${kecErr ? `âŒ ${kecErr.message}` : `${kecs?.length} kecamatan`}`);
     }
   }
 }

@@ -26,11 +26,17 @@ try {
   }
 } catch (e) {}
 
-const STUDIO_HOST = "db.jurnalmengajar.com";
-const STUDIO_AUTH = Buffer.from("jurnal:2ddfDl4N5YJ7yrozPLZv").toString("base64");
-const SERVICE_ROLE_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3OTMyNTY4ODgsImV4cCI6MTk1MDkzNjg4OH0.RB70kyB5Zk39oH4jROXxgBa9TXm2xi4sqeGkAQkmB3s";
+const STUDIO_HOST = process.env.STUDIO_HOST || "db.jurnalmengajar.com";
+const STUDIO_AUTH_USER = process.env.STUDIO_AUTH_USER;
+const STUDIO_AUTH_PASS = process.env.STUDIO_AUTH_PASS;
+if (!STUDIO_AUTH_USER || !STUDIO_AUTH_PASS) {
+  throw new Error("Set STUDIO_AUTH_USER dan STUDIO_AUTH_PASS di environment.");
+}
+const STUDIO_AUTH = Buffer.from(`${STUDIO_AUTH_USER}:${STUDIO_AUTH_PASS}`).toString("base64");
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!SERVICE_ROLE_KEY) {
+  throw new Error("Set SUPABASE_SERVICE_ROLE_KEY di environment.");
+}
 
 function executeSql(query) {
   return new Promise((resolve, reject) => {

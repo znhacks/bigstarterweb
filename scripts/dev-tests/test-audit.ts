@@ -1,4 +1,4 @@
-import { parseAuditForHumans, formatFieldLabel, formatFieldValue } from "@/lib/audit-formatters";
+﻿import { parseAuditForHumans, formatFieldLabel, formatFieldValue } from "@/lib/audit-formatters";
 import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 
@@ -62,7 +62,7 @@ const testCases = [
     payload: {
       email: "staf.keuangan@jurnal.sch.id",
       role: "Admin Sekolah",
-      token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      token: "dummy-token"
     },
     context: { isVpn: false }
   },

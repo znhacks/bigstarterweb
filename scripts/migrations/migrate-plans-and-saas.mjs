@@ -1,12 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Source: JMPANEL (bsicqpiqskrwqesqijtf)
-const sourceUrl = "https://bsicqpiqskrwqesqijtf.supabase.co";
-const sourceKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzaWNxcGlxc2tyd3Flc3FpanRmIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTcxNzEzOSwiZXhwIjoyMTAxMjkzMTM5fQ.N2LIkjqEkzbPcdJvs9aFbM9JomuVH45IIADDBV8EwMo";
+// Kredensial WAJIB dari environment variable. Jangan hardcode service role key.
+const sourceUrl = process.env.SOURCE_SUPABASE_URL;
+const sourceKey = process.env.SOURCE_SUPABASE_SERVICE_ROLE_KEY;
+if (!sourceUrl || !sourceKey) {
+  throw new Error("Set SOURCE_SUPABASE_URL dan SOURCE_SUPABASE_SERVICE_ROLE_KEY di environment.");
+}
 
-// Destination: JURNALMENGAJAR (egcxjuudphnbjwqhhbra)
-const destUrl = "https://egcxjuudphnbjwqhhbra.supabase.co";
-const destKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnY3hqdXVkcGhuYmp3cWhoYnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyNTIzNDAsImV4cCI6MjA5NjgyODM0MH0.cmSDtVTxAcouchEt38uNZXyKvR860fzsa9TKxVhfVtw";
+const destUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+const destKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+if (!destUrl || !destKey) {
+  throw new Error("Set NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di environment.");
+}
 
 const sourceSupabase = createClient(sourceUrl, sourceKey);
 const destSupabase = createClient(destUrl, destKey);

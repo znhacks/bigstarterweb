@@ -1,7 +1,6 @@
 "use server";
 
 import { bigstarterConfig } from "@/bigstarter.config";
-import { createClient as createSystemClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/lib/supabase/server";
 import { getRoleByName } from "@/supabase/helper/roles";
 import { cookies } from "next/headers";
@@ -10,7 +9,7 @@ import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { membershipRepository } from "@/supabase/repositories/memberships";
 import { jurnalMengajarSupabase } from "@/lib/jurnalmengajar-supabase";
-import { generateUniqueTenantCode } from "@/lib/tenant";
+import { generateUniqueTenantCode, generateRandomSlugSuffix } from "@/lib/tenant";
 import { resolveTenantAuthorityFull } from "@/lib/billing/tenant-auth";
 import { PERMISSIONS, hasPermission } from "@/modules/rbac/shared";
 import { z } from "zod";
@@ -26,20 +25,8 @@ const createTenantInputSchema = z.object({
   school_ids: z.string().max(4000).optional().nullable()
 });
 
-const serviceKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY &&
-    !process.env.SUPABASE_SERVICE_ROLE_KEY.includes("your_")
-    ? process.env.SUPABASE_SERVICE_ROLE_KEY
-    : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-const systemSupabase = createSystemClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  serviceKey,
-  {
-    db: { schema: "public" },
-    auth: { persistSession: false }
-  }
-);
+// Selalu gunakan service-role client untuk operasi sistem (tidak pernah fallback ke anon key).
+const systemSupabase = supabaseAdmin;
 
 export async function createTenant(formData: FormData) {
   const defaultSupabase = await createServerClient();
@@ -115,7 +102,7 @@ export async function createTenant(formData: FormData) {
       .maybeSingle();
 
     if (existingTenant) {
-      const suffix = Math.random().toString(36).substring(2, 6);
+      const suffix = generateRandomSlugSuffix(4);
       slug = `${slug}-${suffix}`;
     }
 
@@ -286,7 +273,7 @@ export async function setupRegistrationTenant(params: {
         .maybeSingle();
 
       if (existingTenant) {
-        const suffix = Math.random().toString(36).substring(2, 6);
+        const suffix = generateRandomSlugSuffix(4);
         slug = `${slug}-${suffix}`;
       }
 
@@ -571,7 +558,30 @@ export async function syncTenantSchools(tenantId: string, schoolCodesOrIds: stri
     return;
   }
 
-  await syncTenantSchoolsInternal(tenantId, schoolCodesOrIds, supabaseAdmin);
+  // Hanya izinkan sinkronisasi kode yang sudah tervalidasi & tersimpan di tenants.school_code
+  // (mencegah pemanggilan server action langsung dengan kode sekolah tenant lain).
+  const { data: tenant } = await supabaseAdmin
+    .from("tenants")
+    .select("school_code")
+    .eq("id", tenantId)
+    .maybeSingle();
+  if (!tenant) return;
+
+  const allowedCodes = new Set(
+    String(tenant.school_code || "")
+      .split(",")
+      .map((c: string) => c.trim().toLowerCase())
+      .filter(Boolean)
+  );
+  const requested = (schoolCodesOrIds || [])
+    .flatMap((c) => (typeof c === "string" ? c.split(",") : []))
+    .map((c) => c.trim())
+    .filter(Boolean);
+  if (requested.some((c) => !allowedCodes.has(c.toLowerCase()))) {
+    return;
+  }
+
+  await syncTenantSchoolsInternal(tenantId, requested, supabaseAdmin);
 }
 
 /**
@@ -664,7 +674,7 @@ export async function getUserSchoolsAction(tenantSlug?: string) {
       const { data: tData } = await dbClient
         .from("tenants")
         .select("id, name, school_code")
-        .ilike("slug", tenantSlug)
+        .eq("slug", tenantSlug)
         .maybeSingle();
 
       if (!tData) return list;
@@ -764,7 +774,7 @@ export async function getTenantDashboardDataAction(
       const { data: t } = await supabaseAdmin
         .from("tenants")
         .select("id, name, slug, school_code")
-        .ilike("slug", tenantSlug)
+        .eq("slug", tenantSlug)
         .maybeSingle();
       targetTenant = t;
     }
@@ -930,7 +940,7 @@ export async function getTenantSubscriptionStatusAction(tenantSlug: string) {
     const { data: tenant } = await supabaseAdmin
       .from("tenants")
       .select("id, name, slug")
-      .ilike("slug", slug)
+      .eq("slug", slug)
       .maybeSingle();
 
     if (!tenant) {
@@ -1027,7 +1037,7 @@ export async function leaveTenantAction(tenantSlugOrId: string): Promise<{
     if (isUuid) {
       tenantQuery = tenantQuery.eq("id", cleanIdentifier);
     } else {
-      tenantQuery = tenantQuery.ilike("slug", cleanIdentifier);
+      tenantQuery = tenantQuery.eq("slug", cleanIdentifier);
     }
 
     let { data: tenant } = await tenantQuery.maybeSingle();

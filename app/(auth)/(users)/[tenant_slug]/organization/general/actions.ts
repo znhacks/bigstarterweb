@@ -197,6 +197,69 @@ export async function updateSchoolCodeAction(tenantId: string, schoolCode: strin
       };
     }
 
+    const CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9.-]{1,63}$/;
+    for (const code of nonEmptyCodes) {
+      if (!CODE_PATTERN.test(code)) {
+        return { error: "Format Kode Sekolah tidak valid." };
+      }
+
+      // Tolak kode yang sudah dimiliki tenant lain (mencegah pembajakan data sekolah).
+      const { data: conflictingTenants } = await tenantRepo
+        .query()
+        .select("id, school_code")
+        .neq("id", tenantId)
+        .ilike("school_code", `%${code}%`);
+
+      const ownedByOtherTenant = (conflictingTenants || []).some((t: any) =>
+        String(t.school_code || "")
+          .split(",")
+          .map((c: string) => c.trim().toLowerCase())
+          .includes(code.toLowerCase())
+      );
+      if (ownedByOtherTenant) {
+        return { error: "Kode Sekolah sudah terhubung ke sekolah lain." };
+      }
+
+      try {
+        const { data: conflictingLinks } = await supabaseAdmin
+          .from("tenant_schools")
+          .select("tenant_id, school_code")
+          .neq("tenant_id", tenantId)
+          .ilike("school_code", `%${code}%`);
+        const linkedToOtherTenant = (conflictingLinks || []).some((l: any) =>
+          String(l.school_code || "")
+            .split(",")
+            .map((c: string) => c.trim().toLowerCase())
+            .includes(code.toLowerCase())
+        );
+        if (linkedToOtherTenant) {
+          return { error: "Kode Sekolah sudah terhubung ke sekolah lain." };
+        }
+      } catch {
+        // table might not exist in some deployments; ownership check on tenants still applies
+      }
+
+      // Pastikan kode sekolah benar-benar ada di database Jurnal Mengajar.
+      try {
+        const { jurnalMengajarSupabaseAdmin } = await import("@/lib/jurnalmengajar-supabase");
+        const { data: jSchools } = await jurnalMengajarSupabaseAdmin
+          .from("schools")
+          .select("id, code")
+          .ilike("code", `%${code}%`);
+        const existsInJurnal = (jSchools || []).some((s: any) =>
+          String(s.code || "")
+            .split(",")
+            .map((c: string) => c.trim().toLowerCase())
+            .includes(code.toLowerCase())
+        );
+        if (!existsInJurnal) {
+          return { error: "Kode Sekolah tidak ditemukan." };
+        }
+      } catch {
+        return { error: "Gagal memverifikasi Kode Sekolah." };
+      }
+    }
+
     const formattedCode = nonEmptyCodes.length === 0 ? "" : nonEmptyCodes.join(",");
 
     const { error } = await tenantRepo
@@ -256,7 +319,7 @@ export async function getOrganizationDetailsAction(tenantIdOrSlug: string) {
         const { data: t } = await repo
           .query()
           .select(TENANT_DETAIL_FIELDS)
-          .ilike("slug", identifier)
+          .eq("slug", identifier)
           .maybeSingle();
         tenantData = t;
       }

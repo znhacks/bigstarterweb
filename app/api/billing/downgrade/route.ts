@@ -4,11 +4,22 @@ import { isTenantMember, canManageBilling } from "@/lib/billing/tenant-auth";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { subscriptionRepository } from "@/supabase/repositories/subscriptions";
 import { resolveBillingOwner, ownerFilter } from "@/lib/billing/owner";
+import { planRepository } from "@/supabase/repositories/plans";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { tenantId, targetPlanId } = body;
+    const body = await req.json().catch(() => null);
+    const tenantId = body?.tenantId;
+    const targetPlanId = body?.targetPlanId;
+
+    if (typeof tenantId !== "string" || !UUID_PATTERN.test(tenantId)) {
+      return NextResponse.json({ error: "tenantId tidak valid" }, { status: 400 });
+    }
+    if (typeof targetPlanId !== "string" || !targetPlanId.trim() || targetPlanId.length > 100) {
+      return NextResponse.json({ error: "Paket target tidak valid" }, { status: 400 });
+    }
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
@@ -35,6 +46,16 @@ export async function POST(req: Request) {
         { error: "Forbidden: tidak memiliki izin mengelola billing tenant" },
         { status: 403 }
       );
+    }
+
+    const planRepo = await planRepository(supabaseAdmin);
+    const { data: targetPlan } = await planRepo
+      .query()
+      .select("id")
+      .eq("id", targetPlanId)
+      .maybeSingle();
+    if (!targetPlan) {
+      return NextResponse.json({ error: "Paket target tidak ditemukan" }, { status: 400 });
     }
 
     const owner = resolveBillingOwner({ tenantId, userId: user.id });

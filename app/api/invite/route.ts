@@ -8,7 +8,7 @@ import { supabaseAdmin } from "@/lib/api/supabase-server";
 import { roleRepository } from "@/supabase/repositories/roles";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { invitationRepository } from "@/supabase/repositories/invitations";
-import { hasPermission } from "@/modules/rbac/shared";
+import { hasPermission, canAssignRole } from "@/modules/rbac/shared";
 import { PERMISSIONS } from "@/modules/rbac/shared";
 import { sendEmail } from "@/lib/mail/dispatcher";
 import { recordAuditLog } from "@/lib/audit";
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
       await roleRepository(dbClient)
     )
       .query()
-      .select("name")
+      .select("id, name, role_permissions(permissions(name))")
       .eq("id", roleId)
       .maybeSingle();
 
@@ -64,6 +64,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Role tidak valid." }, { status: 400 });
     }
     const role = roleData.name;
+    const rolePermissions = (((roleData as any).role_permissions ?? []) as any[])
+      .map((rp: any) => rp?.permissions?.name)
+      .filter((name: any): name is string => typeof name === "string");
 
     // 2. Temukan tenant berbasis tenantId atau tenantSlug (prioritas UUID / slug unik)
     let tenantQuery = (await tenantRepository(dbClient))
@@ -97,6 +100,13 @@ export async function POST(req: Request) {
     if (!canInvite) {
       return NextResponse.json(
         { error: "Akses ditolak: hanya pengguna dengan izin members.invite yang dapat mengundang anggota." },
+        { status: 403 }
+      );
+    }
+
+    if (!canAssignRole(permissions, rolePermissions)) {
+      return NextResponse.json(
+        { error: "Akses ditolak: role undangan melebihi otoritas Anda." },
         { status: 403 }
       );
     }

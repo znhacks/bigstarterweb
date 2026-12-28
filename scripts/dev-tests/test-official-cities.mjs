@@ -1,7 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
+﻿import { createClient } from "@supabase/supabase-js";
 
-const destUrl = "https://egcxjuudphnbjwqhhbra.supabase.co";
-const destAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnY3hqdXVkcGhuYmp3cWhoYnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyNTIzNDAsImV4cCI6MjA5NjgyODM0MH0.cmSDtVTxAcouchEt38uNZXyKvR860fzsa9TKxVhfVtw";
+const destUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+const destAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 
 const supabase = createClient(destUrl, destAnonKey);
 
@@ -29,7 +29,7 @@ async function testOfficialCities() {
       .eq("id_kab_kota", city.id)
       .order("nama_kecamatan", { ascending: true });
     
-    console.log(`  ✅ '${city.name}' (id=${city.id}): ${kecs?.length} kecamatan (${kecs?.slice(0, 3).map(k => k.nama_kecamatan).join(", ")})`);
+    console.log(`  âœ… '${city.name}' (id=${city.id}): ${kecs?.length} kecamatan (${kecs?.slice(0, 3).map(k => k.nama_kecamatan).join(", ")})`);
   }
 
   console.log("\n=== TESTING DIRECT KECAMATAN BY PROVINCE (id_provinsi = 1827) ===");

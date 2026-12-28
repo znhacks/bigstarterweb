@@ -9,12 +9,14 @@ interface CacheEntry {
   timestamp: number;
 }
 
-const currencyCache: Record<string, CacheEntry> = {};
+const currencyCache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 60 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 32;
+const CURRENCY_CODE_PATTERN = /^[A-Z]{3}$/;
 
 async function fetchRatesWithCache(base: string): Promise<CurrencyRates> {
   const now = Date.now();
-  const cached = currencyCache[base];
+  const cached = currencyCache.get(base);
 
   if (cached && now - cached.timestamp < CACHE_TTL_MS) {
     return cached.data;
@@ -23,10 +25,14 @@ async function fetchRatesWithCache(base: string): Promise<CurrencyRates> {
   const provider = getCurrencyProvider();
   try {
     const freshRates = await provider.getLatestRates(base);
-    currencyCache[base] = {
+    if (currencyCache.size >= MAX_CACHE_ENTRIES) {
+      const oldestKey = currencyCache.keys().next().value;
+      if (oldestKey) currencyCache.delete(oldestKey);
+    }
+    currencyCache.set(base, {
       data: freshRates,
       timestamp: now
-    };
+    });
     return freshRates;
   } catch (error) {
     if ((CURRENCY.activeProvider as string) !== "mock") {
@@ -45,8 +51,19 @@ export async function convertCurrency(
   targetCurrency: string,
   sourceCurrency?: string
 ): Promise<{ amount: number; rate: number }> {
-  const normalizedTarget = targetCurrency.toUpperCase();
-  const normalizedSource = (sourceCurrency || CURRENCY.base).toUpperCase();
+  if (typeof amount !== "number" || !Number.isFinite(amount)) {
+    throw new Error("Nominal tidak valid.");
+  }
+
+  const normalizedTarget = String(targetCurrency || "").trim().toUpperCase();
+  const normalizedSource = String(sourceCurrency || CURRENCY.base).trim().toUpperCase();
+
+  if (
+    !CURRENCY_CODE_PATTERN.test(normalizedTarget) ||
+    !CURRENCY_CODE_PATTERN.test(normalizedSource)
+  ) {
+    throw new Error("Kode mata uang tidak valid.");
+  }
 
   if (normalizedSource === normalizedTarget) {
     return { amount, rate: 1 };

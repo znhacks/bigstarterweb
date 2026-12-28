@@ -51,7 +51,7 @@ export function useActiveTenant() {
         const { data: directTenant } = await supabase
           .from("tenants")
           .select("id, name, slug, logo")
-          .ilike("slug", tenantSlug)
+          .eq("slug", tenantSlug)
           .maybeSingle();
 
         if (directTenant) {

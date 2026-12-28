@@ -150,8 +150,25 @@ export async function clearRateLimitPersistent(identifier: string): Promise<void
   }
 }
 
+function isValidIp(value: string): boolean {
+  const ip = value.trim();
+  if (!ip) return false;
+  // IPv4
+  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+    return ip.split(".").every((part) => {
+      const n = Number(part);
+      return Number.isInteger(n) && n >= 0 && n <= 255;
+    });
+  }
+  // IPv6 (longgar namun aman: hanya karakter hex, titik, dan titik dua)
+  return /^[0-9a-fA-F:.]+$/.test(ip) && ip.includes(":") && ip.length <= 45;
+}
+
 /**
- * Ekstraksi IP Client dari request headers Next.js (aman di balik proxy / Vercel / Cloudflare).
+ * Ekstraksi IP Client dari request headers Next.js.
+ * Header proxy hanya dipercaya jika aplikasi memang berjalan di balik
+ * proxy/edge yang menimpa header tersebut (Vercel/Cloudflare/flag eksplisit),
+ * sehingga klien tidak bisa memalsukan IP untuk mem-bypass rate limit.
  */
 export function getClientIp(req: Request | Headers | { get(name: string): string | null }): string {
   const getHeader = (name: string): string | null => {
@@ -164,21 +181,35 @@ export function getClientIp(req: Request | Headers | { get(name: string): string
     return null;
   };
 
-  const cfConnectingIp = getHeader("cf-connecting-ip");
-  if (cfConnectingIp) return cfConnectingIp.split(",").pop()?.trim() || "127.0.0.1";
+  const trustVercel = process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV);
+  const trustCloudflare = process.env.CF_PAGES === "1" || process.env.TRUST_CLOUDFLARE_PROXY === "1";
+  const trustProxyHeaders = trustVercel || trustCloudflare || process.env.TRUST_PROXY_HEADERS === "1";
 
-  const vercelForwardedFor = getHeader("x-vercel-forwarded-for");
-  if (vercelForwardedFor) return vercelForwardedFor.split(",")[0].trim();
+  if (trustCloudflare) {
+    const cfConnectingIp = getHeader("cf-connecting-ip");
+    const candidate = cfConnectingIp?.split(",").pop()?.trim();
+    if (candidate && isValidIp(candidate)) return candidate;
+  }
 
-  const realIp = getHeader("x-real-ip");
-  if (realIp) return realIp.split(",").pop()?.trim() || "127.0.0.1";
+  if (trustVercel) {
+    const vercelForwardedFor = getHeader("x-vercel-forwarded-for");
+    const candidate = vercelForwardedFor?.split(",")[0]?.trim();
+    if (candidate && isValidIp(candidate)) return candidate;
+  }
+
+  if (trustProxyHeaders) {
+    const realIp = getHeader("x-real-ip");
+    const candidate = realIp?.split(",").pop()?.trim();
+    if (candidate && isValidIp(candidate)) return candidate;
+  }
 
   const forwarded = getHeader("x-forwarded-for");
   if (forwarded) {
     // Entri terakhir adalah hop yang paling dekat dengan proxy tepercaya;
     // entri paling kiri dapat dipalsukan oleh klien.
     const hops = forwarded.split(",").map((h) => h.trim()).filter(Boolean);
-    if (hops.length > 0) return hops[hops.length - 1];
+    const last = hops[hops.length - 1];
+    if (last && isValidIp(last)) return last;
   }
 
   return "127.0.0.1";

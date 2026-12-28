@@ -40,8 +40,9 @@ export async function changeMemberRoleAction(
 
     const { data: targetMembership } = await (await membershipRepository(supabase))
       .query()
-      .select("id, user_id, role_id, roles(name)")
+      .select("id, user_id, role_id, tenant_id, roles(name, hierarchy_level, role_permissions(permissions(name)))")
       .eq("id", membershipId)
+      .eq("tenant_id", tenantId)
       .maybeSingle();
 
     if (!targetMembership) return { error: "Anggota tidak ditemukan." };
@@ -50,9 +51,25 @@ export async function changeMemberRoleAction(
       return { error: "Anda tidak dapat mengubah peran akun Anda sendiri." };
     }
 
+    const targetRole = (targetMembership as any).roles;
+    const existingTargetPermissions = ((targetRole?.role_permissions ?? []) as any[])
+      .map((rp: any) => rp?.permissions?.name)
+      .filter((name: any): name is string => typeof name === "string");
+
+    if (!authority.isSuperadmin) {
+      const actorHierarchy = authority.hierarchy ?? 0;
+      const targetHierarchy = Number(targetRole?.hierarchy_level ?? 0);
+      if (targetHierarchy >= actorHierarchy) {
+        return { error: "Tidak boleh mengubah peran anggota dengan hierarki setara atau lebih tinggi." };
+      }
+      if (!canAssignRole(authority.permissions, existingTargetPermissions)) {
+        return { error: "Tidak boleh mengubah peran anggota yang memiliki izin di luar otoritas Anda." };
+      }
+    }
+
     const { data: role } = await (await roleRepository(supabase))
       .query()
-      .select("id, name, role_permissions(permissions(name))")
+      .select("id, name, hierarchy_level, role_permissions(permissions(name))")
       .eq("id", newRoleId)
       .maybeSingle();
     if (!role) return { error: "Role tidak valid." };
@@ -65,10 +82,15 @@ export async function changeMemberRoleAction(
       return { error: "Tidak boleh menetapkan role yang memerlukan permission di luar otoritas Anda." };
     }
 
+    if (!authority.isSuperadmin && Number((role as any).hierarchy_level ?? 0) > (authority.hierarchy ?? 0)) {
+      return { error: "Tidak boleh menetapkan role dengan hierarki lebih tinggi dari Anda." };
+    }
+
     const { error } = await (await membershipRepository(supabase))
       .query()
       .update({ role_id: newRoleId })
-      .eq("id", membershipId);
+      .eq("id", membershipId)
+      .eq("tenant_id", tenantId);
     if (error) return { error: error.message };
 
     recordAuditLog({
@@ -98,10 +120,52 @@ export async function removeMemberAction(
       return { error: "Akses ditolak: butuh permission members.remove." };
     }
 
+    const { supabaseAdmin } = await import("@/lib/api/supabase-server");
+    const { data: targetMembership } = await (await membershipRepository(supabase))
+      .query()
+      .select("id, user_id, role_id, tenant_id, roles(name, hierarchy_level, role_permissions(permissions(name)))")
+      .eq("id", membershipId)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+
+    if (!targetMembership) return { error: "Anggota tidak ditemukan." };
+
+    if (targetMembership.user_id === user.id) {
+      return { error: "Anda tidak dapat menghapus keanggotaan Anda sendiri. Gunakan fitur keluar sekolah." };
+    }
+
+    const targetRole = (targetMembership as any).roles;
+    const targetPermissions = ((targetRole?.role_permissions ?? []) as any[])
+      .map((rp: any) => rp?.permissions?.name)
+      .filter((name: any): name is string => typeof name === "string");
+
+    if (!authority.isSuperadmin) {
+      const actorHierarchy = authority.hierarchy ?? 0;
+      const targetHierarchy = Number(targetRole?.hierarchy_level ?? 0);
+      if (targetHierarchy >= actorHierarchy) {
+        return { error: "Tidak boleh menghapus anggota dengan hierarki setara atau lebih tinggi." };
+      }
+      if (!canAssignRole(authority.permissions, targetPermissions)) {
+        return { error: "Tidak boleh menghapus anggota yang memiliki izin di luar otoritas Anda." };
+      }
+    }
+
+    if (String(targetRole?.name || "").toLowerCase() === "owner") {
+      const { count: ownerCount } = await supabaseAdmin
+        .from("memberships")
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", tenantId)
+        .eq("role_id", targetMembership.role_id);
+      if ((ownerCount ?? 0) <= 1) {
+        return { error: "Pemilik (Owner) terakhir tidak dapat dihapus." };
+      }
+    }
+
     const { error } = await (await membershipRepository(supabase))
       .query()
       .delete()
-      .eq("id", membershipId);
+      .eq("id", membershipId)
+      .eq("tenant_id", tenantId);
     if (error) return { error: error.message };
 
     recordAuditLog({
@@ -133,7 +197,8 @@ export async function cancelInvitationAction(
     const { error } = await (await invitationRepository(supabase))
       .query()
       .delete()
-      .eq("id", inviteId);
+      .eq("id", inviteId)
+      .eq("tenant_id", tenantId);
     if (error) return { error: error.message };
 
     recordAuditLog({
@@ -153,6 +218,10 @@ export async function cancelInvitationAction(
 /** Fetch organization members safely bypassing browser RLS issues */
 export async function getOrganizationMembersAction(tenantId: string) {
   try {
+    const { supabase, user, authority } = await resolveAuthority(tenantId);
+    if (!supabase || !user || !authority) return { members: [] };
+    if (!authority.isSuperadmin && !authority.roleName) return { members: [] };
+
     const { supabaseAdmin } = await import("@/lib/api/supabase-server");
 
     const { data: rawMemberships, error } = await supabaseAdmin
@@ -162,21 +231,27 @@ export async function getOrganizationMembersAction(tenantId: string) {
 
     if (error || !rawMemberships) return { members: [] };
 
-    const userIds = rawMemberships.map((m: any) => m.user_id).filter(Boolean);
+    const userIds = Array.from(
+      new Set(rawMemberships.map((m: any) => m.user_id).filter((id: any): id is string => typeof id === "string"))
+    );
 
-    const { data: profs } = await supabaseAdmin
-      .from("profiles")
-      .select("id, full_name, avatar")
-      .in("id", userIds);
+    const { data: profs } = userIds.length
+      ? await supabaseAdmin.from("profiles").select("id, full_name, avatar").in("id", userIds)
+      : { data: [] };
 
     const profMap = new Map((profs || []).map((p: any) => [p.id, p]));
 
-    let authUserMap = new Map<string, any>();
+    const authUserMap = new Map<string, any>();
     try {
-      const { data: authUsers } = await supabaseAdmin.auth.admin.listUsers();
-      if (authUsers?.users) {
-        authUserMap = new Map(authUsers.users.map((u) => [u.id, u]));
-      }
+      const fetched = await Promise.all(
+        userIds.map(async (id) => {
+          const { data } = await supabaseAdmin.auth.admin.getUserById(id);
+          return data?.user ?? null;
+        })
+      );
+      fetched.forEach((u) => {
+        if (u?.id) authUserMap.set(u.id, u);
+      });
     } catch (authErr) {
       console.warn("Notice fetching auth users:", authErr);
     }

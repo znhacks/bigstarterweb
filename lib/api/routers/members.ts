@@ -8,7 +8,8 @@ import { invitationRepository } from "@/supabase/repositories/invitations";
 import { memberSchema } from "../schemas";
 import { dbError, forbidden, badRequest } from "../errors";
 import { checkSeatLimit } from "@/lib/billing/enforcer";
-import { PERMISSIONS } from "@/modules/rbac/shared";
+import { PERMISSIONS, canAssignRole } from "@/modules/rbac/shared";
+import { resolveTenantPermissions } from "@/lib/billing/tenant-auth";
 
 export const listMembers = protectedProcedure
   .route({
@@ -88,17 +89,32 @@ export const inviteMember = sessionProcedure
     const roleRepo = await roleRepository(supabaseAdmin);
     const { data: roleRow, error: roleError } = await roleRepo
       .query()
-      .select("id, name")
+      .select("id, name, role_permissions(permissions(name))")
       .eq("id", input.roleId)
       .maybeSingle();
     if (roleError) throw dbError(roleError);
     if (!roleRow) throw badRequest("Role tidak valid.");
 
+    // Cegah eskalasi privilege: pengundang hanya boleh memberikan role yang
+    // seluruh permission-nya sudah dimiliki pengundang.
+    const inviterPermissions = await resolveTenantPermissions(
+      supabaseAdmin,
+      context.session.userId,
+      tenantId
+    );
+    const targetPermissions = (((roleRow as any).role_permissions ?? []) as any[])
+      .map((rp: any) => rp?.permissions?.name)
+      .filter((name: any): name is string => typeof name === "string");
+    if (!canAssignRole(inviterPermissions, targetPermissions)) {
+      throw forbidden("Tidak boleh mengundang anggota dengan role yang melebihi otoritas Anda.");
+    }
+
+    const normalizedEmail = input.email.trim().toLowerCase();
     const invitationRepo = await invitationRepository(supabaseAdmin);
     const { data, error } = await invitationRepo
       .query()
       .upsert(
-        { tenant_id: tenantId, email: input.email, role_id: input.roleId },
+        { tenant_id: tenantId, email: normalizedEmail, role_id: input.roleId },
         { onConflict: "tenant_id,email" }
       )
       .select("id, tenant_id, email, role_id, roles(name), created_at")

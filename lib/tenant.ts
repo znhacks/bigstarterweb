@@ -1,6 +1,14 @@
 // lib/tenant.ts
+import "server-only";
 import { headers } from "next/headers";
+import { randomInt, randomBytes } from "crypto";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
+
+export function generateRandomSlugSuffix(length = 4): string {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const bytes = randomBytes(length);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
 
 // Tambahkan 'async' di depan deklarasi fungsi
 export async function getTenantSubdomain(): Promise<string | null> {
@@ -33,7 +41,7 @@ export function formatPlanPrefix(planName?: string | null): string {
  */
 export function generatePlanCode(planName?: string | null): string {
   const prefix = formatPlanPrefix(planName);
-  const randomNum = Math.floor(1000 + Math.random() * 9000); // 4 digit angka (1000 - 9999)
+  const randomNum = randomInt(1000, 10000); // 4 digit angka acak kriptografis
   return `${prefix}-${randomNum}`;
 }
 
@@ -63,6 +71,6 @@ export async function generateUniqueTenantCode(
   }
 
   // Fallback: Jika setelah 10 kali acak 4-digit terjadi tabrakan, gunakan 5 digit
-  const fallbackNum = Math.floor(10000 + Math.random() * 90000);
+  const fallbackNum = randomInt(10000, 100000);
   return `${prefix}-${fallbackNum}`;
 }

@@ -2,7 +2,6 @@
 
 import { requireSuperadmin, requireAuth } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/api/supabase-server";
-import { createClient } from "@/lib/supabase/server";
 import { profileRepository } from "@/supabase/repositories/profiles";
 import { tenantRepository } from "@/supabase/repositories/tenants";
 import { computeBannedUntil } from "@/config/moderation";
@@ -125,17 +124,29 @@ export async function unbanUser(userId: string): Promise<ActionResult> {
 
 /**
  * Memulihkan akun sendiri. Dipanggil dari /restore setelah user (yg
- * status='deleted') berhasil login. Pakai client user-session sehingga
- * RLS UPDATE (id = auth.uid()) berlaku  -  user hanya bisa pulihkan akunnya
- * sendiri. Tidak butuh superadmin.
+ * status='deleted') berhasil login. Hanya akun soft-deleted milik user
+ * sendiri yang boleh dipulihkan; update dilakukan via service role agar
+ * trigger guard kolom status tidak memblokir alur resmi ini.
  */
 export async function restoreOwnAccount(): Promise<ActionResult> {
   const user = await requireAuth();
-  const supabase = await createClient();
-  const { error } = await (await profileRepository(supabase))
+  const { data: profile } = await (await profileRepository(supabaseAdmin))
+    .query()
+    .select("status")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  // Hanya akun yang di-soft-delete yang boleh memulihkan diri sendiri.
+  // Akun banned / active tidak boleh mengubah status melalui endpoint ini.
+  if (!profile || profile.status !== "deleted") {
+    return { error: "Akun tidak dapat dipulihkan." };
+  }
+
+  const { error } = await (await profileRepository(supabaseAdmin))
     .query()
     .update({ status: "active", deleted_at: null })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .eq("status", "deleted");
   if (error) return { error: error.message };
   return { success: true };
 }

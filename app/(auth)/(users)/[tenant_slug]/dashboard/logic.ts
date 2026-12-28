@@ -115,7 +115,7 @@ export function useUserWorkspaceDashboard() {
           const { data: directTenant } = await supabase
             .from("tenants")
             .select("id, name, slug, logo, status, created_at, default_locale, timezone, currency, business_email")
-            .ilike("slug", tenantSlug)
+            .eq("slug", tenantSlug)
             .maybeSingle();
 
           if (directTenant) {

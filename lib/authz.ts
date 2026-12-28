@@ -40,13 +40,7 @@ async function resolveTenantRow(tenantSlugOrId: string, byId: boolean) {
   }
 
   const { data } = await supabaseAdmin.from("tenants").select("*").eq("slug", value).maybeSingle();
-  if (data) return data;
-  const { data: ilikeData } = await supabaseAdmin
-    .from("tenants")
-    .select("*")
-    .ilike("slug", value)
-    .maybeSingle();
-  return ilikeData ?? null;
+  return data ?? null;
 }
 
 async function authorizeTenant(

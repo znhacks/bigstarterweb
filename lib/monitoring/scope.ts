@@ -29,37 +29,34 @@ export async function getTenantSchoolCodes(dbClient: any, tenant: any): Promise<
   return Array.from(set);
 }
 
-export function matchTenantSchools(schools: any[], tenantName: string, schoolCodes: string[]) {
-  const tenantNameLower = (tenantName || "").trim().toLowerCase();
+export function matchTenantSchools(schools: any[], _tenantName: string, schoolCodes: string[]) {
+  // Hanya cocokkan kode/ID/NPSN secara persis. Jangan pernah mencocokkan nama
+  // sekolah (bisa diubah pengguna) atau substring, karena dapat membocorkan
+  // data sekolah tenant lain.
+  const normalizedTokens = new Set<string>();
+  for (const code of schoolCodes || []) {
+    if (typeof code !== "string") continue;
+    for (const token of code.split(",")) {
+      const t = token.trim().toLowerCase();
+      if (t) normalizedTokens.add(t);
+    }
+  }
+
+  if (normalizedTokens.size === 0) return [];
 
   const matchedSchoolsRaw = (schools || []).filter((s: any) => {
-    const sCode = (s.code || "").trim().toLowerCase();
-    const sId = (s.id || "").toString().trim().toLowerCase();
-    const sNpsn = (s.npsn || "").toString().trim().toLowerCase();
-    const sName = (s.name || "").trim().toLowerCase();
-    const sCodes = sCode.split(",").map((c: string) => c.trim()).filter(Boolean);
+    const sCodes = String(s.code || "")
+      .split(",")
+      .map((c: string) => c.trim().toLowerCase())
+      .filter(Boolean);
+    const sId = String(s.id ?? "").trim().toLowerCase();
+    const sNpsn = String(s.npsn ?? "").trim().toLowerCase();
 
-    const codeMatch = schoolCodes.some((code: string) => {
-      const cLower = code.trim().toLowerCase();
-      if (!cLower) return false;
-      const cTokens = cLower.split(",").map((t: string) => t.trim()).filter(Boolean);
-      return cTokens.some(
-        (token) =>
-          token === sCode ||
-          sCodes.includes(token) ||
-          token === sId ||
-          Boolean(sNpsn && token === sNpsn) ||
-          Boolean(sName && (sName === token || sName.includes(token)))
-      );
-    });
-
-    const nameMatch = Boolean(
-      tenantNameLower &&
-        sName &&
-        (sName === tenantNameLower || sName.includes(tenantNameLower) || tenantNameLower.includes(sName))
+    return (
+      sCodes.some((c: string) => normalizedTokens.has(c)) ||
+      (sId !== "" && normalizedTokens.has(sId)) ||
+      (sNpsn !== "" && normalizedTokens.has(sNpsn))
     );
-
-    return codeMatch || nameMatch;
   });
 
   const namedSchools = matchedSchoolsRaw.filter((s: any) => s.name && s.name.trim() !== "");

@@ -97,7 +97,9 @@ export default async function SchoolProfilePage({
     <main className="landing-editorial flex min-h-screen flex-col bg-background text-foreground selection:bg-primary/15 selection:text-primary">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(getSchoolJsonLd(school)) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(getSchoolJsonLd(school)).replace(/</g, "\\u003c")
+        }}
       />
 
       <LandingHeader isAuthenticated={!!session} dashboardUrl={dashboardUrl} />

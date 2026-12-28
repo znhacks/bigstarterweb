@@ -100,6 +100,15 @@ export async function declineInvitation(token: string): Promise<DeclineResult> {
   }
 
   const invitations = await invitationRepository(supabaseAdmin);
-  await invitations.query().delete().eq("id", payload.i);
+  const { data: invite, error } = await invitations
+    .query()
+    .select("id, email")
+    .eq("id", payload.i)
+    .maybeSingle();
+  if (error || !invite) return { ok: false, code: "invalid" };
+  if ((invite.email || "").trim().toLowerCase() !== sessionEmail) {
+    return { ok: false, code: "invalid" };
+  }
+  await invitations.query().delete().eq("id", invite.id);
   return { ok: true };
 }

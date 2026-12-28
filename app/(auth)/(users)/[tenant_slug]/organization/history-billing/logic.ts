@@ -64,7 +64,7 @@ export function useBillingHistory() {
         const { data: tData } = await supabase
           .from("tenants")
           .select("id")
-          .ilike("slug", tenantSlug)
+          .eq("slug", tenantSlug)
           .maybeSingle();
 
         if (tData?.id) {
