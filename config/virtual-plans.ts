@@ -11,25 +11,25 @@ export const VIRTUAL_PLANS_CONFIG = {
       },
       displayFeatures: {
         en: [
-          "1 registered school",
           "Up to 30 teachers",
-          "1 school administrator",
-          "Teaching journals, attendance & classroom monitoring",
-          "Free plan activation code"
+          "Web dashboard: 1 school activation code (Free plan)",
+          "App (mobile & web): teaching journals, attendance, schedules, teacher/student/class data & offline mode",
+          "Journal approval, classroom monitoring, teacher statistics, leave, warning letters & holidays",
+          "Export PDF & Excel from the app + document validation QR"
         ],
         id: [
-          "1 sekolah terdaftar",
           "Hingga 30 guru",
-          "1 admin sekolah",
-          "Jurnal mengajar, presensi & monitoring kelas",
-          "Kode aktivasi paket Gratis"
+          "Dashboard web: 1 kode aktivasi sekolah (paket Gratis)",
+          "Aplikasi (mobile & web): jurnal mengajar, presensi, jadwal, data guru/siswa/kelas & mode offline",
+          "Approval jurnal, monitoring kelas, statistik guru, cuti, surat peringatan & hari libur",
+          "Ekspor PDF & Excel dari aplikasi + QR validasi dokumen"
         ],
         ar: [
-          "مدرسة واحدة مسجلة",
           "حتى 30 معلمًا",
-          "مسؤول واحد للمدرسة",
-          "سجلات التدريس والحضور ومراقبة الفصول",
-          "رمز تفعيل الخطة المجانية"
+          "لوحة تحكم الويب: رمز تفعيل واحد للمدرسة (الخطة المجانية)",
+          "التطبيق (الجوال والويب): سجلات التدريس والحضور والجداول وبيانات المعلمين/الطلاب/الفصول ووضع عدم الاتصال",
+          "اعتماد السجلات ومراقبة الفصول وإحصاءات المعلمين والإجازات ورسائل التنبيه والعطلات",
+          "تصدير PDF وExcel من التطبيق + رمز QR للتحقق من المستند"
         ]
       }
     }
@@ -46,28 +46,28 @@ export const VIRTUAL_PLANS_CONFIG = {
       },
       displayFeatures: {
         en: [
-          "Unlimited schools",
-          "Custom teacher capacity",
-          "Unlimited school administrators",
-          "Teaching journals, attendance & classroom monitoring",
-          "Full journal data export (CSV/Excel)",
-          "Custom activation codes & licensing"
+          "Custom teacher capacity (default 999 teachers)",
+          "Web dashboard: unlimited activation codes (Free, Pro, Ultra & Enterprise) & custom licensing",
+          "App (mobile & web): teaching journals, attendance, schedules, teacher/student/class data & offline mode",
+          "Journal approval, classroom monitoring, teacher statistics, leave, warning letters & holidays",
+          "Export PDF & Excel from the app + document validation QR",
+          "Web dashboard: export journal data as CSV/Excel"
         ],
         id: [
-          "Sekolah tanpa batas",
-          "Kapasitas guru kustom",
-          "Admin sekolah tanpa batas",
-          "Jurnal mengajar, presensi & monitoring kelas",
-          "Ekspor data jurnal lengkap (CSV/Excel)",
-          "Kode aktivasi kustom & lisensi khusus"
+          "Kapasitas guru kustom (default 999 guru)",
+          "Dashboard web: kode aktivasi tanpa batas (Gratis, Pro, Ultra & Enterprise) & lisensi khusus",
+          "Aplikasi (mobile & web): jurnal mengajar, presensi, jadwal, data guru/siswa/kelas & mode offline",
+          "Approval jurnal, monitoring kelas, statistik guru, cuti, surat peringatan & hari libur",
+          "Ekspor PDF & Excel dari aplikasi + QR validasi dokumen",
+          "Dashboard web: ekspor data jurnal CSV/Excel"
         ],
         ar: [
-          "عدد غير محدود من المدارس",
-          "سعة معلمين مخصصة (حتى 9,999)",
-          "مسؤولون غير محدودون للمدرسة",
-          "سجلات التدريس والحضور ومراقبة الفصول",
-          "تصدير كامل لبيانات السجلات (CSV/Excel)",
-          "رموز تفعيل وترخيص مخصصة"
+          "سعة معلمين مخصصة (الافتراضي 999 معلمًا)",
+          "لوحة تحكم الويب: رموز تفعيل غير محدودة (المجانية وPro وUltra وEnterprise) وترخيص مخصص",
+          "التطبيق (الجوال والويب): سجلات التدريس والحضور والجداول وبيانات المعلمين/الطلاب/الفصول ووضع عدم الاتصال",
+          "اعتماد السجلات ومراقبة الفصول وإحصاءات المعلمين والإجازات ورسائل التنبيه والعطلات",
+          "تصدير PDF وExcel من التطبيق + رمز QR للتحقق من المستند",
+          "لوحة تحكم الويب: تصدير بيانات السجلات CSV/Excel"
         ]
       }
     }

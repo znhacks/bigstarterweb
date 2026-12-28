@@ -13,11 +13,11 @@ type FreePlan = {
 };
 
 const FALLBACK_FEATURES = [
-  "1 sekolah terdaftar",
   "Hingga 30 guru",
-  "1 admin sekolah",
-  "Jurnal mengajar, presensi & monitoring kelas",
-  "Kode aktivasi paket Gratis"
+  "Dashboard web: 1 kode aktivasi sekolah (paket Gratis)",
+  "Aplikasi (mobile & web): jurnal mengajar, presensi, jadwal, data guru/siswa/kelas & mode offline",
+  "Approval jurnal, monitoring kelas, statistik guru, cuti, surat peringatan & hari libur",
+  "Ekspor PDF & Excel dari aplikasi + QR validasi dokumen"
 ];
 
 export function FreePlanSection({
