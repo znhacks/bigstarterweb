@@ -12,22 +12,19 @@ export const VIRTUAL_PLANS_CONFIG = {
       displayFeatures: {
         en: [
           "Up to 30 teachers",
-          "Web dashboard: 1 school activation code (Free plan)",
-          "App (mobile & web): teaching journals, attendance, schedules, teacher/student/class data & offline mode",
+          "1 school activation code (Free plan)",
           "Journal approval, classroom monitoring, teacher statistics, leave, warning letters & holidays",
           "Export PDF & Excel from the app + document validation QR"
         ],
         id: [
           "Hingga 30 guru",
-          "Dashboard web: 1 kode aktivasi sekolah (paket Gratis)",
-          "Aplikasi (mobile & web): jurnal mengajar, presensi, jadwal, data guru/siswa/kelas & mode offline",
+          "1 kode aktivasi sekolah (paket Gratis)",
           "Approval jurnal, monitoring kelas, statistik guru, cuti, surat peringatan & hari libur",
           "Ekspor PDF & Excel dari aplikasi + QR validasi dokumen"
         ],
         ar: [
           "حتى 30 معلمًا",
-          "لوحة تحكم الويب: رمز تفعيل واحد للمدرسة (الخطة المجانية)",
-          "التطبيق (الجوال والويب): سجلات التدريس والحضور والجداول وبيانات المعلمين/الطلاب/الفصول ووضع عدم الاتصال",
+          "رمز تفعيل واحد للمدرسة (الخطة المجانية)",
           "اعتماد السجلات ومراقبة الفصول وإحصاءات المعلمين والإجازات ورسائل التنبيه والعطلات",
           "تصدير PDF وExcel من التطبيق + رمز QR للتحقق من المستند"
         ]
@@ -47,27 +44,24 @@ export const VIRTUAL_PLANS_CONFIG = {
       displayFeatures: {
         en: [
           "Custom teacher capacity (default 999 teachers)",
-          "Web dashboard: unlimited activation codes (Free, Pro, Ultra & Enterprise) & custom licensing",
-          "App (mobile & web): teaching journals, attendance, schedules, teacher/student/class data & offline mode",
+          "unlimited activation codes (Free, Pro, Ultra & Enterprise) & custom licensing",
           "Journal approval, classroom monitoring, teacher statistics, leave, warning letters & holidays",
           "Export PDF & Excel from the app + document validation QR",
-          "Web dashboard: export journal data as CSV/Excel"
+          "export journal data as CSV/Excel"
         ],
         id: [
           "Kapasitas guru kustom (default 999 guru)",
-          "Dashboard web: kode aktivasi tanpa batas (Gratis, Pro, Ultra & Enterprise) & lisensi khusus",
-          "Aplikasi (mobile & web): jurnal mengajar, presensi, jadwal, data guru/siswa/kelas & mode offline",
+          "kode aktivasi tanpa batas (Gratis, Pro, Ultra & Enterprise) & lisensi khusus",
           "Approval jurnal, monitoring kelas, statistik guru, cuti, surat peringatan & hari libur",
           "Ekspor PDF & Excel dari aplikasi + QR validasi dokumen",
-          "Dashboard web: ekspor data jurnal CSV/Excel"
+          "ekspor data jurnal CSV/Excel"
         ],
         ar: [
           "سعة معلمين مخصصة (الافتراضي 999 معلمًا)",
-          "لوحة تحكم الويب: رموز تفعيل غير محدودة (المجانية وPro وUltra وEnterprise) وترخيص مخصص",
-          "التطبيق (الجوال والويب): سجلات التدريس والحضور والجداول وبيانات المعلمين/الطلاب/الفصول ووضع عدم الاتصال",
+          "رموز تفعيل غير محدودة (المجانية وPro وUltra وEnterprise) وترخيص مخصص",
           "اعتماد السجلات ومراقبة الفصول وإحصاءات المعلمين والإجازات ورسائل التنبيه والعطلات",
           "تصدير PDF وExcel من التطبيق + رمز QR للتحقق من المستند",
-          "لوحة تحكم الويب: تصدير بيانات السجلات CSV/Excel"
+          "تصدير بيانات السجلات CSV/Excel"
         ]
       }
     }

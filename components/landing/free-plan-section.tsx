@@ -14,8 +14,7 @@ type FreePlan = {
 
 const FALLBACK_FEATURES = [
   "Hingga 30 guru",
-  "Dashboard web: 1 kode aktivasi sekolah (paket Gratis)",
-  "Aplikasi (mobile & web): jurnal mengajar, presensi, jadwal, data guru/siswa/kelas & mode offline",
+  "1 kode aktivasi sekolah (paket Gratis)",
   "Approval jurnal, monitoring kelas, statistik guru, cuti, surat peringatan & hari libur",
   "Ekspor PDF & Excel dari aplikasi + QR validasi dokumen"
 ];
