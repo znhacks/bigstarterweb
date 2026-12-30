@@ -88,12 +88,12 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
 
   const productItems: NavItem[] = [
     {
-      label: "Semua Fitur",
+      label: "Fitur Lengkap",
       description: "Kelola jurnal, absensi, dan laporan",
       href: "/#features",
     },
     {
-      label: "Screenshot",
+      label: "Tampilan Aplikasi",
       description: "Lihat tampilan aplikasi",
       href: "/#screenshots",
     },
@@ -107,7 +107,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
   const communityItems: NavItem[] = [
     {
       label: t("nav.pricing"),
-      description: "Akses full unlimited untuk sekolah",
+      description: "Akses Custom untuk sekolah",
       href: "/pricing",
     },
     {
@@ -117,7 +117,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
       external: true,
     },
     {
-      label: "FAQ",
+      label: "Tanya Jawab",
       description: "Pertanyaan yang sering diajukan",
       href: "/#faq",
     },
@@ -200,7 +200,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
-              Semua Fitur
+              Fitur Lengkap
             </Link>
             <button
               type="button"
@@ -217,7 +217,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
-              Screenshot
+              Tampilan Aplikasi
             </Link>
             <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
               {t("nav.schools")}
@@ -254,7 +254,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
-              FAQ
+              Tanya Jawab
             </Link>
 
             <p className="mt-3 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
@@ -274,7 +274,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 px-3 rounded-md hover:bg-muted transition-colors"
             >
-              Kontak
+              Hubungi Kami
             </a>
 
             {!isAuthenticated ? (

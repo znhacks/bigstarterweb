@@ -10,7 +10,7 @@ import { LandingFooter } from "@/components/landing/footer";
 export const metadata: Metadata = constructMetadata({
   title: "Paket Jurnal Mengajar",
   description:
-    "Gunakan Jurnal Mengajar gratis dengan fitur terbatas, atau hubungi WhatsApp untuk akses full unlimited untuk sekolah Anda."
+    "Gunakan Jurnal Mengajar gratis dengan fitur terbatas, atau hubungi WhatsApp untuk akses Custom untuk sekolah Anda."
 });
 
 export default async function PricingPage() {

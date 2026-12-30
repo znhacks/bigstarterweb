@@ -64,7 +64,7 @@ export function CtaSection({
           Siap Mendigitalisasi Jurnal Mengajar Sekolah Anda?
         </h2>
         <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl mx-auto mb-4">
-          Mulai gratis dengan fitur terbatas, lalu buka akses full unlimited saat sekolah Anda
+          Mulai gratis dengan fitur terbatas, lalu buka akses Custom saat sekolah Anda
           siap. Hubungi WhatsApp {FULL_UNLIMITED_WHATSAPP_DISPLAY} dengan teks{" "}
           &ldquo;{FULL_UNLIMITED_WHATSAPP_MESSAGE}&rdquo;.
         </p>
@@ -94,7 +94,7 @@ export function CtaSection({
               className="h-11 px-4 rounded-lg bg-white text-primary hover:bg-white/90 shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold"
             >
               <MessageCircle className="h-[18px] w-[18px]" />
-              Full Unlimited
+              Custom via WhatsApp
             </Button>
           </a>
         </div>

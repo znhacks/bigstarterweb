@@ -58,7 +58,7 @@ export function PricingSection({ plans, isAuthenticated, dashboardUrl }: Props) 
             {t("pricing.title")}
           </h2>
           <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto">
-            Mulai gratis dengan fitur terbatas, atau hubungi kami untuk akses full unlimited.
+            Mulai gratis dengan fitur terbatas, atau hubungi kami untuk akses Custom.
           </p>
         </div>
 
@@ -101,7 +101,7 @@ export function PricingSection({ plans, isAuthenticated, dashboardUrl }: Props) 
           <div className="relative bg-card rounded-2xl border border-primary/60 p-7 flex flex-col w-full shadow-[0_18px_40px_-18px_rgba(29,78,216,0.20)] ring-1 ring-primary/15">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-display text-2xl font-bold text-foreground">
-                Full Unlimited
+                Custom
               </h3>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground mb-5">
@@ -111,7 +111,7 @@ export function PricingSection({ plans, isAuthenticated, dashboardUrl }: Props) 
             <div className="mb-6">
               <div className="flex items-baseline gap-1.5 flex-wrap">
                 <span className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground whitespace-nowrap">
-                  Unlimited
+                  Custom
                 </span>
               </div>
             </div>

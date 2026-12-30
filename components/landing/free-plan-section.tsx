@@ -61,8 +61,8 @@ export function FreePlanSection({
             Gratis Terbatas
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg">
-            Gunakan Jurnal Mengajar gratis dengan fitur dan kapasitas terbatas. Ingin akses full
-            unlimited? Hubungi WhatsApp{" "}
+            Gunakan Jurnal Mengajar gratis dengan fitur dan kapasitas terbatas. Ingin akses
+            Custom? Hubungi WhatsApp{" "}
             <span className="font-semibold text-foreground">
               {FULL_UNLIMITED_WHATSAPP_DISPLAY}
             </span>
@@ -105,7 +105,7 @@ export function FreePlanSection({
                     rel="noopener noreferrer"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    Full Unlimited
+                    Custom via WhatsApp
                   </a>
                 </Button>
               </div>

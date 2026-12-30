@@ -5,9 +5,9 @@ export const VIRTUAL_PLANS_CONFIG = {
       id: "free",
       name: { en: "Free (Limited)", id: "Gratis Terbatas", ar: "مجاني (محدود)" },
       description: {
-        en: "Free plan with limited features. For full unlimited access, contact WhatsApp 08123406725.",
-        id: "Paket gratis dengan fitur terbatas. Untuk akses full unlimited, hubungi WhatsApp 08123406725.",
-        ar: "خطة مجانية بميزات محدودة. للوصول الكامل غير المحدود، تواصل عبر واتساب 08123406725."
+        en: "Free plan with limited features. For Custom access, contact WhatsApp 08123406725.",
+        id: "Paket gratis dengan fitur terbatas. Untuk akses Custom, hubungi WhatsApp 08123406725.",
+        ar: "خطة مجانية بميزات محدودة. للوصول المخصص، تواصل عبر واتساب 08123406725."
       },
       displayFeatures: {
         en: [
@@ -15,21 +15,21 @@ export const VIRTUAL_PLANS_CONFIG = {
           "1 school activation code (Free plan)",
           "Journal approval, classroom monitoring, teacher statistics, leave, warning letters & holidays",
           "Export PDF & Excel from the app + document validation QR",
-          "Full unlimited: contact WhatsApp 08123406725"
+          "Custom: contact WhatsApp 08123406725"
         ],
         id: [
           "Hingga 30 guru",
           "1 kode aktivasi sekolah (paket Gratis Terbatas)",
           "Approval jurnal, monitoring kelas, statistik guru, cuti, surat peringatan & hari libur",
           "Ekspor PDF & Excel dari aplikasi + QR validasi dokumen",
-          "Full unlimited: hubungi WhatsApp 08123406725"
+          "Custom: hubungi WhatsApp 08123406725"
         ],
         ar: [
           "حتى 30 معلمًا",
           "رمز تفعيل واحد للمدرسة (الخطة المجانية المحدودة)",
           "اعتماد السجلات ومراقبة الفصول وإحصاءات المعلمين والإجازات ورسائل التنبيه والعطلات",
           "تصدير PDF وExcel من التطبيق + رمز QR للتحقق من المستند",
-          "وصول كامل غير محدود: تواصل عبر واتساب 08123406725"
+          "مخصص: تواصل عبر واتساب 08123406725"
         ]
       }
     }

@@ -9,10 +9,10 @@ import {
 
 const FAQS = [
   {
-    id: "unlimited",
-    question: "Apakah ada paket Gratis Terbatas dan bagaimana cara mendapatkan Full Unlimited?",
+    id: "custom",
+    question: "Apakah ada paket Gratis Terbatas dan bagaimana cara mendapatkan akses Custom?",
     answer:
-      "Ya. Jurnal Mengajar dapat digunakan gratis dengan fitur dan kapasitas terbatas. Jika sekolah Anda membutuhkan akses full unlimited, hubungi WhatsApp 08123406725 dengan mengetik pesan: \"Saya tertarik pakai Jurnal Mengajar di sekolah saya\"."
+      "Ya. Jurnal Mengajar dapat digunakan gratis dengan fitur dan kapasitas terbatas. Jika sekolah Anda membutuhkan akses Custom, hubungi WhatsApp 08123406725 dengan mengetik pesan: \"Saya tertarik pakai Jurnal Mengajar di sekolah saya\"."
   },
   {
     id: "ecosystem",

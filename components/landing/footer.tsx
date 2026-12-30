@@ -103,7 +103,7 @@ export function LandingFooter() {
                     rel="noopener noreferrer"
                     className="hover:text-foreground transition-colors inline-flex items-center gap-1"
                   >
-                    Kontak
+                    Hubungi Kami
                   </a>
                 </li>
               </ul>
