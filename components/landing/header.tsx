@@ -11,6 +11,7 @@ import { VideoDemoDialog } from "@/components/landing/video-demo-dialog";
 import { cn } from "@/lib/utils";
 import logoJurnalTeksImg from "@/assets/logo-jurnal-mengajar-teks.png";
 import logoJurnalTeksLightImg from "@/assets/logo-jurnal-mengajar-teks-light.png";
+import { FULL_UNLIMITED_WHATSAPP_URL } from "@/config/contact";
 
 type NavItem = {
   label: string;
@@ -106,7 +107,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
   const communityItems: NavItem[] = [
     {
       label: t("nav.pricing"),
-      description: "Paket langganan dan harga",
+      description: "Akses full unlimited untuk sekolah",
       href: "/pricing",
     },
     {
@@ -267,7 +268,7 @@ export function LandingHeader({ isAuthenticated, dashboardUrl }: { isAuthenticat
               {t("nav.about")}
             </Link>
             <a
-              href="https://wa.me/6282230090067?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20Jurnal%20Mengajar."
+              href={FULL_UNLIMITED_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}

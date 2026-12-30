@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { useLocale } from "next-intl";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  FULL_UNLIMITED_WHATSAPP_DISPLAY,
+  FULL_UNLIMITED_WHATSAPP_URL
+} from "@/config/contact";
 
 type FreePlan = {
   id: string;
@@ -29,11 +33,6 @@ export function FreePlanSection({
   dashboardUrl?: string;
 }) {
   const locale = useLocale() || "id";
-  const planName = plan?.name?.[locale] ?? plan?.name?.["en"] ?? "Gratis";
-  const description =
-    plan?.description?.[locale] ??
-    plan?.description?.["en"] ??
-    "Paket dasar untuk sekolah kecil. Mulai sekarang tanpa biaya.";
   const features =
     plan?.display_features?.[locale] ??
     plan?.display_features?.["en"] ??
@@ -56,13 +55,18 @@ export function FreePlanSection({
       <div className="container mx-auto max-w-6xl px-4">
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            Paket Gratis
+            Paket Gratis Terbatas
           </p>
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-            Jurnal Mengajar, GRATIS
+            Gratis Terbatas
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg">
-            Catat jurnal dan pantau kelas. Upgrade kapan saja jika sekolah Anda butuh kapasitas lebih.
+            Gunakan Jurnal Mengajar gratis dengan fitur dan kapasitas terbatas. Ingin akses full
+            unlimited? Hubungi WhatsApp{" "}
+            <span className="font-semibold text-foreground">
+              {FULL_UNLIMITED_WHATSAPP_DISPLAY}
+            </span>
+            .
           </p>
         </div>
 
@@ -74,27 +78,18 @@ export function FreePlanSection({
 
           <div className="relative grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr]">
             <div className="flex flex-col justify-center p-8 sm:p-10 lg:p-12">
-
               <h3 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-                {planName}
+                Rp 0
               </h3>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {description}
+                Mulai catat jurnal dan pantau kelas tanpa biaya. Kapasitas dan fitur paket gratis
+                dibatasi untuk kebutuhan sekolah kecil.
               </p>
-
-              <div className="mt-7 flex items-end gap-2">
-                <span className="font-display text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl">
-                  Rp 0
-                </span>
-                <span className="pb-2 text-sm font-medium text-muted-foreground">
-                  /selamanya
-                </span>
-              </div>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg" className="h-12 gap-2 px-6 font-semibold">
                   <Link href={ctaUrl}>
-                    Mulai
+                    Mulai Gratis
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -102,16 +97,24 @@ export function FreePlanSection({
                   asChild
                   size="lg"
                   variant="outline"
-                  className="h-12 border-border bg-card px-6 font-semibold text-foreground shadow-none hover:bg-muted"
+                  className="h-12 gap-2 border-border bg-card px-6 font-semibold text-foreground shadow-none hover:bg-muted"
                 >
-                  <Link href="/pricing">Lainnya</Link>
+                  <a
+                    href={FULL_UNLIMITED_WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Full Unlimited
+                  </a>
                 </Button>
               </div>
+
             </div>
 
             <div className="flex flex-col justify-center border-t border-primary/15 bg-primary/[0.05] p-8 sm:p-10 lg:border-l lg:border-t-0 lg:p-12 dark:bg-primary/[0.09]">
               <p className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Yang Anda dapatkan
+                Yang Anda dapatkan di Gratis Terbatas
               </p>
               <ul className="space-y-3">
                 {features.map((feature, index) => (

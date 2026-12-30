@@ -8,9 +8,9 @@ import { PricingSection } from "@/components/landing/pricing-section";
 import { LandingFooter } from "@/components/landing/footer";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Harga Paket Jurnal Mengajar",
+  title: "Paket Jurnal Mengajar",
   description:
-    "Pilih paket Jurnal Mengajar yang sesuai untuk sekolah Anda, mulai dari paket Gratis hingga Pro dan Ultra."
+    "Gunakan Jurnal Mengajar gratis dengan fitur terbatas, atau hubungi WhatsApp untuk akses full unlimited untuk sekolah Anda."
 });
 
 export default async function PricingPage() {
@@ -34,9 +34,6 @@ export default async function PricingPage() {
     .select("id, name, description, display_features, is_enterprise, is_recommended, sort_order")
     .eq("is_active", true)
     .order("sort_order");
-  const { data: planPrices } = await supabase
-    .from("plan_prices")
-    .select("plan_id, interval, amount, currency");
 
   return (
     <main className="landing-editorial min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/15 selection:text-primary">
@@ -44,7 +41,6 @@ export default async function PricingPage() {
       <div className="flex-1">
         <PricingSection
           plans={plans ?? []}
-          planPrices={planPrices ?? []}
           isAuthenticated={!!session}
           dashboardUrl={dashboardUrl}
         />

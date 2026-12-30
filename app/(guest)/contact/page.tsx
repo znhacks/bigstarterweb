@@ -24,7 +24,7 @@ export default function ContactPage() {
               rel="noopener noreferrer"
               className="font-medium text-primary underline underline-offset-4"
             >
-              hubungi via WhatsApp untuk kebutuhan Enterprise
+              Hubungi kami untuk kebutuhan Enterprise
             </a>
             .
           </p>

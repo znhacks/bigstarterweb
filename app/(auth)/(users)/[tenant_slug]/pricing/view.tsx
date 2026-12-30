@@ -379,7 +379,7 @@ export function OrganizationBilling({ initialEnabledProviders }: { initialEnable
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              Hubungi via WhatsApp
+                              Hubungi Kami
                             </a>
                           </Button>
                         ) : activeSub && activeSub.pendingPlanId === plan.id ? (

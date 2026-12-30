@@ -9,6 +9,12 @@ import {
 
 const FAQS = [
   {
+    id: "unlimited",
+    question: "Apakah ada paket Gratis Terbatas dan bagaimana cara mendapatkan Full Unlimited?",
+    answer:
+      "Ya. Jurnal Mengajar dapat digunakan gratis dengan fitur dan kapasitas terbatas. Jika sekolah Anda membutuhkan akses full unlimited, hubungi WhatsApp 08123406725 dengan mengetik pesan: \"Saya tertarik pakai Jurnal Mengajar di sekolah saya\"."
+  },
+  {
     id: "ecosystem",
     question: "Apa perbedaan Aplikasi Jurnal Mengajar dan Dashboard Sekolah?",
     answer:

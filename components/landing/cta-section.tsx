@@ -1,8 +1,13 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { Globe, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StoreButtons } from "@/components/landing/store-buttons";
+import {
+  FULL_UNLIMITED_WHATSAPP_DISPLAY,
+  FULL_UNLIMITED_WHATSAPP_MESSAGE,
+  FULL_UNLIMITED_WHATSAPP_URL
+} from "@/config/contact";
 
 export function CtaSection({
   isAuthenticated,
@@ -58,12 +63,14 @@ export function CtaSection({
         <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
           Siap Mendigitalisasi Jurnal Mengajar Sekolah Anda?
         </h2>
-        <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl mx-auto mb-8">
-          Mulai kelola jadwal, jurnal harian guru, dan rekapitulasi laporan sekolah dalam satu ekosistem terpadu.
+        <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl mx-auto mb-4">
+          Mulai gratis dengan fitur terbatas, lalu buka akses full unlimited saat sekolah Anda
+          siap. Hubungi WhatsApp {FULL_UNLIMITED_WHATSAPP_DISPLAY} dengan teks{" "}
+          &ldquo;{FULL_UNLIMITED_WHATSAPP_MESSAGE}&rdquo;.
         </p>
 
-        {/* Centered Action Buttons: Google Play, App Store, Aplikasi */}
-        <div className="flex flex-row flex-wrap items-center justify-center gap-2.5">
+        {/* Centered Action Buttons: Google Play, App Store, Aplikasi, WhatsApp */}
+        <div className="flex flex-row flex-wrap items-center justify-center gap-2.5 mt-6">
           <StoreButtons inverted />
           <a
             href="https://aplikasi.jurnalmengajar.com"
@@ -76,6 +83,18 @@ export function CtaSection({
             >
               <Globe className="h-[18px] w-[18px]" />
               Aplikasi Web
+            </Button>
+          </a>
+          <a
+            href={FULL_UNLIMITED_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Button
+              className="h-11 px-4 rounded-lg bg-white text-primary hover:bg-white/90 shadow-none transition-colors justify-center gap-2.5 text-xs font-semibold"
+            >
+              <MessageCircle className="h-[18px] w-[18px]" />
+              Full Unlimited
             </Button>
           </a>
         </div>
